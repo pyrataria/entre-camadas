@@ -1,5 +1,3 @@
-# Servos das Cidades
-
 – Não podemos parar; teremos que deixá-lo para trás.  
 – Podemos pelo menos enterrá-lo?  
 – Infelizmente, cada minuto que passamos nesse deserto aumenta nossas chances de morrer. Pode ser duro dizer isso, mas a areia fará esse trabalho.
