@@ -1,0 +1,819 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#071a29" />
+  <meta name="description" content="Uma biblioteca de histórias organizadas em camadas: o que está à superfície e o que está escondido sob o gelo." />
+  <title>Entre Camadas — Biblioteca de histórias</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #071723;
+      --bg-soft: #0a2030;
+      --panel: rgba(12, 34, 49, .88);
+      --panel-strong: #102d40;
+      --line: rgba(184, 225, 239, .13);
+      --text: #eef8fb;
+      --muted: #9ab3c1;
+      --muted-2: #6f8c9c;
+      --ice: #c9f3fb;
+      --ice-bright: #f4fdff;
+      --cyan: #69d2e6;
+      --cyan-soft: #3d9fb8;
+      --gold: #e9c98d;
+      --danger: #f0a4a4;
+      --sidebar: 278px;
+      --radius: 22px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { min-width: 320px; background: var(--bg); }
+    body {
+      position: relative;
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 51% 53%, rgba(37, 139, 164, .22), transparent 43%),
+        radial-gradient(ellipse at 52% 94%, rgba(10, 91, 119, .25), transparent 45%),
+        radial-gradient(ellipse at 84% 8%, rgba(40, 119, 145, .16), transparent 38%),
+        linear-gradient(135deg, #061925 0%, #082438 50%, #061a28 100%);
+      background-attachment: fixed;
+    }
+    /* A textura e a luz pertencem à página inteira, não a um cartão. */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: .22;
+      background-image: radial-gradient(rgba(204, 239, 248, .55) .7px, transparent .7px);
+      background-size: 39px 39px;
+      mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.75) 55%, transparent 100%);
+    }
+    button { font: inherit; }
+    button:focus-visible, a:focus-visible { outline: 2px solid var(--ice); outline-offset: 4px; }
+    .app { position: relative; z-index: 1; min-height: 100vh; display: grid; grid-template-columns: var(--sidebar) minmax(0, 1fr); }
+    .sidebar {
+      position: relative; z-index: 20; display: flex; flex-direction: column;
+      min-height: 100vh; padding: 27px 19px 22px;
+      background: transparent;
+      border-right: 0;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; padding: 3px 9px 30px; }
+    .brand-mark {
+      display: grid; place-items: center; width: 39px; height: 39px; border-radius: 13px;
+      color: #06202b; background: linear-gradient(145deg, #e8fbff, #65cde0);
+      box-shadow: 0 6px 22px rgba(83, 205, 228, .2);
+    }
+    .brand-mark svg { width: 23px; height: 23px; }
+    .brand-name { font-size: 13px; letter-spacing: .19em; font-weight: 800; }
+    .brand-sub { margin-top: 3px; color: var(--muted-2); font-size: 10px; letter-spacing: .11em; text-transform: uppercase; }
+    .side-label { margin: 6px 10px 12px; color: #6f8998; font-size: 10px; letter-spacing: .18em; font-weight: 800; text-transform: uppercase; }
+    .story-list { display: grid; gap: 7px; }
+    .story-item {
+      position: relative; width: 100%; display: flex; align-items: center; gap: 11px;
+      padding: 12px 12px; color: #a9bdc8; text-align: left; border: 1px solid transparent;
+      border-radius: 13px; background: transparent; cursor: pointer; transition: .22s ease;
+    }
+    .story-item:hover { color: var(--text); background: rgba(140, 200, 219, .06); }
+    .story-item[aria-current="page"] {
+      color: var(--ice-bright); border-color: rgba(117, 210, 230, .19);
+      background: linear-gradient(100deg, rgba(63, 160, 184, .17), rgba(63, 160, 184, .045));
+    }
+    .story-dot { flex: 0 0 auto; width: 7px; height: 7px; border-radius: 50%; background: #668494; box-shadow: 0 0 0 4px rgba(102, 132, 148, .1); }
+    .story-item[aria-current="page"] .story-dot { background: #7bdced; box-shadow: 0 0 0 4px rgba(123, 220, 237, .12), 0 0 13px rgba(123, 220, 237, .55); }
+    .story-copy { min-width: 0; flex: 1; }
+    .story-title { display: block; overflow: hidden; font-size: 12px; font-weight: 650; white-space: nowrap; text-overflow: ellipsis; }
+    .story-meta { display: block; margin-top: 4px; color: #6f8998; font-size: 10px; }
+    .story-check { width: 15px; height: 15px; color: #7be0d0; opacity: 0; }
+    .story-item.has-progress .story-check { opacity: 1; }
+    .side-bottom { margin-top: auto; padding: 18px 10px 0; }
+    .side-note { padding: 15px; border: 1px solid var(--line); border-radius: 15px; background: rgba(145, 205, 222, .035); }
+    .side-note-kicker { color: var(--cyan); font-size: 9px; font-weight: 800; letter-spacing: .17em; text-transform: uppercase; }
+    .side-note p { margin: 8px 0 0; color: #8da7b5; font-size: 11px; line-height: 1.6; }
+    .side-foot { padding: 17px 10px 0; color: #536d7c; font-size: 9px; letter-spacing: .09em; }
+    .main { min-width: 0; padding: 26px clamp(20px, 4.2vw, 64px) 32px; overflow: hidden; background: transparent; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; max-width: 1170px; margin: 0 auto; }
+    .crumb { color: #718e9e; font-size: 10px; letter-spacing: .16em; font-weight: 750; text-transform: uppercase; }
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+    .subtle-btn, .menu-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 37px;
+      padding: 0 13px; color: #a9c1cd; border: 1px solid var(--line); border-radius: 999px;
+      background: rgba(148, 205, 221, .045); cursor: pointer; font-size: 10px; transition: .2s ease;
+    }
+    .subtle-btn:hover, .menu-btn:hover { color: var(--text); border-color: rgba(135, 219, 237, .34); background: rgba(148, 205, 221, .09); }
+    .subtle-btn svg, .menu-btn svg { width: 14px; height: 14px; }
+    .menu-btn { display: none; width: 38px; padding: 0; }
+    .iceberg-section { max-width: 1080px; margin: clamp(24px, 4.5vh, 48px) auto 0; }
+    .stage-frame {
+      position: relative; isolation: isolate; display: flex; flex-direction: column;
+      width: min(100%, 1080px); min-height: 820px; margin: 0 auto; padding: 34px clamp(18px, 4vw, 42px) 22px;
+      overflow: hidden;
+      /* Transparente: cabeçalho, textos e iceberg compartilham o mesmo cenário. */
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+    .scene-heading { position: relative; z-index: 3; width: min(100%, 760px); margin: 0 auto; text-align: center; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 9px; color: #83cddd; font-size: 9px; letter-spacing: .23em; font-weight: 800; text-transform: uppercase; }
+    .eyebrow::before, .eyebrow::after { content: ""; width: 22px; height: 1px; background: linear-gradient(90deg, transparent, rgba(131, 205, 221, .65)); }
+    .eyebrow::after { transform: rotate(180deg); }
+    .scene-heading h1 { max-width: 760px; margin: 15px auto 9px; color: #f0fbff; font-family: Georgia, "Times New Roman", serif; font-size: clamp(31px, 4vw, 49px); font-weight: 400; letter-spacing: -.035em; line-height: 1.08; text-wrap: balance; }
+    .hero-description { max-width: 590px; margin: 0 auto; color: #a0b8c4; font-size: 12px; line-height: 1.7; }
+    .demo-tag { display: inline-flex; align-items: center; margin-top: 13px; padding: 6px 11px; border: 1px solid rgba(233, 201, 141, .2); border-radius: 999px; color: #d6b981; background: rgba(233, 201, 141, .055); font-size: 8px; font-weight: 800; letter-spacing: .14em; }
+    .iceberg-visual { position: relative; z-index: 1; flex: 0 0 auto; height: clamp(450px, 48vw, 560px); margin: -2px auto 0; width: 100%; }
+    .stage-svg { display: block; width: 100%; height: 100%; overflow: visible; }
+    .ambient-glow { fill: var(--scene-accent, #8bd9e9); animation: glow 7s ease-in-out infinite alternate; transform-origin: 50% 40%; }
+    .ice-float { animation: float 7s ease-in-out infinite; transform-origin: 50% 43%; }
+    .ice-top-hit, .ice-bottom-hit { fill: transparent; stroke: transparent; cursor: pointer; pointer-events: all; }
+    .ice-top-hit:focus, .ice-bottom-hit:focus { outline: none; stroke: rgba(226, 251, 255, .8); stroke-width: 3; stroke-dasharray: 7 7; }
+    .crack { fill: none; stroke: rgba(255,255,255,.5); stroke-width: 2; stroke-linecap: round; }
+    .deep-crack { fill: none; stroke: rgba(173, 235, 247, .48); stroke-width: 2; stroke-linecap: round; }
+    .wave { fill: none; stroke: rgba(173, 232, 244, .5); stroke-width: 2; }
+    .wave.wave-two { stroke: rgba(119, 204, 224, .27); stroke-width: 1.5; }
+    .wave-motion { animation: wave 9s linear infinite; }
+    .wave-motion.reverse { animation-direction: reverse; animation-duration: 13s; }
+    .bubble { fill: rgba(197, 242, 250, .42); animation: bubble 8s ease-in infinite; }
+    .bubble.b2 { animation-delay: -3.2s; animation-duration: 10s; }
+    .bubble.b3 { animation-delay: -5.5s; animation-duration: 9s; }
+    .level-marker[hidden], .progress-wrap[hidden], .demo-tag[hidden] { display: none !important; }
+    .level-marker {
+      position: absolute; z-index: 5; display: flex; align-items: center; gap: 9px;
+      min-width: 143px; padding: 10px 13px; color: #f2fcff; text-align: left;
+      border: 1px solid rgba(222, 249, 255, .44); border-radius: 12px;
+      background: rgba(8, 36, 53, .8); box-shadow: 0 9px 28px rgba(0, 12, 20, .25);
+      backdrop-filter: blur(12px); cursor: pointer; transition: transform .2s ease, border-color .2s ease, background .2s ease;
+    }
+    .level-marker:hover:not(:disabled) { transform: translateY(-3px); border-color: rgba(229, 251, 255, .85); background: rgba(13, 56, 75, .92); }
+    .level-marker[aria-disabled="true"] { cursor: pointer; opacity: .72; }
+    .level-marker[aria-disabled="true"]:hover { transform: none; }
+    .level-marker.level-one { top: 18%; left: 59%; }
+    .level-marker.level-two { top: 64%; left: 47%; border-color: rgba(96, 204, 224, .45); background: rgba(5, 36, 55, .85); }
+    .level-marker.level-two:hover:not(:disabled) { border-color: rgba(116, 224, 240, .9); }
+    .marker-icon { display: grid; place-items: center; flex: 0 0 27px; width: 27px; height: 27px; border-radius: 8px; color: #0b2b39; background: linear-gradient(145deg, #f3feff, #8bd9e9); }
+    .level-two .marker-icon { color: #c9f4fb; background: rgba(71, 175, 198, .2); border: 1px solid rgba(115, 218, 237, .24); }
+    .marker-icon svg { width: 14px; height: 14px; }
+    .marker-copy strong { display: block; font-size: 9px; letter-spacing: .15em; }
+    .marker-copy small { display: block; margin-top: 3px; color: #9bbdca; font-size: 9px; }
+    .level-two .marker-copy small { color: #80b1c0; }
+    .water-caption { position: absolute; z-index: 4; left: 2px; top: 39.5%; display: flex; align-items: center; gap: 8px; color: rgba(197, 230, 238, .72); font-size: 8px; letter-spacing: .15em; text-transform: uppercase; pointer-events: none; }
+    .water-caption::after { content: ""; width: 31px; height: 1px; background: rgba(197, 230, 238, .35); }
+    .stage-footer { display: flex; align-items: center; justify-content: space-between; gap: 15px; width: 100%; margin: 0 auto; padding: 14px 2px 0; border-top: 1px solid rgba(184, 225, 239, .09); }
+    .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 15px; color: #8aa4b2; font-size: 9px; }
+    .legend span { display: inline-flex; align-items: center; gap: 7px; }
+    .legend i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #d8f6fb; box-shadow: 0 0 8px rgba(200, 244, 250, .3); }
+    .legend .deep-dot { background: #48b5d0; box-shadow: 0 0 8px rgba(72, 181, 208, .3); }
+    .progress-wrap { display: flex; align-items: center; gap: 9px; color: #8aa4b2; font-size: 9px; white-space: nowrap; }
+    .progress-track { width: 100px; height: 4px; border-radius: 20px; overflow: hidden; background: rgba(163, 207, 220, .13); }
+    .progress-fill { width: 0%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #43a9c2, #a8eff7); transition: width .4s ease; }
+    .below-note { max-width: 690px; margin: 13px auto 0; color: #7893a1; text-align: center; font-size: 10px; line-height: 1.7; }
+    .below-note strong { color: #b2cbd5; font-weight: 600; }
+
+    /* Reading dialog */
+    .dialog-backdrop { position: fixed; z-index: 50; inset: 0; display: grid; place-items: center; padding: 18px; background: rgba(2, 12, 20, .73); backdrop-filter: blur(9px); opacity: 0; visibility: hidden; transition: .22s ease; }
+    .dialog-backdrop.open { opacity: 1; visibility: visible; }
+    .dialog { width: min(100%, 880px); max-height: min(90vh, 1050px); overflow: auto; padding: clamp(22px, 4vw, 46px); border: 1px solid rgba(170, 225, 239, .18); border-radius: 21px; background: linear-gradient(145deg, #123246, #0b2232 75%); box-shadow: 0 25px 100px rgba(0,0,0,.45); transform: translateY(12px) scale(.985); transition: transform .22s ease; }
+    .dialog-backdrop.open .dialog { transform: translateY(0) scale(1); }
+    .dialog-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 15px; }
+    .dialog-kicker { color: #7ed7e7; font-size: 9px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; }
+    .dialog h2 { margin: 9px 0 0; font: 400 28px/1.15 Georgia, "Times New Roman", serif; color: #f1fbfe; }
+    .close-btn { display: grid; place-items: center; flex: 0 0 34px; width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 50%; color: #abc3ce; background: rgba(255,255,255,.04); cursor: pointer; }
+    .close-btn svg { width: 15px; height: 15px; }
+    .dialog-rule { height: 1px; margin: 20px 0; background: linear-gradient(90deg, rgba(121, 210, 229, .35), transparent); }
+    .dialog-body { color: #c0d1d9; font-size: clamp(15px, 1.25vw, 17px); line-height: 1.9; }
+    .dialog-body.markdown-content { max-width: 72ch; margin: 0 auto; }
+    .markdown-content > :first-child { margin-top: 0; }
+    .markdown-content p { margin: 0 0 1.15em; }
+    .markdown-content h1, .markdown-content h2, .markdown-content h3 { color: #effaff; font-family: Georgia, 'Times New Roman', serif; font-weight: 400; line-height: 1.25; }
+    .markdown-content h1 { font-size: 1.7em; margin: 1.35em 0 .65em; }
+    .markdown-content h2 { font-size: 1.42em; margin: 1.45em 0 .65em; }
+    .markdown-content h3 { font-size: 1.18em; margin: 1.35em 0 .55em; }
+    .markdown-content strong { color: #edfaff; font-weight: 750; }
+    .markdown-content em { color: #d7edf3; }
+    .markdown-content a { color: #8fdfef; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    .markdown-content blockquote { margin: 1.35em 0; padding: 3px 0 3px 18px; border-left: 2px solid #69c8dc; color: #d5e9ef; font: italic 1.03em/1.75 Georgia, 'Times New Roman', serif; }
+    .markdown-content blockquote p:last-child { margin-bottom: 0; }
+    .markdown-content ul, .markdown-content ol { margin: .4em 0 1.25em; padding-left: 1.5em; }
+    .markdown-content li { margin: .35em 0; padding-left: .2em; }
+    .markdown-content hr { margin: 2em 0; border: 0; border-top: 1px solid rgba(184, 225, 239, .18); }
+    .markdown-content code { padding: .12em .35em; border-radius: 5px; color: #d7f4fa; background: rgba(105, 200, 220, .12); font-size: .88em; }
+    .markdown-content pre { overflow-x: auto; padding: 14px 16px; border: 1px solid rgba(184,225,239,.12); border-radius: 10px; background: rgba(0,0,0,.2); }
+    .markdown-content pre code { padding: 0; background: transparent; }
+    .markdown-content img { display: block; max-width: 100%; height: auto; margin: 1.5em auto; border-radius: 12px; }
+    .catalog-empty { padding: 13px 12px; color: #7893a1; font-size: 11px; line-height: 1.6; }
+    .catalog-error { color: #f0b4a8; }
+    .reader-loading, .reader-error { color: #9ab3c1; text-align: center; padding: 35px 10px; }
+    .reader-error { color: #f0b4a8; }
+    .placeholder-quote { margin: 17px 0; padding: 14px 16px; border-left: 2px solid #69c8dc; color: #d4e9ef; background: rgba(113, 197, 218, .06); font: italic 15px/1.55 Georgia, "Times New Roman", serif; }
+    .dialog-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 9px; margin-top: 24px; }
+    .action-btn { min-height: 40px; padding: 0 15px; border: 1px solid rgba(151, 215, 230, .2); border-radius: 10px; color: #b8d2dc; background: rgba(255,255,255,.045); cursor: pointer; font-size: 10px; font-weight: 700; transition: .2s ease; }
+    .action-btn.primary { color: #082433; border-color: transparent; background: linear-gradient(110deg, #c8f3f8, #79d0e2); }
+    .action-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .toast { position: fixed; z-index: 70; right: 22px; bottom: 22px; max-width: min(360px, calc(100vw - 44px)); padding: 12px 16px; color: #dff8fb; border: 1px solid rgba(123, 220, 237, .25); border-radius: 12px; background: #11394a; box-shadow: 0 12px 35px rgba(0,0,0,.25); font-size: 11px; opacity: 0; transform: translateY(8px); pointer-events: none; transition: .25s ease; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .mobile-scrim { display: none; }
+
+    @keyframes float { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-5px) rotate(.25deg); } }
+    @keyframes glow { from { opacity: .55; transform: scale(.96); } to { opacity: .95; transform: scale(1.05); } }
+    @keyframes wave { from { transform: translateX(-45px); } to { transform: translateX(45px); } }
+    @keyframes bubble { 0% { opacity: 0; transform: translateY(15px); } 20% { opacity: .65; } 85% { opacity: .3; } 100% { opacity: 0; transform: translateY(-115px); } }
+
+    @media (min-width: 1500px) { .main { padding-top: 34px; } .iceberg-section { margin-top: 5vh; } }
+    @media (max-width: 900px) {
+      :root { --sidebar: 245px; }
+      .main { padding-right: 25px; padding-left: 25px; }
+      .iceberg-section { margin-top: 35px; }
+      .stage-frame { min-height: 770px; }
+      .iceberg-visual { height: 435px; }
+      .level-marker.level-one { left: 60%; }
+      .level-marker.level-two { left: 47%; }
+    }
+    @media (max-width: 680px) {
+      .app { display: block; }
+      .sidebar { position: fixed; inset: 0 auto 0 0; width: min(84vw, 300px); min-height: 100dvh; transform: translateX(-105%); transition: transform .27s ease; box-shadow: 20px 0 60px rgba(0,0,0,.25); }
+      .sidebar.open { transform: translateX(0); }
+      .mobile-scrim { position: fixed; z-index: 15; inset: 0; display: block; background: rgba(0, 9, 15, .65); opacity: 0; visibility: hidden; transition: .25s ease; }
+      .mobile-scrim.open { opacity: 1; visibility: visible; }
+      .main { padding: 17px 15px 26px; }
+      .topbar { gap: 10px; }
+      .menu-btn { display: inline-flex; }
+      .crumb { margin-right: auto; font-size: 9px; }
+      .subtle-btn { min-height: 35px; padding: 0 10px; font-size: 9px; }
+      .iceberg-section { margin-top: 27px; }
+      .stage-frame { min-height: 745px; padding: 27px 14px 19px; border-radius: 0; }
+      .scene-heading { padding: 0 3px; }
+      .eyebrow { gap: 7px; font-size: 8px; letter-spacing: .18em; }
+      .eyebrow::before, .eyebrow::after { width: 14px; }
+      .scene-heading h1 { margin: 13px 0 9px; font-size: clamp(30px, 8.5vw, 40px); }
+      .hero-description { max-width: 350px; font-size: 11px; }
+      .demo-tag { margin-top: 11px; font-size: 7px; }
+      .iceberg-visual { height: 390px; margin-top: 5px; }
+      .stage-svg { width: 100%; height: 100%; }
+      .level-marker { min-width: 119px; gap: 7px; padding: 8px 9px; border-radius: 10px; }
+      .level-marker.level-one { top: 20%; left: 52%; }
+      .level-marker.level-two { top: 65%; left: 38%; }
+      .marker-icon { width: 23px; height: 23px; flex-basis: 23px; border-radius: 7px; }
+      .marker-copy strong { font-size: 8px; }
+      .marker-copy small { font-size: 8px; }
+      .water-caption { top: 39.5%; left: 0; font-size: 7px; }
+      .stage-footer { align-items: flex-start; flex-direction: column; gap: 12px; padding: 13px 2px 0; }
+      .legend { gap: 12px; font-size: 8px; }
+      .progress-wrap { align-self: flex-end; font-size: 8px; }
+      .progress-track { width: 82px; }
+      .below-note { margin-top: 12px; font-size: 9px; }
+      .dialog { width: 100%; max-height: 92dvh; padding: 22px 19px 25px; border-radius: 17px; }
+      .dialog h2 { font-size: 25px; }
+      .dialog-body { font-size: 15px; line-height: 1.85; }
+    }
+    @media (max-width: 390px) {
+      .level-marker.level-one { left: 49%; }
+      .level-marker.level-two { left: 34%; }
+      .water-caption { display: none; }
+      .subtle-btn span { display: none; }
+      .subtle-btn { width: 36px; padding: 0; }
+      .scene-heading h1 { max-width: 315px; font-size: 32px; }
+      .stage-frame { min-height: 720px; padding-right: 11px; padding-left: 11px; }
+      .iceberg-visual { height: 365px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar" aria-label="Menu de histórias">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 2.5 14.2 8l5.3-2.2-2.2 5.3 5.5 2.2-5.5 2.2 2.2 5.3-5.3-2.2L12 23l-2.2-6.2-5.3 2.2 2.2-5.3L1.2 11.5l5.5-2.2-2.2-5.3L9.8 6.2 12 2.5Z" fill="currentColor" opacity=".9"/><path d="M12 7v10M7 12h10" stroke="#dffaff" stroke-width="1.3" stroke-linecap="round"/></svg>
+        </div>
+        <div><div class="brand-name">ENTRE CAMADAS</div><div class="brand-sub">biblioteca de histórias</div></div>
+      </div>
+      <div class="side-label">Biblioteca</div>
+      <nav class="story-list" id="storyList" aria-label="Histórias disponíveis">
+        <!-- Itens preenchidos pelo JavaScript -->
+      </nav>
+      <div class="side-bottom">
+        <div class="side-note">
+          <div class="side-note-kicker">Uma leitura em profundidade</div>
+          <p>Cada história tem duas camadas. Leia primeiro o que está à superfície; depois, desça além do que os olhos alcançam.</p>
+        </div>
+        <div class="side-foot">BIBLIOTECA DE HISTÓRIAS · VERSÃO 0.3</div>
+      </div>
+    </aside>
+    <div class="mobile-scrim" id="mobileScrim"></div>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="menu-btn" id="menuToggle" aria-label="Abrir menu" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <div class="crumb">Acervo <span aria-hidden="true">/</span> <span id="crumbTitle">Histórias</span></div>
+        <div class="top-actions">
+          <button class="subtle-btn" id="aboutBtn" aria-label="Como funciona esta leitura?">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M9.7 9a2.4 2.4 0 1 1 4.1 1.7c-1.1 1-1.8 1.2-1.8 2.8M12 17h.01" stroke-linecap="round"/></svg>
+            <span>Como funciona</span>
+          </button>
+        </div>
+      </header>
+
+      <section class="iceberg-section" aria-label="Painel interativo da história e do iceberg">
+        <div class="stage-frame" id="stageFrame" data-scene="0">
+          <header class="scene-heading" aria-labelledby="storyHeading">
+            <div class="eyebrow">Uma história, duas profundezas</div>
+            <h1 id="storyHeading">Entre o visível e o oculto.</h1>
+            <p class="hero-description" id="storyDescription">Escolha uma história no acervo para revelar suas camadas.</p>
+            <div class="demo-tag" id="storyTag" hidden></div>
+          </header>
+          <div class="iceberg-visual">
+          <svg class="stage-svg" id="icebergSvg" viewBox="0 0 900 575" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Iceberg com uma parte acima da água e outra submersa">
+            <defs>
+              <linearGradient id="topIce" x1="0" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".42" stop-color="#dff7fb"/><stop offset="1" stop-color="#8ec8d7"/></linearGradient>
+              <linearGradient id="topShadow" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8dbbc8"/><stop offset="1" stop-color="#d8f7fc"/></linearGradient>
+              <linearGradient id="deepIce" x1="0" y1="0" x2="1" y2=".85"><stop offset="0" stop-color="#164e69"/><stop offset=".4" stop-color="#247c98"/><stop offset=".72" stop-color="#0d3b57"/><stop offset="1" stop-color="#061f35"/></linearGradient>
+              <linearGradient id="deepLight" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dcfbff" stop-opacity=".88"/><stop offset=".38" stop-color="#6bc4d8" stop-opacity=".48"/><stop offset="1" stop-color="#3289a5" stop-opacity=".05"/></linearGradient>
+              <linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9e7f1" stop-opacity=".26"/><stop offset=".12" stop-color="#4ba8c0" stop-opacity=".12"/><stop offset="1" stop-color="#082b45" stop-opacity=".05"/></linearGradient>
+              <filter id="softGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="23"/></filter>
+              <clipPath id="underClip"><rect x="0" y="232" width="900" height="343"/></clipPath>
+            </defs>
+            <ellipse class="ambient-glow" cx="470" cy="250" rx="235" ry="205" fill="#8bd9e9" opacity=".12" filter="url(#softGlow)"/>
+            <g opacity=".22" fill="#d5f3f8"><circle cx="130" cy="91" r="1.4"/><circle cx="730" cy="83" r="1.2"/><circle cx="790" cy="170" r="1.7"/><circle cx="225" cy="177" r="1"/><circle cx="643" cy="50" r="1.2"/><circle cx="84" cy="220" r="1.1"/></g>
+            <g class="ice-float" id="icebergArt">
+              <path id="iceBelow" d="M286 232 C330 226 352 224 384 229 L431 239 L481 225 L537 231 L590 233 L652 226 L690 232 C662 287 655 329 632 373 C610 417 587 463 552 532 L511 562 L462 539 L423 552 L386 511 L356 453 L330 397 L302 322 Z" fill="url(#deepIce)" stroke="#79c7d8" stroke-opacity=".26" stroke-width="2"/>
+              <path id="iceBelowLight" d="M382 232 L443 242 L480 226 L521 236 L548 281 L530 350 L503 417 L471 482 L438 541 L408 506 L385 445 L367 370 L354 307 Z" fill="url(#deepLight)" opacity=".72"/>
+              <path id="iceAbove" d="M285 233 L309 204 L337 185 L358 147 L383 122 L408 80 L434 57 L457 84 L481 105 L500 140 L527 158 L553 190 L588 207 L612 233 Z" fill="url(#topIce)" stroke="#effdff" stroke-opacity=".8" stroke-width="2"/>
+              <path d="M285 233 L309 204 L337 185 L358 147 L383 122 L408 80 L434 57 L440 113 L421 151 L402 186 L380 218 L365 233 Z" fill="url(#topShadow)" opacity=".72"/>
+              <path d="M434 57 L457 84 L481 105 L500 140 L527 158 L553 190 L588 207 L612 233 L507 233 L479 198 L463 161 L447 121 Z" fill="#f3fdff" opacity=".44"/>
+              <path class="crack" d="M434 83 L424 119 L439 144 L426 177 M478 115 L466 144 L484 172 L470 205 M524 164 L512 188 L534 212"/>
+              <path class="crack" d="M350 172 L372 184 L365 207 M393 127 L407 149 L394 169" opacity=".65"/>
+              <g clip-path="url(#underClip)">
+                <path class="deep-crack" d="M390 246 L421 289 L403 344 L429 394 L411 460 L442 526 M474 246 L459 295 L485 345 L457 393 L475 447 L455 514 M539 243 L525 285 L549 337 L526 383 L546 432 L521 483"/>
+                <path class="deep-crack" d="M324 285 L355 322 L342 365 L373 408 L358 449 M598 266 L578 311 L593 358 L566 408" opacity=".55"/>
+              </g>
+            </g>
+            <rect x="0" y="226" width="900" height="18" fill="url(#water)"/>
+            <g class="wave-motion"><path class="wave" d="M-30 230 C30 222 80 238 140 230 S250 222 310 230 S420 238 480 230 S590 222 650 230 S760 238 820 230 S930 222 990 230"/></g>
+            <g class="wave-motion reverse"><path class="wave wave-two" d="M-20 239 C40 232 95 246 155 239 S270 232 330 239 S445 246 505 239 S620 232 680 239 S795 246 855 239 S970 232 1030 239"/></g>
+            <g opacity=".7"><path d="M0 245 Q150 252 300 245 T600 245 T900 245" fill="none" stroke="#4baac2" stroke-opacity=".16" stroke-width="2"/></g>
+            <circle class="bubble" cx="265" cy="460" r="3"/><circle class="bubble b2" cx="650" cy="495" r="2.4"/><circle class="bubble b3" cx="710" cy="365" r="1.8"/><circle class="bubble b2" cx="215" cy="360" r="1.5"/>
+            <path class="ice-top-hit" id="topHit" d="M285 233 L309 204 L337 185 L358 147 L383 122 L408 80 L434 57 L457 84 L481 105 L500 140 L527 158 L553 190 L588 207 L612 233 Z" tabindex="0" role="button" aria-label="Abrir nível um"/>
+            <path class="ice-bottom-hit" id="bottomHit" d="M286 232 C330 226 352 224 384 229 L431 239 L481 225 L537 231 L590 233 L652 226 L690 232 C662 287 655 329 632 373 C610 417 587 463 552 532 L511 562 L462 539 L423 552 L386 511 L356 453 L330 397 L302 322 Z" tabindex="0" role="button" aria-label="Abrir nível dois"/>
+          </svg>
+          <div class="water-caption">linha da superfície</div>
+          <button class="level-marker level-one" id="levelOneBtn" type="button" hidden>
+            <span class="marker-icon" id="levelOneIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg></span>
+            <span class="marker-copy"><strong>NÍVEL 1</strong><small id="levelOneSub">À superfície</small></span>
+          </button>
+          <button class="level-marker level-two" id="levelTwoBtn" type="button" aria-disabled="true" hidden>
+            <span class="marker-icon" id="levelTwoIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>
+            <span class="marker-copy"><strong>NÍVEL 2</strong><small id="levelTwoSub">Profundezas · bloqueado</small></span>
+          </button>
+          </div>
+          <div class="stage-footer">
+          <div class="legend"><span><i></i> O que está visível</span><span><i class="deep-dot"></i> O que está oculto</span></div>
+          <div class="progress-wrap" id="progressWrap" hidden><span id="progressLabel">0 de 2 níveis concluídos</span><div class="progress-track"><div class="progress-fill" id="progressFill"></div></div></div>
+          </div>
+          <p class="below-note" id="belowNote"><strong>Nem toda história termina onde a água começa.</strong> Escolha uma história no menu para começar a explorar o iceberg.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="dialog-backdrop" id="dialogBackdrop" role="presentation">
+    <section class="dialog" id="readingDialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle" aria-describedby="dialogBody">
+      <div class="dialog-top">
+        <div><div class="dialog-kicker" id="dialogKicker">NÍVEL 1 · À SUPERFÍCIE</div><h2 id="dialogTitle">A primeira camada</h2></div>
+        <button class="close-btn" id="closeDialog" type="button" aria-label="Fechar janela"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div class="dialog-rule"></div>
+      <div class="dialog-body" id="dialogBody">
+        Este espaço receberá o texto da história. Por enquanto, ele demonstra como será a experiência de leitura em cada camada.
+        <div class="placeholder-quote">“O que vemos é apenas o começo daquilo que precisa ser compreendido.”</div>
+        Ao concluir esta etapa, o segundo nível será liberado neste navegador.
+      </div>
+      <div class="dialog-actions" id="dialogActions">
+        <button class="action-btn" id="cancelDialog" type="button">Voltar ao iceberg</button>
+        <button class="action-btn primary" id="completeLevelBtn" type="button">Concluir nível 1</button>
+      </div>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // O acervo é carregado de catalogo.json. Cada nível é buscado apenas quando o leitor o abre.
+    const CATALOG_PATH = 'catalogo.json';
+    let stories = [];
+
+    const storyList = document.getElementById('storyList');
+    const heading = document.getElementById('storyHeading');
+    const description = document.getElementById('storyDescription');
+    const crumbTitle = document.getElementById('crumbTitle');
+    const stageFrame = document.getElementById('stageFrame');
+    const icebergSvg = document.getElementById('icebergSvg');
+    const levelOneBtn = document.getElementById('levelOneBtn');
+    const levelTwoBtn = document.getElementById('levelTwoBtn');
+    const storyTag = document.getElementById('storyTag');
+    const progressWrap = document.getElementById('progressWrap');
+    const belowNote = document.getElementById('belowNote');
+    const levelOneSub = document.getElementById('levelOneSub');
+    const levelTwoSub = document.getElementById('levelTwoSub');
+    const levelOneIcon = document.getElementById('levelOneIcon');
+    const levelTwoIcon = document.getElementById('levelTwoIcon');
+    const progressLabel = document.getElementById('progressLabel');
+    const progressFill = document.getElementById('progressFill');
+    const dialogBackdrop = document.getElementById('dialogBackdrop');
+    const dialogKicker = document.getElementById('dialogKicker');
+    const dialogTitle = document.getElementById('dialogTitle');
+    const dialogBody = document.getElementById('dialogBody');
+    const completeLevelBtn = document.getElementById('completeLevelBtn');
+    const cancelDialog = document.getElementById('cancelDialog');
+    const toast = document.getElementById('toast');
+    const iceAbove = document.getElementById('iceAbove');
+    const iceBelow = document.getElementById('iceBelow');
+    const topHit = document.getElementById('topHit');
+    const bottomHit = document.getElementById('bottomHit');
+    let currentStory = null;
+    let openLevel = 1;
+    let dialogIsAbout = false;
+    let canCompleteCurrentLevel = false;
+    let dialogRequestToken = 0;
+    let toastTimer;
+
+    const DEFAULT_ABOVE = 'M 285 233 L 309 204 L 337 185 L 358 147 L 383 122 L 408 80 L 434 57 L 457 84 L 481 105 L 500 140 L 527 158 L 553 190 L 588 207 L 612 233 Z';
+    const DEFAULT_BELOW = 'M286 232 C330 226 352 224 384 229 L431 239 L481 225 L537 231 L590 233 L652 226 L690 232 C662 287 655 329 632 373 C610 417 587 463 552 532 L511 562 L462 539 L423 552 L386 511 L356 453 L330 397 L302 322 Z';
+
+    // Mantém o progresso local por identificador da história.
+    const progressKey = (id, level) => `entre-camadas:${id}:nivel-${level}-concluido`;
+    const sessionProgress = new Map();
+    function storageGet(key) { try { return localStorage.getItem(key); } catch { return sessionProgress.get(key) || null; } }
+    function storageSet(key, value) { try { localStorage.setItem(key, value); } catch { sessionProgress.set(key, value); } }
+    const hasCompleted = (id, level) => storageGet(progressKey(id, level)) === 'true';
+    const hasCompletedOne = id => hasCompleted(id, 1);
+    const hasCompletedTwo = id => hasCompleted(id, 2);
+    const completedCount = id => Number(hasCompletedOne(id)) + Number(hasCompletedTwo(id));
+
+    function slugify(value) {
+      return String(value).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'historia';
+    }
+
+    function normalizeStory(entry, index, usedIds) {
+      if (!entry || typeof entry !== 'object' || Array.isArray(entry)) throw new Error(`O item ${index + 1} do catálogo não é um objeto válido.`);
+      const title = String(entry.titulo || entry.title || '').trim();
+      if (!title) throw new Error(`A história ${index + 1} não tem título. O título é o único metadado obrigatório.`);
+      let id = String(entry.id || slugify(title)).trim();
+      if (!/^[a-zA-Z0-9_-]+$/.test(id)) throw new Error(`O identificador de “${title}” deve conter apenas letras, números, hífens ou sublinhados.`);
+      if (usedIds.has(id)) throw new Error(`O identificador “${id}” está duplicado no catálogo. Cada história precisa de um identificador próprio.`);
+      usedIds.add(id);
+      return {
+        id,
+        title,
+        short: String(entry.apresentacao || entry.apresentação || entry.short || '').trim(),
+        description: String(entry.descricao || entry.descrição || entry.description || '').trim(),
+        nivel1: String(entry.nivel1 || entry.nivel_1 || entry.level1 || `livros/${id}/nivel-1.md`).trim(),
+        nivel2: String(entry.nivel2 || entry.nivel_2 || entry.level2 || `livros/${id}/nivel-2.md`).trim(),
+        above: typeof entry.iceberg?.acima === 'string' ? entry.iceberg.acima : DEFAULT_ABOVE,
+        below: typeof entry.iceberg?.abaixo === 'string' ? entry.iceberg.abaixo : DEFAULT_BELOW,
+        accent: typeof entry.iceberg?.cor === 'string' ? entry.iceberg.cor : '#8bd9e9',
+        _content: {}
+      };
+    }
+
+    async function loadCatalog() {
+      const response = await fetch(CATALOG_PATH, { cache: 'no-cache' });
+      if (!response.ok) throw new Error(`Não foi possível abrir ${CATALOG_PATH} (HTTP ${response.status}).`);
+      const data = await response.json();
+      const entries = Array.isArray(data) ? data : (data && (data.historias || data.stories));
+      if (!Array.isArray(entries)) throw new Error('O catálogo precisa ser uma lista JSON de histórias.');
+      const usedIds = new Set();
+      stories = entries.map((entry, index) => normalizeStory(entry, index, usedIds));
+      renderStoryList();
+      updateProgress();
+      if (!stories.length) showCatalogMessage('Nenhuma história disponível no momento.');
+    }
+
+    function showCatalogMessage(message, isError = false) {
+      storyList.innerHTML = '';
+      const note = document.createElement('div');
+      note.className = `catalog-empty${isError ? ' catalog-error' : ''}`;
+      note.textContent = message;
+      storyList.appendChild(note);
+    }
+
+    function syncIcebergAspect() {
+      icebergSvg.setAttribute('preserveAspectRatio', window.matchMedia('(max-width: 680px)').matches ? 'xMidYMid slice' : 'xMidYMid meet');
+    }
+    window.addEventListener('resize', syncIcebergAspect);
+    syncIcebergAspect();
+
+    function renderStoryList() {
+      storyList.innerHTML = '';
+      if (!stories.length) {
+        showCatalogMessage('Nenhuma história disponível no momento.');
+        return;
+      }
+      stories.forEach(story => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'story-item' + (currentStory && story.id === currentStory.id ? ' active' : '') + (completedCount(story.id) > 0 ? ' has-progress' : '');
+        if (currentStory && story.id === currentStory.id) button.setAttribute('aria-current', 'page');
+        button.innerHTML = `
+          <span class="story-dot" aria-hidden="true"></span>
+          <span class="story-copy"><span class="story-title"></span><span class="story-meta"></span></span>
+          <svg class="story-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-label="Leitura iniciada"><path d="m5 12 4 4L19 6"/></svg>`;
+        button.querySelector('.story-title').textContent = story.title;
+        const meta = button.querySelector('.story-meta');
+        if (story.short) meta.textContent = story.short;
+        else meta.hidden = true;
+        button.addEventListener('click', () => selectStory(story.id));
+        storyList.appendChild(button);
+      });
+    }
+
+    function selectStory(id) {
+      const next = stories.find(story => story.id === id);
+      if (!next) return;
+      currentStory = next;
+      heading.textContent = next.title;
+      description.textContent = next.description;
+      description.hidden = !next.description;
+      crumbTitle.textContent = next.title;
+      storyTag.textContent = next.short.toUpperCase();
+      storyTag.hidden = !next.short;
+      belowNote.innerHTML = '<strong>Nem toda história termina onde a água começa.</strong> Escolha uma das camadas do iceberg para explorar a narrativa.';
+      iceAbove.setAttribute('d', next.above);
+      iceBelow.setAttribute('d', next.below);
+      topHit.setAttribute('d', next.above);
+      bottomHit.setAttribute('d', next.below);
+      stageFrame.style.setProperty('--scene-accent', next.accent);
+      renderStoryList();
+      updateProgress();
+      closeSidebar();
+    }
+
+    function updateProgress() {
+      if (!currentStory) {
+        levelOneBtn.hidden = true;
+        levelTwoBtn.hidden = true;
+        progressWrap.hidden = true;
+        storyTag.hidden = true;
+        progressFill.style.width = '0%';
+        progressLabel.textContent = 'Escolha uma história';
+        topHit.setAttribute('tabindex', '-1');
+        bottomHit.setAttribute('tabindex', '-1');
+        topHit.setAttribute('aria-disabled', 'true');
+        bottomHit.setAttribute('aria-disabled', 'true');
+        topHit.style.pointerEvents = 'none';
+        bottomHit.style.pointerEvents = 'none';
+        return;
+      }
+
+      levelOneBtn.hidden = false;
+      levelTwoBtn.hidden = false;
+      progressWrap.hidden = false;
+      topHit.setAttribute('tabindex', '0');
+      bottomHit.setAttribute('tabindex', '0');
+      topHit.setAttribute('aria-disabled', 'false');
+      bottomHit.setAttribute('aria-disabled', 'false');
+      topHit.style.pointerEvents = 'all';
+      bottomHit.style.pointerEvents = 'all';
+
+      const one = hasCompletedOne(currentStory.id);
+      const two = hasCompletedTwo(currentStory.id);
+      const count = Number(one) + Number(two);
+      levelOneSub.textContent = one ? 'À superfície · concluído' : 'À superfície';
+      levelOneIcon.innerHTML = one
+        ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>'
+        : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg>';
+      levelTwoBtn.disabled = false;
+      levelTwoBtn.setAttribute('aria-disabled', String(!one));
+      levelTwoSub.textContent = two ? 'Profundezas · concluído' : one ? 'Profundezas · disponível' : 'Profundezas · bloqueado';
+      levelTwoIcon.innerHTML = two
+        ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>'
+        : one
+          ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>'
+          : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>';
+      progressLabel.textContent = `${count} de 2 níveis concluídos`;
+      progressFill.style.width = `${count * 50}%`;
+    }
+
+    function safeContentURL(raw, sourcePath, allowMail = false) {
+      try {
+        const base = new URL(sourcePath, document.baseURI);
+        const resolved = new URL(raw, base);
+        const allowed = allowMail ? ['http:', 'https:', 'mailto:'] : ['http:', 'https:'];
+        return allowed.includes(resolved.protocol) ? resolved.href : null;
+      } catch { return null; }
+    }
+
+    function inlineMarkdown(text, sourcePath) {
+      const codeParts = [];
+      let value = text.replace(/`([^`]+)`/g, (_, code) => {
+        const token = `\u0000CODE${codeParts.length}\u0000`;
+        codeParts.push(`<code>${escapeHTML(code)}</code>`);
+        return token;
+      });
+      value = escapeHTML(value);
+      value = value.replace(/!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)/g, (match, alt, rawUrl, title) => {
+        const url = safeContentURL(rawUrl, sourcePath, false);
+        return url ? `<img src="${escapeHTML(url)}" alt="${alt}"${title ? ` title="${escapeHTML(title)}"` : ''} loading="lazy">` : escapeHTML(alt);
+      });
+      value = value.replace(/\[([^\]]+)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)/g, (match, label, rawUrl, title) => {
+        const url = safeContentURL(rawUrl, sourcePath, true);
+        return url ? `<a href="${escapeHTML(url)}"${url.startsWith('http') ? ' target="_blank" rel="noopener noreferrer"' : ''}${title ? ` title="${escapeHTML(title)}"` : ''}>${label}</a>` : label;
+      });
+      value = value.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/__(.+?)__/g, '<strong>$1</strong>');
+      value = value.replace(/\*(.+?)\*/g, '<em>$1</em>').replace(/_(.+?)_/g, '<em>$1</em>');
+      value = value.replace(/~~(.+?)~~/g, '<del>$1</del>');
+      value = value.replace(/\u0000CODE(\d+)\u0000/g, (_, index) => codeParts[Number(index)] || '');
+      return value;
+    }
+
+    // Renderizador Markdown leve, sem bibliotecas externas e sem permitir HTML arbitrário no texto.
+    function renderMarkdown(markdown, sourcePath) {
+      const lines = String(markdown).replace(/\r\n?/g, '\n').split('\n');
+      const output = [];
+      let paragraph = [];
+      let listType = null;
+      let codeLines = null;
+      let quoteLines = [];
+      const flushParagraph = () => { if (paragraph.length) { output.push(`<p>${inlineMarkdown(paragraph.join(' '), sourcePath)}</p>`); paragraph = []; } };
+      const closeList = () => { if (listType) { output.push(`</${listType}>`); listType = null; } };
+      const flushQuote = () => { if (quoteLines.length) { output.push(`<blockquote><p>${inlineMarkdown(quoteLines.join(' '), sourcePath)}</p></blockquote>`); quoteLines = []; } };
+
+      for (const rawLine of lines) {
+        const line = rawLine.trim();
+        if (codeLines) {
+          if (/^```/.test(line)) { output.push(`<pre><code>${escapeHTML(codeLines.join('\n'))}</code></pre>`); codeLines = null; }
+          else codeLines.push(rawLine);
+          continue;
+        }
+        if (/^```/.test(line)) { flushParagraph(); closeList(); flushQuote(); codeLines = []; continue; }
+        const headingMatch = line.match(/^(#{1,6})\s+(.+)$/);
+        if (headingMatch) {
+          flushParagraph(); closeList(); flushQuote();
+          const level = Math.min(headingMatch[1].length + 1, 6);
+          output.push(`<h${level}>${inlineMarkdown(headingMatch[2], sourcePath)}</h${level}>`);
+          continue;
+        }
+        if (/^(---+|___+|\*\*\*+)$/.test(line)) { flushParagraph(); closeList(); flushQuote(); output.push('<hr>'); continue; }
+        if (/^>\s?/.test(line)) { flushParagraph(); closeList(); quoteLines.push(line.replace(/^>\s?/, '')); continue; }
+        if (quoteLines.length) flushQuote();
+        const unordered = line.match(/^\s*[-*+]\s+(.+)$/);
+        const ordered = line.match(/^\s*\d+[.)]\s+(.+)$/);
+        if (unordered || ordered) {
+          flushParagraph(); flushQuote();
+          const wanted = unordered ? 'ul' : 'ol';
+          if (listType !== wanted) { closeList(); output.push(`<${wanted}>`); listType = wanted; }
+          output.push(`<li>${inlineMarkdown((unordered || ordered)[1], sourcePath)}</li>`);
+          continue;
+        }
+        if (!line) { flushParagraph(); closeList(); flushQuote(); continue; }
+        closeList();
+        paragraph.push(line);
+      }
+      flushParagraph(); closeList(); flushQuote();
+      if (codeLines) output.push(`<pre><code>${escapeHTML(codeLines.join('\n'))}</code></pre>`);
+      return output.join('\n');
+    }
+
+    async function fetchMarkdown(story, level) {
+      const cacheKey = `nivel${level}`;
+      if (story._content[cacheKey]) return story._content[cacheKey];
+      const path = level === 1 ? story.nivel1 : story.nivel2;
+      if (!path || path.split('/').includes('..') || path.startsWith('/') || /^https?:\/\//i.test(path)) {
+        throw new Error(`O caminho do arquivo do nível ${level} é inválido. Use um caminho relativo dentro do projeto.`);
+      }
+      const response = await fetch(path, { cache: 'no-cache' });
+      if (!response.ok) throw new Error(`Não foi possível carregar “${path}” (HTTP ${response.status}).`);
+      const text = await response.text();
+      if (!text.trim()) throw new Error(`O arquivo do nível ${level} está vazio: ${path}`);
+      story._content[cacheKey] = text;
+      return text;
+    }
+
+    async function openDialog(level) {
+      if (!currentStory) { showToast('Escolha uma história no acervo para começar.'); return; }
+      openLevel = level;
+      dialogIsAbout = false;
+      canCompleteCurrentLevel = false;
+      if (level === 2 && !hasCompletedOne(currentStory.id)) { showToast('Conclua o nível 1 para liberar esta camada.'); return; }
+
+      const story = currentStory;
+      const requestToken = ++dialogRequestToken;
+      const done = hasCompleted(story.id, level);
+      dialogBackdrop.classList.add('open');
+      document.body.style.overflow = 'hidden';
+      completeLevelBtn.hidden = true;
+      completeLevelBtn.disabled = true;
+      completeLevelBtn.textContent = `Concluir nível ${level}`;
+      cancelDialog.textContent = 'Voltar ao iceberg';
+      dialogKicker.textContent = level === 1 ? 'NÍVEL 1 · À SUPERFÍCIE' : 'NÍVEL 2 · ABAIXO DA SUPERFÍCIE';
+      dialogTitle.textContent = level === 1 ? story.title : `As profundezas de ${story.title}`;
+      dialogBody.classList.remove('markdown-content');
+      dialogBody.innerHTML = '<div class="reader-loading">Preparando sua leitura…</div>';
+
+      try {
+        const markdown = await fetchMarkdown(story, level);
+        if (requestToken !== dialogRequestToken || !dialogBackdrop.classList.contains('open')) return;
+        dialogBody.classList.add('markdown-content');
+        dialogBody.innerHTML = renderMarkdown(markdown, level === 1 ? story.nivel1 : story.nivel2);
+        canCompleteCurrentLevel = true;
+        completeLevelBtn.disabled = false;
+        completeLevelBtn.hidden = done;
+        if (done) {
+          cancelDialog.textContent = 'Fechar leitura';
+          completeLevelBtn.hidden = true;
+        }
+      } catch (error) {
+        if (requestToken !== dialogRequestToken) return;
+        dialogBody.innerHTML = `<div class="reader-error">${escapeHTML(error.message)}<p>Verifique se o arquivo Markdown existe no caminho indicado pelo catálogo e se o site está sendo aberto por um servidor web (por exemplo, GitHub Pages).</p></div>`;
+        completeLevelBtn.hidden = true;
+        console.error(error);
+      }
+      document.getElementById('closeDialog').focus();
+    }
+
+    function closeDialog() {
+      dialogRequestToken++;
+      dialogBackdrop.classList.remove('open');
+      document.body.style.overflow = '';
+      dialogIsAbout = false;
+      canCompleteCurrentLevel = false;
+      cancelDialog.textContent = 'Voltar ao iceberg';
+    }
+
+    function completeOpenLevel() {
+      if (!currentStory || !canCompleteCurrentLevel || dialogIsAbout) return;
+      storageSet(progressKey(currentStory.id, openLevel), 'true');
+      updateProgress();
+      renderStoryList();
+      closeDialog();
+      if (openLevel === 1) showToast('Nível 1 concluído. O nível 2 foi liberado!');
+      else showToast('Nível 2 concluído. Você terminou esta história!');
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 3500);
+    }
+
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+    }
+
+    levelOneBtn.addEventListener('click', () => openDialog(1));
+    levelTwoBtn.addEventListener('click', () => openDialog(2));
+    topHit.addEventListener('click', () => openDialog(1));
+    bottomHit.addEventListener('click', () => openDialog(2));
+    [topHit, bottomHit].forEach((target, index) => target.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openDialog(index + 1); }
+    }));
+    document.getElementById('closeDialog').addEventListener('click', closeDialog);
+    cancelDialog.addEventListener('click', closeDialog);
+    completeLevelBtn.addEventListener('click', completeOpenLevel);
+    dialogBackdrop.addEventListener('click', event => { if (event.target === dialogBackdrop) closeDialog(); });
+    document.addEventListener('keydown', event => { if (event.key === 'Escape' && dialogBackdrop.classList.contains('open')) closeDialog(); });
+
+    document.getElementById('aboutBtn').addEventListener('click', () => {
+      dialogRequestToken++;
+      dialogIsAbout = true;
+      canCompleteCurrentLevel = false;
+      dialogKicker.textContent = 'COMO FUNCIONA';
+      dialogTitle.textContent = 'Uma leitura em duas camadas';
+      dialogBody.classList.remove('markdown-content');
+      dialogBody.innerHTML = `
+        <p>A proposta é organizar cada história como um iceberg. A parte acima da água representa o <strong>nível 1</strong>, que contém a obra literária. A parte submersa representa o <strong>nível 2</strong>, que contém a explicação da obra.</p>
+        <blockquote>Primeiro, leia a história. Depois, descubra o que está abaixo dela.</blockquote>
+        <p>O nível 2 só é liberado depois da conclusão do nível 1. O progresso fica salvo localmente neste navegador; ainda não há contas, autenticação ou sincronização entre dispositivos.</p>
+        <p>As histórias são carregadas do arquivo <code>catalogo.json</code>, e cada nível é publicado em seu próprio arquivo Markdown.</p>`;
+      completeLevelBtn.hidden = true;
+      cancelDialog.textContent = 'Entendi';
+      dialogBackdrop.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    });
+
+    const sidebar = document.getElementById('sidebar');
+    const scrim = document.getElementById('mobileScrim');
+    const menuToggle = document.getElementById('menuToggle');
+    function openSidebar() { sidebar.classList.add('open'); scrim.classList.add('open'); menuToggle.setAttribute('aria-expanded', 'true'); }
+    function closeSidebar() { sidebar.classList.remove('open'); scrim.classList.remove('open'); menuToggle.setAttribute('aria-expanded', 'false'); }
+    menuToggle.addEventListener('click', () => sidebar.classList.contains('open') ? closeSidebar() : openSidebar());
+    scrim.addEventListener('click', closeSidebar);
+
+    // A entrada começa sempre no iceberg padrão, sem selecionar uma história.
+    renderStoryList();
+    updateProgress();
+    loadCatalog().catch(error => {
+      console.error(error);
+      showCatalogMessage(`${error.message} Publique o projeto em um servidor web para que o catálogo possa ser carregado.`, true);
+    });
+  </script>
+</body>
+</html>
