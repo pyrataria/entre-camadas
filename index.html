@@ -405,6 +405,29 @@
 
   <script>
     // O acervo é carregado de catalogo.json. Cada nível é buscado apenas quando o leitor o abre.
+    // Em sites de projeto do GitHub Pages, o site fica em /NOME-DO-REPOSITORIO/.
+    // Esta base evita que o navegador procure catalogo.json na raiz do domínio
+    // quando a URL é aberta sem a barra final.
+    function detectProjectBaseURL() {
+      const current = new URL(window.location.href);
+      if (current.protocol === 'file:') return new URL('.', current);
+
+      if (current.hostname.toLowerCase().endsWith('.github.io')) {
+        const firstSegment = current.pathname.split('/').filter(Boolean)[0];
+        return new URL(firstSegment ? `/${firstSegment}/` : '/', current.origin);
+      }
+
+      let pathname = current.pathname;
+      if (!pathname.endsWith('/')) {
+        pathname = pathname.endsWith('.html')
+          ? pathname.slice(0, pathname.lastIndexOf('/') + 1)
+          : `${pathname}/`;
+      }
+      return new URL(pathname || '/', current.origin);
+    }
+
+    const PROJECT_BASE_URL = detectProjectBaseURL();
+    const projectFileURL = path => new URL(String(path).replace(/^\/+/, ''), PROJECT_BASE_URL).href;
     const CATALOG_PATH = 'catalogo.json';
     let stories = [];
 
@@ -484,8 +507,9 @@
     }
 
     async function loadCatalog() {
-      const response = await fetch(CATALOG_PATH, { cache: 'no-cache' });
-      if (!response.ok) throw new Error(`Não foi possível abrir ${CATALOG_PATH} (HTTP ${response.status}).`);
+      const catalogURL = projectFileURL(CATALOG_PATH);
+      const response = await fetch(catalogURL, { cache: 'no-cache' });
+      if (!response.ok) throw new Error(`Não foi possível abrir ${CATALOG_PATH} (HTTP ${response.status}). Endereço consultado: ${catalogURL}`);
       const data = await response.json();
       const entries = Array.isArray(data) ? data : (data && (data.historias || data.stories));
       if (!Array.isArray(entries)) throw new Error('O catálogo precisa ser uma lista JSON de histórias.');
@@ -603,7 +627,7 @@
 
     function safeContentURL(raw, sourcePath, allowMail = false) {
       try {
-        const base = new URL(sourcePath, document.baseURI);
+        const base = new URL(sourcePath, PROJECT_BASE_URL);
         const resolved = new URL(raw, base);
         const allowed = allowMail ? ['http:', 'https:', 'mailto:'] : ['http:', 'https:'];
         return allowed.includes(resolved.protocol) ? resolved.href : null;
@@ -688,8 +712,9 @@
       if (!path || path.split('/').includes('..') || path.startsWith('/') || /^https?:\/\//i.test(path)) {
         throw new Error(`O caminho do arquivo do nível ${level} é inválido. Use um caminho relativo dentro do projeto.`);
       }
-      const response = await fetch(path, { cache: 'no-cache' });
-      if (!response.ok) throw new Error(`Não foi possível carregar “${path}” (HTTP ${response.status}).`);
+      const fileURL = projectFileURL(path);
+      const response = await fetch(fileURL, { cache: 'no-cache' });
+      if (!response.ok) throw new Error(`Não foi possível carregar “${path}” (HTTP ${response.status}). Endereço consultado: ${fileURL}`);
       const text = await response.text();
       if (!text.trim()) throw new Error(`O arquivo do nível ${level} está vazio: ${path}`);
       story._content[cacheKey] = text;
