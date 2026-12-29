@@ -272,6 +272,8 @@
     }
     @media (max-width: 680px) {
       body.sidebar-open { overflow: hidden; overscroll-behavior: none; }
+      /* Mantém a rolagem vertical nativa, deixando os gestos horizontais disponíveis ao menu. */
+      .main, .sidebar { touch-action: pan-y; overscroll-behavior-x: none; }
       .app { display: block; }
       .sidebar {
         position: fixed; inset: 0 auto 0 0; width: min(84vw, 300px);
@@ -348,7 +350,7 @@
           <div class="side-note-kicker">Uma leitura em profundidade</div>
           <p>Cada história tem duas camadas. Leia primeiro o que está à superfície; depois, desça além do que os olhos alcançam.</p>
         </div>
-        <div class="side-foot">BIBLIOTECA DE HISTÓRIAS · VERSÃO 0.6</div>
+        <div class="side-foot">BIBLIOTECA DE HISTÓRIAS · VERSÃO 0.7</div>
       </div>
     </aside>
     <div class="mobile-scrim" id="mobileScrim"></div>
@@ -921,6 +923,113 @@
     }
     menuToggle.addEventListener('click', () => sidebar.classList.contains('open') ? closeSidebar() : openSidebar());
     scrim.addEventListener('click', closeSidebar);
+
+    // Gestos touch para abrir/fechar a sidebar no celular.
+    // Abrir: iniciar perto da borda direita e arrastar para a esquerda.
+    // Fechar: iniciar dentro da sidebar e arrastar para a direita.
+    // Movimentos predominantemente verticais continuam sob controle do navegador.
+    (() => {
+      const MOBILE_QUERY = '(max-width: 680px)';
+      const OPEN_EDGE_INSET = 38;   // área interna à borda direita (evita a zona do gesto Voltar do Android)
+      const SYSTEM_EDGE_GUARD = 9;
+      const OPEN_DISTANCE = 62;
+      const CLOSE_DISTANCE = 68;
+      const AXIS_SLOPE = 1.25;
+      let gesture = null;
+      let suppressClickUntil = 0;
+
+      function isMobile() {
+        return window.matchMedia(MOBILE_QUERY).matches;
+      }
+
+      function isExcludedTarget(target) {
+        return !!(target && target.closest && target.closest(
+          'input, textarea, select, [contenteditable="true"], [data-no-swipe]'
+        ));
+      }
+
+      document.addEventListener('pointerdown', (event) => {
+        if (!isMobile() || event.pointerType !== 'touch' || event.isPrimary === false) return;
+        if (isExcludedTarget(event.target)) return;
+
+        const sidebarIsOpen = sidebar.classList.contains('open');
+        const x = event.clientX;
+        const y = event.clientY;
+        const viewportWidth = document.documentElement.clientWidth;
+        const sidebarRight = sidebar.getBoundingClientRect().right;
+
+        let mode = null;
+        if (!sidebarIsOpen) {
+          // Não usamos os primeiros pixels da borda: o Android pode reservá-los para Voltar.
+          const inRightEdgeZone = x >= viewportWidth - OPEN_EDGE_INSET && x <= viewportWidth - SYSTEM_EDGE_GUARD;
+          if (inRightEdgeZone) mode = 'open';
+        } else if (x <= sidebarRight + 4) {
+          mode = 'close';
+        }
+
+        if (!mode) return;
+        gesture = {
+          mode,
+          startX: x,
+          startY: y,
+          axis: null,
+          triggered: false,
+          pointerId: event.pointerId
+        };
+      }, { passive: true, capture: true });
+
+      document.addEventListener('pointermove', (event) => {
+        if (!gesture || event.pointerId !== gesture.pointerId || gesture.triggered) return;
+
+        const dx = event.clientX - gesture.startX;
+        const dy = event.clientY - gesture.startY;
+        const absX = Math.abs(dx);
+        const absY = Math.abs(dy);
+
+        if (!gesture.axis) {
+          if (absX < 9 && absY < 9) return;
+          if (absY > absX * AXIS_SLOPE) {
+            gesture.axis = 'vertical';
+            return;
+          }
+          if (absX > absY * AXIS_SLOPE) {
+            gesture.axis = 'horizontal';
+          } else {
+            return;
+          }
+        }
+
+        if (gesture.axis !== 'horizontal') return;
+
+        if (gesture.mode === 'open' && dx <= -OPEN_DISTANCE) {
+          gesture.triggered = true;
+          suppressClickUntil = Date.now() + 500;
+          openSidebar();
+        } else if (gesture.mode === 'close' && dx >= CLOSE_DISTANCE) {
+          gesture.triggered = true;
+          suppressClickUntil = Date.now() + 500;
+          closeSidebar();
+        }
+      }, { passive: true, capture: true });
+
+      const finishGesture = (event) => {
+        if (gesture && event.pointerId === gesture.pointerId) gesture = null;
+      };
+      document.addEventListener('pointerup', finishGesture, { passive: true, capture: true });
+      document.addEventListener('pointercancel', finishGesture, { passive: true, capture: true });
+
+      // Evita que o toque que concluiu um swipe também ative um botão por engano.
+      document.addEventListener('click', (event) => {
+        if (Date.now() < suppressClickUntil) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          suppressClickUntil = 0;
+        }
+      }, true);
+
+      window.addEventListener('blur', () => { gesture = null; });
+      window.addEventListener('resize', () => { if (!isMobile()) gesture = null; });
+    })();
 
     // A entrada começa sempre no iceberg padrão, sem selecionar uma história.
     renderStoryList();
