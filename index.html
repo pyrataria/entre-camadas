@@ -302,7 +302,7 @@
           <div class="side-note-kicker">Uma leitura em profundidade</div>
           <p>Cada história tem duas camadas. Leia primeiro o que está à superfície; depois, desça além do que os olhos alcançam.</p>
         </div>
-        <div class="side-foot">BIBLIOTECA DE HISTÓRIAS · VERSÃO 0.3</div>
+        <div class="side-foot">BIBLIOTECA DE HISTÓRIAS · VERSÃO 0.4</div>
       </div>
     </aside>
     <div class="mobile-scrim" id="mobileScrim"></div>
@@ -636,11 +636,23 @@
 
     function inlineMarkdown(text, sourcePath) {
       const codeParts = [];
-      let value = text.replace(/`([^`]+)`/g, (_, code) => {
+      let value = String(text).replace(/`([^`]+)`/g, (_, code) => {
         const token = `\u0000CODE${codeParts.length}\u0000`;
         codeParts.push(`<code>${escapeHTML(code)}</code>`);
         return token;
       });
+
+      // Permite somente quebras de linha explícitas (<br>, <br/> ou <br />).
+      // Todo o restante do HTML continua escapado para manter o conteúdo seguro.
+      const breakParts = [];
+      const preserveBreak = () => {
+        const token = `\u0000BR${breakParts.length}\u0000`;
+        breakParts.push('<br>');
+        return token;
+      };
+      value = value.replace(/\u0000HARD_BREAK\u0000/g, preserveBreak);
+      value = value.replace(/<br\s*\/?>/gi, preserveBreak);
+
       value = escapeHTML(value);
       value = value.replace(/!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)/g, (match, alt, rawUrl, title) => {
         const url = safeContentURL(rawUrl, sourcePath, false);
@@ -654,6 +666,23 @@
       value = value.replace(/\*(.+?)\*/g, '<em>$1</em>').replace(/_(.+?)_/g, '<em>$1</em>');
       value = value.replace(/~~(.+?)~~/g, '<del>$1</del>');
       value = value.replace(/\u0000CODE(\d+)\u0000/g, (_, index) => codeParts[Number(index)] || '');
+      value = value.replace(/\u0000BR(\d+)\u0000/g, (_, index) => breakParts[Number(index)] || '');
+      return value;
+    }
+
+    // Retira os marcadores de quebra sem descartar os espaços finais antes de renderizar.
+    function markMarkdownHardBreak(rawLine) {
+      let value = rawLine;
+      const endsWithTwoSpaces = / {2,}$/.test(value);
+      const endsWithBackslash = /(^|[^\\])\\$/.test(value);
+      if (endsWithTwoSpaces) {
+        value = value.replace(/ {2,}$/, '');
+        return `${value}\u0000HARD_BREAK\u0000`;
+      }
+      if (endsWithBackslash) {
+        value = value.slice(0, -1);
+        return `${value}\u0000HARD_BREAK\u0000`;
+      }
       return value;
     }
 
@@ -671,6 +700,7 @@
 
       for (const rawLine of lines) {
         const line = rawLine.trim();
+        const sourceLine = rawLine.replace(/^\s+/, '');
         if (codeLines) {
           if (/^```/.test(line)) { output.push(`<pre><code>${escapeHTML(codeLines.join('\n'))}</code></pre>`); codeLines = null; }
           else codeLines.push(rawLine);
@@ -685,7 +715,11 @@
           continue;
         }
         if (/^(---+|___+|\*\*\*+)$/.test(line)) { flushParagraph(); closeList(); flushQuote(); output.push('<hr>'); continue; }
-        if (/^>\s?/.test(line)) { flushParagraph(); closeList(); quoteLines.push(line.replace(/^>\s?/, '')); continue; }
+        if (/^>\s?/.test(line)) {
+          flushParagraph(); closeList();
+          quoteLines.push(markMarkdownHardBreak(sourceLine.replace(/^>\s?/, '')));
+          continue;
+        }
         if (quoteLines.length) flushQuote();
         const unordered = line.match(/^\s*[-*+]\s+(.+)$/);
         const ordered = line.match(/^\s*\d+[.)]\s+(.+)$/);
@@ -698,7 +732,7 @@
         }
         if (!line) { flushParagraph(); closeList(); flushQuote(); continue; }
         closeList();
-        paragraph.push(line);
+        paragraph.push(markMarkdownHardBreak(sourceLine));
       }
       flushParagraph(); closeList(); flushQuote();
       if (codeLines) output.push(`<pre><code>${escapeHTML(codeLines.join('\n'))}</code></pre>`);
