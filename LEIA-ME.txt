@@ -1,10 +1,6 @@
-ENTRE CAMADAS — ATUALIZAÇÃO DA SIDEBAR (VERSÃO 0.5)
+ATUALIZAÇÃO DO ENTRE CAMADAS — VERSÃO 0.8
 
-Para aplicar a atualização:
-1. No repositório GitHub, abra o arquivo index.html.
-2. Substitua seu conteúdo pelo conteúdo deste index.html.
-3. Faça Commit changes na branch publicada pelo GitHub Pages.
-4. Atualize o site no navegador (se necessário, recarregue sem cache).
-
-Esta atualização altera somente a estética e a rolagem da sidebar.
+Substitua somente o index.html atual por este arquivo no repositório GitHub.
 Não substitua catalogo.json nem os arquivos Markdown.
+
+Tema padrão: claro (azul). O visitante pode alternar para o tema escuro pelo botão no topo, ao lado de “Como funciona”. A escolha fica salva neste navegador.

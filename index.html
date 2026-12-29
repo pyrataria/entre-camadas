@@ -1,11 +1,21 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="light">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#071a29" />
+  <meta name="theme-color" content="#eaf4f9" id="themeColorMeta" />
   <meta name="description" content="Uma biblioteca de histórias organizadas em camadas: o que está à superfície e o que está escondido sob o gelo." />
   <title>Entre Camadas — Biblioteca de histórias</title>
+  <script>
+    (() => {
+      try {
+        const savedTheme = localStorage.getItem('entre-camadas-theme');
+        if (savedTheme === 'light' || savedTheme === 'dark') {
+          document.documentElement.dataset.theme = savedTheme;
+        }
+      } catch (_) { /* armazenamento pode estar indisponível; o padrão é claro */ }
+    })();
+  </script>
   <style>
     :root {
       color-scheme: dark;
@@ -255,6 +265,163 @@
     .toast.show { opacity: 1; transform: translateY(0); }
     .mobile-scrim { display: none; }
 
+
+    /* Tema claro: a interface passa a usar azuis claros; o tema escuro original permanece intacto. */
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --bg: #eaf4f9;
+      --bg-soft: #f4faff;
+      --panel: rgba(247, 252, 255, .94);
+      --panel-strong: #e4f1f8;
+      --line: rgba(54, 112, 143, .20);
+      --text: #17394e;
+      --muted: #587789;
+      --muted-2: #7693a3;
+      --ice: #277d9e;
+      --ice-bright: #174d68;
+      --cyan: #2688aa;
+      --cyan-soft: #4b9fba;
+      --gold: #a96b25;
+      --danger: #a94646;
+    }
+    :root[data-theme="light"] body {
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 51% 50%, rgba(119, 195, 220, .25), transparent 44%),
+        radial-gradient(ellipse at 52% 96%, rgba(89, 169, 202, .20), transparent 48%),
+        radial-gradient(ellipse at 84% 7%, rgba(150, 207, 225, .24), transparent 38%),
+        linear-gradient(135deg, #f4faff 0%, #e5f2f9 50%, #d9ebf5 100%);
+      background-attachment: fixed;
+    }
+    :root[data-theme="light"] body::before {
+      opacity: .16;
+      background-image: radial-gradient(rgba(42, 111, 145, .30) .7px, transparent .7px);
+    }
+    :root[data-theme="light"] .sidebar {
+      background: linear-gradient(180deg, rgba(241, 250, 254, .94), rgba(222, 240, 248, .92));
+      border-right-color: rgba(64, 126, 154, .22);
+      box-shadow: 10px 0 35px rgba(42, 91, 118, .10);
+    }
+    :root[data-theme="light"] .brand-mark {
+      color: #f4fcff;
+      background: linear-gradient(145deg, #368ead, #1e6789);
+      box-shadow: 0 6px 22px rgba(51, 137, 170, .20);
+    }
+    :root[data-theme="light"] .brand-mark svg path:last-child { stroke: #eafaff; }
+    :root[data-theme="light"] .brand-name { color: #17445d; }
+    :root[data-theme="light"] .brand-sub,
+    :root[data-theme="light"] .story-meta { color: #6d8fa1; }
+    :root[data-theme="light"] .side-label { color: #64879a; }
+    :root[data-theme="light"] .story-list { scrollbar-color: rgba(66, 139, 169, .34) transparent; }
+    :root[data-theme="light"] .story-list::-webkit-scrollbar-thumb { background: rgba(66, 139, 169, .28); }
+    :root[data-theme="light"] .story-list::-webkit-scrollbar-thumb:hover { background: rgba(66, 139, 169, .48); }
+    :root[data-theme="light"] .story-item { color: #365c70; }
+    :root[data-theme="light"] .story-item:hover { color: #153d55; background: rgba(71, 151, 184, .10); }
+    :root[data-theme="light"] .story-item[aria-current="page"] {
+      color: #16435d;
+      border-color: rgba(57, 137, 171, .28);
+      background: linear-gradient(100deg, rgba(81, 166, 198, .19), rgba(81, 166, 198, .07));
+    }
+    :root[data-theme="light"] .story-dot { background: #8aaab9; box-shadow: 0 0 0 4px rgba(93, 144, 166, .12); }
+    :root[data-theme="light"] .story-item[aria-current="page"] .story-dot { background: #268db3; box-shadow: 0 0 0 4px rgba(38, 141, 179, .13), 0 0 13px rgba(38, 141, 179, .25); }
+    :root[data-theme="light"] .story-check { color: #258a78; }
+    :root[data-theme="light"] .side-note { background: rgba(255, 255, 255, .36); border-color: rgba(70, 130, 157, .18); }
+    :root[data-theme="light"] .side-note-kicker { color: #287f9e; }
+    :root[data-theme="light"] .side-note p { color: #567789; }
+    :root[data-theme="light"] .side-foot { color: #7896a5; }
+    :root[data-theme="light"] .crumb { color: #67889a; }
+    :root[data-theme="light"] .subtle-btn,
+    :root[data-theme="light"] .menu-btn {
+      color: #315d73;
+      border-color: rgba(65, 125, 153, .22);
+      background: rgba(255, 255, 255, .46);
+    }
+    :root[data-theme="light"] .subtle-btn:hover,
+    :root[data-theme="light"] .menu-btn:hover {
+      color: #17445e;
+      border-color: rgba(44, 132, 168, .45);
+      background: rgba(255, 255, 255, .78);
+    }
+    .theme-toggle .theme-icon { width: 14px; height: 14px; }
+    .theme-toggle .theme-icon-sun { display: none; }
+    :root[data-theme="dark"] .theme-toggle .theme-icon-moon { display: none; }
+    :root[data-theme="dark"] .theme-toggle .theme-icon-sun { display: block; }
+    :root[data-theme="light"] .eyebrow { color: #397e99; }
+    :root[data-theme="light"] .eyebrow::before,
+    :root[data-theme="light"] .eyebrow::after { background: linear-gradient(90deg, transparent, rgba(57, 126, 153, .62)); }
+    :root[data-theme="light"] .scene-heading h1 { color: #17445d; }
+    :root[data-theme="light"] .hero-description { color: #557789; }
+    :root[data-theme="light"] .demo-tag { color: #94601f; border-color: rgba(169, 107, 37, .24); background: rgba(232, 177, 99, .14); }
+    :root[data-theme="light"] .ice-top-hit:focus,
+    :root[data-theme="light"] .ice-bottom-hit:focus { stroke: rgba(35, 111, 146, .82); }
+    :root[data-theme="light"] .level-marker {
+      color: #17435b;
+      border-color: rgba(71, 139, 168, .42);
+      background: rgba(244, 251, 255, .91);
+      box-shadow: 0 9px 28px rgba(36, 85, 109, .18);
+    }
+    :root[data-theme="light"] .level-marker:hover:not(:disabled) {
+      border-color: rgba(37, 126, 160, .72);
+      background: rgba(255, 255, 255, .98);
+    }
+    :root[data-theme="light"] .level-marker.level-two {
+      color: #16455e;
+      border-color: rgba(55, 143, 174, .42);
+      background: rgba(219, 241, 249, .94);
+    }
+    :root[data-theme="light"] .level-marker.level-two:hover:not(:disabled) { border-color: rgba(35, 132, 167, .8); }
+    :root[data-theme="light"] .marker-icon { color: #f1fbff; background: linear-gradient(145deg, #398eae, #1f6d91); }
+    :root[data-theme="light"] .level-two .marker-icon { color: #1d6481; background: rgba(83, 170, 197, .15); border-color: rgba(55, 143, 174, .28); }
+    :root[data-theme="light"] .marker-copy small,
+    :root[data-theme="light"] .level-two .marker-copy small { color: #577d8f; }
+    :root[data-theme="light"] .water-caption { color: rgba(25, 83, 108, .80); }
+    :root[data-theme="light"] .water-caption::after { background: rgba(25, 83, 108, .42); }
+    :root[data-theme="light"] .stage-footer { border-top-color: rgba(57, 116, 145, .18); }
+    :root[data-theme="light"] .legend,
+    :root[data-theme="light"] .progress-wrap { color: #58798b; }
+    :root[data-theme="light"] .legend i { background: #398fac; box-shadow: 0 0 8px rgba(57, 143, 172, .22); }
+    :root[data-theme="light"] .legend .deep-dot { background: #195b7b; box-shadow: 0 0 8px rgba(25, 91, 123, .22); }
+    :root[data-theme="light"] .progress-track { background: rgba(70, 132, 158, .18); }
+    :root[data-theme="light"] .progress-fill { background: linear-gradient(90deg, #3c9cbd, #87d5e5); }
+    :root[data-theme="light"] .below-note { color: #668798; }
+    :root[data-theme="light"] .below-note strong { color: #315e75; }
+    :root[data-theme="light"] .dialog-backdrop { background: rgba(25, 58, 76, .42); }
+    :root[data-theme="light"] .dialog {
+      color: #24495e;
+      border-color: rgba(75, 133, 159, .25);
+      background: linear-gradient(145deg, #f9fdff, #e8f3f9 75%);
+      box-shadow: 0 25px 100px rgba(31, 74, 97, .24);
+    }
+    :root[data-theme="light"] .dialog-kicker { color: #287f9f; }
+    :root[data-theme="light"] .dialog h2 { color: #173f57; }
+    :root[data-theme="light"] .close-btn { color: #456c80; background: rgba(59, 129, 158, .07); }
+    :root[data-theme="light"] .dialog-rule { background: linear-gradient(90deg, rgba(54, 143, 176, .42), transparent); }
+    :root[data-theme="light"] .dialog-body { color: #35576a; }
+    :root[data-theme="light"] .markdown-content h1,
+    :root[data-theme="light"] .markdown-content h2,
+    :root[data-theme="light"] .markdown-content h3 { color: #194b66; }
+    :root[data-theme="light"] .markdown-content strong { color: #19465e; }
+    :root[data-theme="light"] .markdown-content em { color: #476c80; }
+    :root[data-theme="light"] .markdown-content a { color: #176f99; }
+    :root[data-theme="light"] .markdown-content blockquote { color: #476678; border-left-color: #3e9bbb; }
+    :root[data-theme="light"] .markdown-content hr { border-top-color: rgba(70, 126, 153, .22); }
+    :root[data-theme="light"] .markdown-content code { color: #205775; background: rgba(76, 158, 188, .13); }
+    :root[data-theme="light"] .markdown-content pre { border-color: rgba(69, 128, 154, .20); background: rgba(49, 111, 140, .08); }
+    :root[data-theme="light"] .catalog-empty,
+    :root[data-theme="light"] .reader-loading { color: #658596; }
+    :root[data-theme="light"] .catalog-error,
+    :root[data-theme="light"] .reader-error { color: #a34444; }
+    :root[data-theme="light"] .placeholder-quote { color: #426577; border-left-color: #3d9aba; background: rgba(84, 166, 194, .10); }
+    :root[data-theme="light"] .action-btn { color: #315a70; border-color: rgba(69, 132, 159, .25); background: rgba(255, 255, 255, .55); }
+    :root[data-theme="light"] .action-btn.primary { color: #f5fcff; border-color: transparent; background: linear-gradient(110deg, #398eae, #267493); }
+    :root[data-theme="light"] .toast { color: #f2fbff; border-color: rgba(55, 140, 172, .30); background: #286b86; box-shadow: 0 12px 35px rgba(35, 83, 105, .20); }
+    :root[data-theme="light"] .mobile-scrim { background: rgba(25, 58, 76, .40); }
+    :root[data-theme="light"] .sidebar { transition: transform .27s ease, background .25s ease, border-color .25s ease; }
+    :root[data-theme="light"] body,
+    :root[data-theme="light"] .dialog,
+    :root[data-theme="light"] .subtle-btn,
+    :root[data-theme="light"] .menu-btn { transition: background .25s ease, color .25s ease, border-color .25s ease; }
+
     @keyframes float { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-5px) rotate(.25deg); } }
     @keyframes glow { from { opacity: .55; transform: scale(.96); } to { opacity: .95; transform: scale(1.05); } }
     @keyframes wave { from { transform: translateX(-45px); } to { transform: translateX(45px); } }
@@ -350,7 +517,7 @@
           <div class="side-note-kicker">Uma leitura em profundidade</div>
           <p>Cada história tem duas camadas. Leia primeiro o que está à superfície; depois, desça além do que os olhos alcançam.</p>
         </div>
-        <div class="side-foot">BIBLIOTECA DE HISTÓRIAS · VERSÃO 0.7</div>
+        <div class="side-foot">BIBLIOTECA DE HISTÓRIAS · VERSÃO 0.8</div>
       </div>
     </aside>
     <div class="mobile-scrim" id="mobileScrim"></div>
@@ -362,6 +529,11 @@
         </button>
         <div class="crumb">Acervo <span aria-hidden="true">/</span> <span id="crumbTitle">Histórias</span></div>
         <div class="top-actions">
+          <button class="subtle-btn theme-toggle" id="themeToggle" type="button" aria-label="Ativar tema escuro" aria-pressed="false" title="Ativar tema escuro">
+            <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.6 8.6 0 1 0 20.2 15.1Z"/></svg>
+            <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+            <span id="themeToggleLabel">Tema escuro</span>
+          </button>
           <button class="subtle-btn" id="aboutBtn" aria-label="Como funciona esta leitura?">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M9.7 9a2.4 2.4 0 1 1 4.1 1.7c-1.1 1-1.8 1.2-1.8 2.8M12 17h.01" stroke-linecap="round"/></svg>
             <span>Como funciona</span>
@@ -452,6 +624,31 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
+    // Tema: claro por padrão; escolha salva localmente neste navegador.
+    const themeToggle = document.getElementById('themeToggle');
+    const themeToggleLabel = document.getElementById('themeToggleLabel');
+    const themeColorMeta = document.getElementById('themeColorMeta');
+
+    function applyTheme(theme, save = true) {
+      const normalizedTheme = theme === 'dark' ? 'dark' : 'light';
+      document.documentElement.dataset.theme = normalizedTheme;
+      const isDark = normalizedTheme === 'dark';
+      themeToggle.setAttribute('aria-pressed', String(isDark));
+      themeToggle.setAttribute('aria-label', isDark ? 'Ativar tema claro' : 'Ativar tema escuro');
+      themeToggle.title = isDark ? 'Ativar tema claro' : 'Ativar tema escuro';
+      themeToggleLabel.textContent = isDark ? 'Tema claro' : 'Tema escuro';
+      themeColorMeta.setAttribute('content', isDark ? '#071a29' : '#eaf4f9');
+      if (save) {
+        try { localStorage.setItem('entre-camadas-theme', normalizedTheme); } catch (_) { /* preferência permanece nesta sessão */ }
+      }
+    }
+
+    applyTheme(document.documentElement.dataset.theme || 'light', false);
+    themeToggle.addEventListener('click', () => {
+      const currentTheme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+      applyTheme(currentTheme === 'light' ? 'dark' : 'light');
+    });
+
     // O acervo é carregado de catalogo.json. Cada nível é buscado apenas quando o leitor o abre.
     // Em sites de projeto do GitHub Pages, o site fica em /NOME-DO-REPOSITORIO/.
     // Esta base evita que o navegador procure catalogo.json na raiz do domínio
