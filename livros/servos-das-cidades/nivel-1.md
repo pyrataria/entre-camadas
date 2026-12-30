@@ -10,13 +10,13 @@ O deserto fora duro e, um a um, foram caindo: alguns morreram; outros sucumbiram
 — Ótimo.  
 
 Elias (que tombara por último no deserto) começou a recobrar os sentidos e, com isso, viu homens de vestes claras alimentando e tratando outros de seus companheiros. Alguns conseguiram ser resgatados, mas não todos.  
-Após o alvoroço, os viajantes se encontravam diante de uma linda cidade. Era tão bela que os fazia pensar que estavam sonhando. Suas ruas eram limpas, fontes jorravam incessantemente e os edifícios eram de uma grandeza que seus olhos não concebiam medir. Quem lhes mostrava o lugar era um homem afável, envolto em mantos longos e bordados.
+Após o alvoroço, os viajantes se encontravam diante de uma linda cidade. Era tão bela que os fazia pensar que estavam sonhando. Suas ruas eram limpas, fontes jorravam incessantemente e os edifícios eram de uma grandeza que seus olhos não concebiam medir. Quem lhes mostrava o lugar era um homem afável, envolto em mantos longos e bordados.  
 Terminadas as cordialidades, o guia virou-se para os visitantes e perguntou abertamente:  
 — Bom, qual divindade desejam servir?  
 — Como assim? — perguntaram, confusos.  
 — Ora, precisamos que se filiem a algum deus. Do Senhor das Riquezas ao Portador da Sabedoria, passando pelo Mestre das Conquistas, os altares não faltam. Cabe a vocês decidirem a quem entregar sua existência. Qual será? — disse com um meio sorriso simpático.  
 — Senhor, perdoe-nos, mas não sabemos o que são deuses.  
-— Como não sabem?! São eles que sustentam tudo — disse, espantado.  
+— Como não sabem?! São eles que sustentam tudo mediante nossa adoração — disse, espantado.  
 — Queremos apenas alimento e abrigo. Em troca, oferecemos nosso trabalho.  
 O homem fechou o rosto e, em um tom enfurecido, disse:  
 — Se não querem ser sustentados pelos deuses, não serão. Guardas, tirem-nos da cidade.
@@ -31,11 +31,11 @@ Foram alojados nos arredores da cidade.   Recebiam comida e água suficientes pa
 Os sobreviventes da vila não tardaram a notar que na cidade não havia plantações, animais, oficinas ou depósitos visíveis. Ainda assim, as mesas estavam sempre abastecidas. As fontes nunca secavam. Acharam estranho e lembraram-se do que o guia lhes havia dito sobre os deuses: "São eles que sustentam tudo".  
 Elias ficou obcecado com isso. Não concebia que algo pudesse vir de outra fonte que não fosse o trabalho. Certa noite, decidiu investigar. Conseguiu entrar na estrutura central do lugar. Avançava pelo interior quando ouviu passos atrás de si.
 Escondeu-se.  
-Dois guardas passaram. Um deles parou.
-— Tem alguém aqui?  
+Dois guardas passaram. Um deles parou.  
+— Tem alguém aqui? — perguntou ele.  
 Elias prendeu a respiração.  
 Antes que pudesse ser descoberto, um alvoroço interrompeu o silêncio. Vozes começaram a ecoar do lado de fora. Os guardas correram em direção à saída. Elias fugiu.  
-Ao longe, depois das montanhas, uma luz imensa havia surgido. Não era como o sol, nem como o fogo. Era branca, intensa e se movia no céu.  
+Ao longe, depois das montanhas, uma luz imensa havia surgido. Não era como o sol, nem como o fogo. Era branca, intensa e se movia pelo céu.  
 Toda a cidade acordou para ver aquilo.
 
 Na noite seguinte, todos se reuniram na praça central. Fogueiras foram acesas e tochas levantadas. Mas nada conseguia reproduzir o brilho que maravilhou a todos.

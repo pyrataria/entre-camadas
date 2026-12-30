@@ -1,19 +1,19 @@
-Nessa história, você encontrará um padrão claro: circunstâncias seguidas de escolhas, onde por acaso as circunstâncias parecem não te dar escolhas. Por exemplo, no começo a seca arrasa uma vila (circunstâncias) e os moradores decidem sair de lá (escolhas).   Parecia não haver solução para isso e esse padrão se repete na trama.  
-Mas a questão é, eles de fato não tinham escolhas? Eles poderiam decidir morrer ao invés de buscar sobreviver. De certo modo, parece que tinham.  
-Esse padrão não é por acaso. O ser humano faz escolhas o tempo todo e muitos culpam as circunstâncias por suas decisões, mas no fim, somos os responsáveis por nossos atos.
+As duas cidades parecem representar concepções opostas. Na primeira, os homens servem a divindades, atribuindo a elas o sustento de sua existência. Na segunda, os habitantes recusam essa devoção, pois tudo aquilo que os deuses prometem, as máquinas já proveem.  
+Mas existe algo em comum entre elas.  
+Na cidade das máquinas, a provisão depende do trabalho humano. Um casal extrai manualmente energia de uma pedra que alimenta toda a cidade. Quando morrem, Elias assume essa atividade e passa a receber a celebração que antes era dedicada ao casal.  
+Os habitantes que dispensavam divindades dependiam de homens que, por meio de seu trabalho, eram celebrados como deuses.  
+As máquinas são apenas o reflexo desse conceito. O elemento central é o trabalho humano, que passa a ser visto como fonte de toda provisão. Seus executores ocupam, simbolicamente, o lugar de provedores divinos.  
+Aqui surge a relação com a idolatria: o homem não precisa necessariamente adorar uma divindade para colocar algo no lugar de Deus. Ele pode fazer isso atribuindo à própria capacidade aquilo que viria do divino.  
+Essa é uma das advertências descritas no livro de Deuteronômio.
 
-> Então, a serpente disse à mulher: Certamente não morrereis.  
-> Porque Deus sabe que, no dia em que dele comerdes, se abrirão os vossos olhos, e sereis como Deus, sabendo o bem e o mal. **Gn 3.4-5**
+> Portanto, não pensem que foi com a sua própria força e com o seu trabalho que vocês conseguiram todas essas riquezas. Dt 8.17
 
-Esse foi o argumento da serpente (Satanás) para enganar Eva no Éden.  
-A Bíblia compara a arrogância, isto é, uma decisão pessoal, que contraria a vontade de Deus, à idolatria.
+Essa história foi construída sobre o preceito bíblico que: a rejeição do homem a Deus o torna idólatra, como descrito no livro de Samuel.
 
-> Porquanto a rebeldia é como o próprio pecado da feitiçaria, e a arrogância como o mal da idolatria! Porque rejeitaste a Palavra de Yahweh, Ele também o rejeitou como rei do seu povo!” **1Sm 15.23**
+> Porquanto a rebeldia é como o próprio pecado da feitiçaria, <u>e a arrogância como o mal da idolatria</u>! Porque rejeitaste a Palavra de Yahweh, Ele também o rejeitou como rei do seu povo!” 1Sm 15.23
 
-O último sobrevivente da vila arrasada, Elias, a priori não cria ou não entendia o conceito de "deus", mas o enredo da história parece acabar colocando-o no lugar de um.  
-Foram todos para o local de extração.
-> Chegando lá, viram um homem saindo da fenda: era Elias, carregando a picareta. A multidão ficou em silêncio. Ninguém se moveu. Mas o espanto rapidamente virou clamor. Ouviam-se gritos, aplausos, assobios de alegria. Os habitantes caminharam em direção a ele.   Abraçaram-no, tocaram-no, como quem recupera uma peça perdida. Elias sorriu.
+A idolatria não se limita à adoração de imagens ou divindades. Ela também se manifesta na arrogância de quem coloca a própria vontade acima da autoridade divina e faz de si mesmo a referência suprema.
 
-Na primeira cidade, havia uma adoração escancarada; na segunda, uma velada, onde os responsáveis pelo único trabalho, que sustentava toda a cidade eram praticamente divindades, recebendo um amor geral, de toda a população.
+> Porque Deus sabe que, no dia em que dele comerdes, se abrirão os vossos olhos, e <u>sereis como Deus</u>, sabendo o bem e o mal. Gn 3.5
 
-O ponto principal de tudo isso é: não preciso adorar qualquer divindade para ser idólatra. Posso ser idólatra de mim mesmo, dependendo das escolhas que faço. 
+Esse foi o argumento usado pela serpente (Satanás) para enganar Eva e fazê-la pecar. Foi a primeira vez que o ser humano se colocou no lugar de Deus, escolhendo fazer sua própria vontade.
