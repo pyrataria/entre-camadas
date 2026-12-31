@@ -2,7 +2,7 @@
 <html lang="pt-BR" data-theme="light">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#eaf4f9" id="themeColorMeta" />
   <meta name="description" content="Uma biblioteca de histórias organizadas em camadas: o que está à superfície e o que está escondido sob o gelo." />
   <title>Entre Camadas — Biblioteca de histórias</title>
@@ -242,6 +242,13 @@
     .markdown-content h3 { font-size: 1.18em; margin: 1.35em 0 .55em; }
     .markdown-content strong { color: #edfaff; font-weight: 750; }
     .markdown-content em { color: #d7edf3; }
+    .markdown-content u {
+      text-decoration-line: underline;
+      text-decoration-style: solid;
+      text-decoration-color: currentColor;
+      text-decoration-thickness: .08em;
+      text-underline-offset: .16em;
+    }
     .markdown-content a { color: #8fdfef; text-decoration-thickness: 1px; text-underline-offset: 3px; }
     .markdown-content blockquote { margin: 1.35em 0; padding: 3px 0 3px 18px; border-left: 2px solid #69c8dc; color: #d5e9ef; font: italic 1.03em/1.75 Georgia, 'Times New Roman', serif; }
     .markdown-content blockquote p:last-child { margin-bottom: 0; }
@@ -497,11 +504,429 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
     }
+
+
+    /* ENTRE CAMADAS 1.0 — exploração pelo iceberg e leitura aprofundada. */
+    .ice-top-hit:hover { fill: rgba(224, 250, 255, .08); stroke: rgba(239, 253, 255, .56); stroke-width: 3; }
+    .ice-bottom-hit:hover { fill: rgba(105, 205, 226, .06); stroke: rgba(126, 218, 237, .55); stroke-width: 3; }
+    .level-marker { isolation: isolate; }
+    .level-marker::before {
+      content: ""; position: absolute; z-index: -1; top: 50%; width: 22px; height: 1px;
+      background: linear-gradient(90deg, rgba(184, 232, 242, .08), rgba(184, 232, 242, .65));
+      transform: translateY(-50%);
+    }
+    .level-marker.level-one::before { right: 100%; }
+    .level-marker.level-two::before { right: 100%; background: linear-gradient(90deg, rgba(92, 191, 213, .08), rgba(92, 191, 213, .76)); }
+    .level-marker .marker-icon { transition: transform .25s ease, box-shadow .25s ease; }
+    .level-marker:hover:not(:disabled) .marker-icon { transform: scale(1.07); box-shadow: 0 0 0 5px rgba(113, 213, 232, .12); }
+    .stage-frame[data-progress="surface"] .level-marker.level-two:not([aria-disabled="true"]) { animation: marker-breathe 3.5s ease-in-out infinite; }
+    .stage-frame[data-progress="complete"] .ambient-glow { opacity: .88; }
+    .stage-frame.depth-awakening #iceBelow { filter: drop-shadow(0 0 18px rgba(91, 204, 226, .48)); animation: depth-awaken 1.35s ease-out; }
+    .stage-frame.depth-awakening .level-marker.level-two { animation: depth-marker-unlock 1.35s ease-out; }
+    .descent-overlay {
+      position: absolute; z-index: 9; inset: 0; display: grid; align-content: center; justify-items: center; gap: 10px;
+      padding: 24px; text-align: center; color: #eafaff; opacity: 0; visibility: hidden; pointer-events: none;
+      background: radial-gradient(ellipse at 50% 57%, rgba(19, 99, 128, .48), rgba(3, 22, 37, .88) 72%);
+      transition: opacity .24s ease, visibility .24s ease;
+    }
+    .descent-overlay .descent-kicker { color: #8fe0ee; font-size: 9px; font-weight: 800; letter-spacing: .24em; }
+    .descent-overlay strong { font: 400 clamp(27px, 4vw, 43px)/1.12 Georgia, "Times New Roman", serif; text-wrap: balance; }
+    .descent-overlay small { color: #a5c5d1; font-size: 11px; letter-spacing: .04em; }
+    .stage-frame.is-descending .descent-overlay { opacity: 1; visibility: visible; }
+    .stage-frame.is-descending .iceberg-visual { transform: translateY(-13px) scale(1.025); filter: brightness(.66) saturate(.82); transition: transform .65s cubic-bezier(.2,.75,.2,1), filter .65s ease; }
+    .stage-frame.is-descending .wave-motion { opacity: .12; transition: opacity .45s ease; }
+    .stage-frame.is-descending .scene-heading,
+    .stage-frame.is-descending .stage-footer,
+    .stage-frame.is-descending .below-note,
+    .stage-frame.is-descending .level-marker { opacity: .14; transition: opacity .35s ease; }
+    .stage-frame.is-descending .ambient-glow { opacity: 1; }
+    @keyframes marker-breathe { 0%,100% { box-shadow: 0 9px 28px rgba(0,12,20,.25), 0 0 0 0 rgba(102,211,231,0); } 50% { box-shadow: 0 9px 28px rgba(0,12,20,.25), 0 0 0 6px rgba(102,211,231,.10); } }
+    @keyframes depth-awaken { 0% { filter: drop-shadow(0 0 0 rgba(91,204,226,0)); } 35% { filter: drop-shadow(0 0 24px rgba(91,204,226,.72)); } 100% { filter: drop-shadow(0 0 18px rgba(91,204,226,.48)); } }
+    @keyframes depth-marker-unlock { 0%,100% { transform: translateY(0); } 35% { transform: translateY(-5px) scale(1.045); box-shadow: 0 0 0 8px rgba(102,211,231,.16); } }
+
+    /* Leitura: cabeçalho e ações permanecem estáveis; o conteúdo é que rola. */
+    .dialog { display: flex; flex-direction: column; overflow: hidden; }
+    .dialog-top, .dialog-rule, .reader-toolbar, .reader-progress, .dialog-actions { flex-shrink: 0; }
+    /* Barra compacta: estimativa e configurações em uma linha; progresso em outra. */
+    .reader-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 7px; color: #8baab9; font-size: 10px; }
+    .reader-toolbar[hidden], .reader-progress[hidden] { display: none !important; }
+    .reading-estimate { letter-spacing: .02em; }
+    .font-size-control { display: inline-flex; align-items: center; gap: 8px; color: #8baab9; }
+    .font-size-control output { min-width: 40px; color: #bed9e3; text-align: center; font-size: 10px; font-variant-numeric: tabular-nums; }
+    .font-size-btn { display: grid; place-items: center; min-width: 35px; min-height: 35px; padding: 0 8px; color: #cce7ef; border: 1px solid rgba(151,215,230,.20); border-radius: 8px; background: rgba(255,255,255,.045); cursor: pointer; font-size: 12px; font-weight: 750; }
+    .font-size-btn:hover { border-color: rgba(135,219,237,.48); background: rgba(148,205,221,.11); }
+    .font-size-btn:disabled { opacity: .35; cursor: not-allowed; }
+    .reader-progress { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; color: #7897a7; font-size: 9px; font-variant-numeric: tabular-nums; }
+    .reader-progress-track { flex: 1; height: 3px; overflow: hidden; border-radius: 99px; background: rgba(133,190,208,.15); }
+    .reader-progress-track span { display: block; width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #369cb8, #a4e8f2); transition: width .12s linear; }
+    .dialog-body { flex: 1 1 auto; min-height: 0; width: 100%; overflow-y: auto; overscroll-behavior: contain; padding: 0 8px 18px 0; scrollbar-width: thin; scrollbar-color: rgba(111,177,198,.35) transparent; font-size: var(--reader-font-size, 17px); line-height: 1.92; }
+    .dialog-body::-webkit-scrollbar { width: 5px; }
+    .dialog-body::-webkit-scrollbar-thumb { border-radius: 8px; background: rgba(111,177,198,.30); }
+    .dialog-body.markdown-content { max-width: min(100%, 70ch); margin: 0 auto; }
+    .reading-article { width: 100%; }
+    .reading-article > :first-child { margin-top: 0; }
+    .reflection-panel {
+      margin: 2.5em 0 .7em;
+      padding: clamp(16px, 3vw, 22px);
+      border: 1px solid rgba(117, 199, 218, .22);
+      border-radius: 16px;
+      background: linear-gradient(145deg, rgba(63, 143, 164, .10), rgba(6, 29, 44, .23));
+    }
+    .reflection-kicker { color: #7ed2e1; font-size: 9px; font-weight: 800; letter-spacing: .17em; text-transform: uppercase; }
+    .reflection-panel h3 { margin: 9px 0 7px; color: #f0fbff; font: 400 21px/1.2 Georgia, 'Times New Roman', serif; }
+    .reflection-prompt { margin: 0 0 13px; color: #a8c1cc; font-size: 12px; line-height: 1.65; text-align: start; }
+    .reflection-label { display: block; margin-bottom: 7px; color: #c1d8e0; font-size: 10px; font-weight: 700; }
+    .reflection-note {
+      display: block; width: 100%; min-height: 112px; resize: vertical;
+      padding: 12px 13px; color: #e2f0f4; border: 1px solid rgba(151, 215, 230, .20);
+      border-radius: 11px; outline: none; background: rgba(2, 19, 31, .34);
+      font: inherit; font-size: 14px; line-height: 1.65;
+    }
+    .reflection-note::placeholder { color: #7593a2; }
+    .reflection-note:focus { border-color: rgba(113, 208, 229, .62); box-shadow: 0 0 0 3px rgba(84, 177, 200, .10); }
+    .reflection-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-top: 9px; color: #7f9eac; font-size: 9px; line-height: 1.5; }
+    .reflection-save-status { color: #7fc9d8; }
+    :root[data-theme="light"] .dialog:not([data-level="2"]) .reflection-panel { background: linear-gradient(145deg, rgba(114, 185, 207, .12), rgba(236, 247, 251, .82)); border-color: rgba(67, 141, 167, .24); }
+    :root[data-theme="light"] .dialog:not([data-level="2"]) .reflection-panel h3 { color: #214b61; }
+    :root[data-theme="light"] .dialog:not([data-level="2"]) .reflection-prompt { color: #55798b; }
+    :root[data-theme="light"] .dialog:not([data-level="2"]) .reflection-label { color: #315d72; }
+    :root[data-theme="light"] .dialog:not([data-level="2"]) .reflection-note { color: #21485e; border-color: rgba(69,132,159,.25); background: rgba(255,255,255,.72); }
+    :root[data-theme="light"] .dialog:not([data-level="2"]) .reflection-note::placeholder { color: #7a98a7; }
+    :root[data-theme="light"] .dialog:not([data-level="2"]) .reflection-foot { color: #668798; }
+    .dialog-actions { margin-top: 12px; }
+
+    :root[data-theme="light"] .level-marker::before { background: linear-gradient(90deg, rgba(50,125,153,.08), rgba(50,125,153,.55)); }
+    :root[data-theme="light"] .level-marker.level-two::before { background: linear-gradient(90deg, rgba(39,132,161,.08), rgba(39,132,161,.60)); }
+    :root[data-theme="light"] .stage-frame.depth-awakening #iceBelow { filter: drop-shadow(0 0 18px rgba(46, 157, 188, .38)); }
+    :root[data-theme="light"] .reader-toolbar,
+    :root[data-theme="light"] .font-size-control { color: #648799; }
+    :root[data-theme="light"] .font-size-control output { color: #315f76; }
+    :root[data-theme="light"] .font-size-btn { color: #285a73; border-color: rgba(69,132,159,.24); background: rgba(255,255,255,.60); }
+    :root[data-theme="light"] .font-size-btn:hover { border-color: rgba(44,132,168,.48); background: rgba(255,255,255,.88); }
+    :root[data-theme="light"] .reader-progress { color: #648799; }
+    :root[data-theme="light"] .reader-progress-track { background: rgba(70,132,158,.16); }
+    :root[data-theme="light"] .reader-progress-track span { background: linear-gradient(90deg, #368eae, #79cddd); }
+    :root[data-theme="light"] .descent-overlay { color: #eafaff; background: radial-gradient(ellipse at 50% 57%, rgba(13, 91, 121, .65), rgba(5, 33, 52, .93) 72%); }
+
+    /* Tablets: a coluna do acervo continua presente até a área ficar estreita. */
+    @media (max-width: 1024px) {
+      :root { --sidebar: 252px; }
+      .main { padding-right: clamp(18px, 3vw, 30px); padding-left: clamp(18px, 3vw, 30px); }
+      .stage-frame { min-height: clamp(690px, calc(100svh - 100px), 790px); }
+      .iceberg-visual { height: clamp(390px, 45vw, 500px); }
+    }
+    @media (max-width: 760px) {
+      body.sidebar-open { overflow: hidden; overscroll-behavior: none; }
+      .app { display: block; }
+      .sidebar {
+        position: fixed; inset: 0 auto 0 0; width: min(86vw, 330px);
+        height: 100vh; height: 100dvh; max-height: 100dvh; min-height: 0;
+        padding: max(22px, env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom));
+        transform: translateX(-105%); transition: transform .27s ease;
+        box-shadow: 20px 0 60px rgba(0,0,0,.34);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .mobile-scrim { position: fixed; z-index: 15; inset: 0; display: block; background: rgba(0, 9, 15, .58); opacity: 0; visibility: hidden; transition: .25s ease; }
+      .mobile-scrim.open { opacity: 1; visibility: visible; }
+      .main { padding: max(15px, env(safe-area-inset-top)) 16px calc(25px + env(safe-area-inset-bottom)); }
+      .topbar { gap: 10px; }
+      .menu-btn { display: inline-flex; width: 42px; min-height: 42px; }
+      .crumb { margin-right: auto; font-size: 9px; }
+      .subtle-btn { min-height: 42px; padding: 0 12px; font-size: 10px; }
+      .subtle-btn svg { width: 16px; height: 16px; }
+      .iceberg-section { margin-top: clamp(18px, 4vh, 30px); }
+      .stage-frame { min-height: clamp(640px, calc(100svh - 115px), 760px); padding: 25px 13px 18px; }
+      .scene-heading { padding: 0 4px; }
+      .eyebrow { gap: 7px; font-size: 8px; letter-spacing: .18em; }
+      .eyebrow::before, .eyebrow::after { width: 14px; }
+      .scene-heading h1 { margin: 13px auto 9px; font-size: clamp(30px, 7.7vw, 40px); }
+      .hero-description { max-width: 440px; font-size: 12px; line-height: 1.65; }
+      .iceberg-visual { height: clamp(335px, 96vw, 405px); margin-top: 2px; }
+      .stage-svg { width: 100%; height: 100%; }
+      .level-marker { min-width: 125px; min-height: 48px; gap: 7px; padding: 8px 10px; border-radius: 11px; }
+      .level-marker.level-one { top: 20%; left: 52%; }
+      .level-marker.level-two { top: 65%; left: 38%; }
+      .marker-icon { width: 25px; height: 25px; flex-basis: 25px; border-radius: 8px; }
+      .marker-copy strong { font-size: 8px; }
+      .marker-copy small { font-size: 8px; }
+      .water-caption { top: 39.5%; left: 0; font-size: 7px; }
+      .stage-footer { align-items: flex-start; flex-direction: column; gap: 12px; padding: 13px 2px 0; }
+      .legend { gap: 12px; font-size: 9px; }
+      .progress-wrap { align-self: flex-end; font-size: 9px; }
+      .progress-track { width: 90px; }
+      .below-note { max-width: 480px; margin-top: 13px; font-size: 10px; }
+      .dialog-backdrop { align-items: center; overflow-y: auto; padding: max(10px, env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom)); }
+      .dialog { width: 100%; max-height: calc(100dvh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); padding: 17px 17px calc(16px + env(safe-area-inset-bottom)); border-radius: 17px; }
+      .dialog h2 { margin-top: 6px; font-size: clamp(23px, 6vw, 27px); }
+      .dialog-rule { margin: 13px 0; }
+      .dialog-body { font-size: var(--reader-font-size, 17px); line-height: 1.85; }
+      .reader-toolbar { gap: 8px; margin-bottom: 6px; font-size: 9px; }
+      .reader-settings > summary { width: 34px; height: 34px; }
+      .font-size-control { gap: 6px; }
+      .font-size-btn { min-width: 34px; min-height: 34px; }
+      .reader-progress { margin-bottom: 10px; }
+      .reader-progress-track, .reader-progress-track span { min-height: 3px; }
+      .reflection-panel { margin-top: 2em; padding: 15px; border-radius: 13px; }
+      .reflection-panel h3 { font-size: 19px; }
+      .reflection-note { min-height: 104px; font-size: 14px; }
+      /* Mantém a justificação também em telas estreitas, com hifenização em pt-BR. */
+      .markdown-content p, .markdown-content li {
+        text-align: justify;
+        text-align-last: start;
+        text-justify: inter-word;
+        -webkit-hyphens: auto;
+        hyphens: auto;
+      }
+      .dialog-actions { padding-top: 10px; background: transparent; }
+      .action-btn { min-height: 44px; }
+      .close-btn { width: 40px; height: 40px; flex-basis: 40px; }
+      .toast { right: 14px; bottom: calc(14px + env(safe-area-inset-bottom)); }
+    }
+    @media (max-width: 430px) {
+      .main { padding-right: 12px; padding-left: 12px; }
+      .top-actions { gap: 7px; }
+      .subtle-btn { width: 42px; padding: 0; }
+      .subtle-btn span { display: none; }
+      .crumb { max-width: 130px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+      .stage-frame { padding-right: 9px; padding-left: 9px; }
+      .scene-heading h1 { max-width: 340px; font-size: clamp(29px, 8.2vw, 35px); }
+      .hero-description { max-width: 330px; font-size: 11px; }
+      .iceberg-visual { height: clamp(320px, 98vw, 370px); }
+      .level-marker { min-width: 116px; padding: 7px 8px; }
+      .level-marker.level-one { left: 49%; }
+      .level-marker.level-two { left: 34%; }
+      .water-caption { display: none; }
+      .legend { gap: 10px; font-size: 8px; }
+      .progress-wrap { font-size: 8px; }
+      .progress-track { width: 76px; }
+    }
+    @media (max-width: 360px) {
+      .main { padding-right: 9px; padding-left: 9px; }
+      .scene-heading h1 { font-size: 28px; }
+      .iceberg-visual { height: 315px; }
+      .level-marker { min-width: 108px; gap: 6px; padding: 6px 7px; }
+      .marker-icon { width: 22px; height: 22px; flex-basis: 22px; }
+      .marker-copy strong, .marker-copy small { font-size: 7px; }
+    }
+    @media (max-height: 620px) and (orientation: landscape) {
+      .main { padding-top: 9px; }
+      .iceberg-section { margin-top: 10px; }
+      .stage-frame { min-height: 0; padding-top: 14px; }
+      .scene-heading h1 { margin: 8px auto 6px; font-size: clamp(25px, 3.5vw, 31px); }
+      .hero-description { max-width: 540px; font-size: 10px; }
+      .iceberg-visual { height: clamp(220px, 55vh, 320px); margin-top: 0; }
+      .stage-footer { flex-direction: row; align-items: center; }
+      .below-note { margin-top: 8px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .stage-frame[data-progress="surface"] .level-marker.level-two:not([aria-disabled="true"]) { animation: none !important; }
+    }
+
+
+    /* A segunda camada muda para uma atmosfera submersa, independente do tema geral. */
+    .dialog[data-level="2"] {
+      color: #c6dfe8;
+      border-color: rgba(95, 195, 218, .25);
+      background: radial-gradient(ellipse at 50% 0%, rgba(33, 112, 139, .38), transparent 54%), linear-gradient(150deg, #0d3044, #071d2d 78%);
+      box-shadow: 0 28px 110px rgba(0, 8, 16, .58);
+    }
+    .dialog[data-level="2"] .dialog-kicker { color: #83d9e9; }
+    .dialog[data-level="2"] h2 { color: #f0fbff; }
+    .dialog[data-level="2"] .dialog-rule { background: linear-gradient(90deg, rgba(91, 201, 224, .52), transparent); }
+    .dialog[data-level="2"] .dialog-body { color: #c3dce5; }
+    .dialog[data-level="2"] .markdown-content h1,
+    .dialog[data-level="2"] .markdown-content h2,
+    .dialog[data-level="2"] .markdown-content h3 { color: #effaff; }
+    .dialog[data-level="2"] .markdown-content strong { color: #effaff; }
+    .dialog[data-level="2"] .markdown-content em { color: #d4edf4; }
+    .dialog[data-level="2"] .markdown-content a { color: #8de0ef; }
+    .dialog[data-level="2"] .markdown-content blockquote { color: #d4e9ef; border-left-color: #66c8dd; }
+    .dialog[data-level="2"] .markdown-content hr { border-top-color: rgba(142, 205, 220, .20); }
+    .dialog[data-level="2"] .markdown-content code { color: #d7f4fa; background: rgba(105, 200, 220, .14); }
+    .dialog[data-level="2"] .reader-toolbar,
+    .dialog[data-level="2"] .font-size-control { color: #8eafbd; }
+    .dialog[data-level="2"] .font-size-control output { color: #c4e0e8; }
+    .dialog[data-level="2"] .font-size-btn { color: #d5edf3; border-color: rgba(142, 205, 220, .24); background: rgba(255, 255, 255, .055); }
+    .dialog[data-level="2"] .reader-progress { color: #85a9b8; }
+    .dialog[data-level="2"] .reader-progress-track { background: rgba(139, 195, 211, .16); }
+    .dialog[data-level="2"] .reader-progress-track span { background: linear-gradient(90deg, #3a9fba, #a0eaf3); }
+    .dialog[data-level="2"] .close-btn { color: #c5e2eb; border-color: rgba(151, 215, 230, .20); background: rgba(255,255,255,.06); }
+    .dialog[data-level="2"] .action-btn { color: #c7e0e8; border-color: rgba(151, 215, 230, .23); background: rgba(255,255,255,.055); }
+    .dialog[data-level="2"] .action-btn.primary { color: #082433; border-color: transparent; background: linear-gradient(110deg, #c8f3f8, #79d0e2); }
+    :root[data-theme="light"] .dialog[data-level="2"] {
+      color: #c6dfe8; border-color: rgba(95, 195, 218, .25);
+      background: radial-gradient(ellipse at 50% 0%, rgba(33, 112, 139, .38), transparent 54%), linear-gradient(150deg, #0d3044, #071d2d 78%);
+      box-shadow: 0 28px 110px rgba(0, 8, 16, .58);
+    }
+    :root[data-theme="light"] .dialog[data-level="2"] .dialog-kicker { color: #83d9e9; }
+    :root[data-theme="light"] .dialog[data-level="2"] h2,
+    :root[data-theme="light"] .dialog[data-level="2"] .markdown-content h1,
+    :root[data-theme="light"] .dialog[data-level="2"] .markdown-content h2,
+    :root[data-theme="light"] .dialog[data-level="2"] .markdown-content h3,
+    :root[data-theme="light"] .dialog[data-level="2"] .markdown-content strong { color: #effaff; }
+    :root[data-theme="light"] .dialog[data-level="2"] .dialog-body { color: #c3dce5; }
+    :root[data-theme="light"] .dialog[data-level="2"] .markdown-content em { color: #d4edf4; }
+    :root[data-theme="light"] .dialog[data-level="2"] .markdown-content a { color: #8de0ef; }
+    :root[data-theme="light"] .dialog[data-level="2"] .markdown-content blockquote { color: #d4e9ef; border-left-color: #66c8dd; }
+    :root[data-theme="light"] .dialog[data-level="2"] .font-size-btn { color: #d5edf3; border-color: rgba(142, 205, 220, .24); background: rgba(255,255,255,.055); }
+    :root[data-theme="light"] .dialog[data-level="2"] .close-btn { color: #c5e2eb; border-color: rgba(151, 215, 230, .20); background: rgba(255,255,255,.06); }
+    :root[data-theme="light"] .dialog[data-level="2"] .action-btn { color: #c7e0e8; border-color: rgba(151, 215, 230, .23); background: rgba(255,255,255,.055); }
+    :root[data-theme="light"] .dialog[data-level="2"] .action-btn.primary { color: #082433; border-color: transparent; background: linear-gradient(110deg, #c8f3f8, #79d0e2); }
+
+
+
+
+    .visually-hidden { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important; clip: rect(0, 0, 0, 0) !important; white-space: nowrap !important; border: 0 !important; }
+
+    /* Acessibilidade e conforto de leitura — v1.2. */
+    .skip-link {
+      position: fixed; z-index: 1000; top: 10px; left: 10px;
+      padding: 11px 15px; border-radius: 9px; color: #06202b;
+      background: #dffaff; font-size: 13px; font-weight: 800;
+      transform: translateY(-160%); transition: transform .15s ease;
+    }
+    .skip-link:focus { transform: translateY(0); }
+    :focus-visible { outline: 3px solid #f0c96e !important; outline-offset: 3px !important; }
+    .dialog:focus { outline: none; }
+    .reader-toolbar { position: relative; }
+    .reader-settings { position: relative; flex: 0 0 auto; min-width: 0; margin-left: auto; }
+    .reader-settings > summary {
+      display: grid; place-items: center; width: 35px; height: 35px;
+      border: 1px solid rgba(151,215,230,.22); border-radius: 10px;
+      color: #c7e0e8; background: rgba(255,255,255,.045); cursor: pointer;
+      list-style: none;
+    }
+    .reader-settings > summary svg { width: 17px; height: 17px; }
+    .reader-settings > summary::-webkit-details-marker { display: none; }
+    .reader-settings-panel {
+      position: absolute; z-index: 80; top: calc(100% + 8px); right: 0;
+      display: grid; width: min(330px, calc(100vw - 52px));
+      grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px 16px;
+      padding: 15px; border: 1px solid rgba(151,215,230,.20);
+      border-radius: 13px; background: rgba(2, 17, 28, .97);
+      box-shadow: 0 16px 42px rgba(0,0,0,.28); backdrop-filter: blur(14px);
+    }
+    .reader-font-setting {
+      grid-column: 1 / -1; display: flex; align-items: center;
+      justify-content: space-between; gap: 12px; padding-bottom: 11px;
+      border-bottom: 1px solid rgba(151,215,230,.16);
+    }
+    .reader-font-setting > span { color: #c7e0e8; font-size: 11px; font-weight: 700; }
+    .reader-font-setting .font-size-control { color: #c7e0e8; }
+    .reader-font-setting .font-size-control output { color: #e5f5fa; }
+    .reader-setting { display: grid; gap: 6px; min-width: 0; }
+    .reader-setting label { color: #c7e0e8; font-size: 11px; font-weight: 700; }
+    .reader-setting select {
+      width: 100%; min-height: 40px; padding: 7px 34px 7px 10px;
+      border: 1px solid rgba(151,215,230,.28); border-radius: 8px;
+      color: #edfaff; background: #123246; font: inherit; font-size: 12px;
+    }
+    .contrast-setting {
+      display: flex; align-items: center; gap: 10px; min-height: 42px;
+      color: #e5f4f8; cursor: pointer; font-size: 11px;
+    }
+    .contrast-setting input { width: 18px; height: 18px; flex: 0 0 auto; accent-color: #3197b4; }
+    .contrast-setting span { display: grid; gap: 3px; }
+    .contrast-setting strong { font-size: 11px; }
+    .contrast-setting small { color: #a9c4cf; font-size: 10px; line-height: 1.4; }
+    .reader-reset-btn {
+      justify-self: start; align-self: center; min-height: 38px; padding: 0 11px;
+      border: 1px solid rgba(151,215,230,.24); border-radius: 8px;
+      color: #c9e4ec; background: rgba(255,255,255,.05); cursor: pointer; font: inherit; font-size: 10px;
+    }
+    .reader-settings-hint { grid-column: 1 / -1; margin: -3px 0 0; color: #91adba; font-size: 10px; line-height: 1.45; }
+    .dialog-body { line-height: var(--reader-line-height, 1.9); }
+    .dialog-body[data-reader-font="serif"] .reading-article { font-family: Georgia, "Times New Roman", serif; }
+    .dialog-body[data-reader-font="sans"] .reading-article { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    .reader-progress[role="progressbar"] { position: relative; }
+    .reader-progress-track { min-height: 5px; }
+    .reader-progress-track span { min-height: 5px; }
+    :root[data-theme="light"] .reader-settings > summary,
+    :root[data-theme="light"] .reader-reset-btn {
+      color: #254e63; border-color: rgba(69,132,159,.30); background: rgba(255,255,255,.78);
+    }
+    :root[data-theme="light"] .reader-settings-panel {
+      border-color: rgba(69,132,159,.25); background: rgba(235,247,252,.99);
+      box-shadow: 0 16px 42px rgba(31,82,104,.20);
+    }
+    :root[data-theme="light"] .reader-font-setting { border-bottom-color: rgba(69,132,159,.18); }
+    :root[data-theme="light"] .reader-font-setting > span { color: #234b60; }
+    :root[data-theme="light"] .reader-setting label,
+    :root[data-theme="light"] .contrast-setting { color: #234b60; }
+    :root[data-theme="light"] .reader-setting select {
+      color: #173d52; border-color: rgba(69,132,159,.32); background: #fff;
+    }
+    :root[data-theme="light"] .contrast-setting small,
+    :root[data-theme="light"] .reader-settings-hint { color: #557789; }
+    :root[data-theme="light"] .reader-reset-btn:hover { background: #fff; }
+
+    /* Contraste reforçado atua no painel de leitura sem alterar a identidade do iceberg. */
+    :root[data-theme] .dialog[data-reader-contrast="high"] {
+      color: #fff; border: 2px solid #d9f8ff;
+      background: #020b12 !important; background-image: none !important;
+      box-shadow: 0 25px 100px rgba(0,0,0,.7);
+    }
+    :root[data-theme] .dialog[data-reader-contrast="high"] .dialog-kicker,
+    :root[data-theme] .dialog[data-reader-contrast="high"] .reading-estimate,
+    :root[data-theme] .dialog[data-reader-contrast="high"] .reader-toolbar,
+    :root[data-theme] .dialog[data-reader-contrast="high"] .reader-progress,
+    :root[data-theme] .dialog[data-reader-contrast="high"] .dialog-body { color: #fff; }
+    :root[data-theme] .dialog[data-reader-contrast="high"] .dialog h2,
+    :root[data-theme] .dialog[data-reader-contrast="high"] .markdown-content h1,
+    :root[data-theme] .dialog[data-reader-contrast="high"] .markdown-content h2,
+    :root[data-theme] .dialog[data-reader-contrast="high"] .markdown-content h3,
+    :root[data-theme] .dialog[data-reader-contrast="high"] .markdown-content strong,
+    :root[data-theme] .dialog[data-reader-contrast="high"] .markdown-content em { color: #fff; }
+    :root[data-theme] .dialog[data-reader-contrast="high"] .markdown-content a { color: #9df2ff; text-decoration: underline; text-decoration-thickness: 2px; }
+    :root[data-theme] .dialog[data-reader-contrast="high"] .markdown-content blockquote { color: #fff; border-left: 3px solid #fff; background: #102936; }
+    :root[data-theme] .dialog[data-reader-contrast="high"] .markdown-content hr { border-top: 1px solid #9dbbc6; }
+    :root[data-theme] .dialog[data-reader-contrast="high"] .reflection-panel { border: 1px solid #d9f8ff; background: #091e2a; }
+    :root[data-theme] .dialog[data-reader-contrast="high"] .reflection-panel h3,
+    :root[data-theme] .dialog[data-reader-contrast="high"] .reflection-prompt,
+    :root[data-theme] .dialog[data-reader-contrast="high"] .reflection-label,
+    :root[data-theme] .dialog[data-reader-contrast="high"] .reflection-foot,
+    :root[data-theme] .dialog[data-reader-contrast="high"] .reflection-save-status { color: #fff; }
+    :root[data-theme] .dialog[data-reader-contrast="high"] .reflection-note {
+      color: #fff; border: 2px solid #d9f8ff; background: #000; caret-color: #fff;
+    }
+    :root[data-theme] .dialog[data-reader-contrast="high"] .reflection-note::placeholder { color: #d0e1e7; }
+    :root[data-theme] .dialog[data-reader-contrast="high"] .reader-settings > summary,
+    :root[data-theme] .dialog[data-reader-contrast="high"] .reader-reset-btn,
+    :root[data-theme] .dialog[data-reader-contrast="high"] .font-size-btn,
+    :root[data-theme] .dialog[data-reader-contrast="high"] .close-btn,
+    :root[data-theme] .dialog[data-reader-contrast="high"] .action-btn {
+      color: #fff; border: 1px solid #d9f8ff; background: #102936;
+    }
+    :root[data-theme] .dialog[data-reader-contrast="high"] .reader-settings-panel { border: 1px solid #d9f8ff; background: #071923; }
+    :root[data-theme] .dialog[data-reader-contrast="high"] .reader-setting label,
+    :root[data-theme] .dialog[data-reader-contrast="high"] .contrast-setting,
+    :root[data-theme] .dialog[data-reader-contrast="high"] .reader-settings-hint,
+    :root[data-theme] .dialog[data-reader-contrast="high"] .contrast-setting small { color: #fff; }
+    :root[data-theme] .dialog[data-reader-contrast="high"] .reader-setting select { color: #fff; border: 1px solid #d9f8ff; background: #000; }
+    :root[data-theme] .dialog[data-reader-contrast="high"] .action-btn.primary { color: #00131c; border-color: #fff; background: #e5fbff; }
+    :root[data-theme] .dialog[data-reader-contrast="high"] .reader-progress-track { background: #48616b; }
+    :root[data-theme] .dialog[data-reader-contrast="high"] .reader-progress-track span { background: #fff; }
+
+    @media (max-width: 520px) {
+      .reader-settings-panel { grid-template-columns: minmax(0, 1fr); gap: 11px; }
+      .reader-reset-btn { width: 100%; justify-self: stretch; }
+      .reader-settings-hint { grid-column: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation: none !important;
+        transition-duration: .01ms !important;
+        transition-delay: 0ms !important;
+      }
+    }
+
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#mainContent">Pular para o conteúdo principal</a>
   <div class="app">
-    <aside class="sidebar" id="sidebar" aria-label="Menu de histórias">
+    <aside class="sidebar" id="sidebar" aria-label="Biblioteca de histórias" tabindex="-1" inert>
       <div class="brand">
         <div class="brand-mark" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none"><path d="M12 2.5 14.2 8l5.3-2.2-2.2 5.3 5.5 2.2-5.5 2.2 2.2 5.3-5.3-2.2L12 23l-2.2-6.2-5.3 2.2 2.2-5.3L1.2 11.5l5.5-2.2-2.2-5.3L9.8 6.2 12 2.5Z" fill="currentColor" opacity=".9"/><path d="M12 7v10M7 12h10" stroke="#dffaff" stroke-width="1.3" stroke-linecap="round"/></svg>
@@ -517,14 +942,14 @@
           <div class="side-note-kicker">Uma leitura em profundidade</div>
           <p>Cada história tem duas camadas. Leia primeiro o que está à superfície; depois, desça além do que os olhos alcançam.</p>
         </div>
-        <div class="side-foot">BIBLIOTECA DE HISTÓRIAS · VERSÃO 0.8</div>
+        <div class="side-foot">BIBLIOTECA DE HISTÓRIAS · VERSÃO 1.2</div>
       </div>
     </aside>
     <div class="mobile-scrim" id="mobileScrim"></div>
 
-    <main class="main">
+    <main class="main" id="mainContent" tabindex="-1">
       <header class="topbar">
-        <button class="menu-btn" id="menuToggle" aria-label="Abrir menu" aria-expanded="false">
+        <button class="menu-btn" id="menuToggle" type="button" aria-label="Abrir biblioteca" aria-controls="sidebar" aria-expanded="false">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
         </button>
         <div class="crumb">Acervo <span aria-hidden="true">/</span> <span id="crumbTitle">Histórias</span></div>
@@ -545,12 +970,12 @@
         <div class="stage-frame" id="stageFrame" data-scene="0">
           <header class="scene-heading" aria-labelledby="storyHeading">
             <div class="eyebrow">Uma história, duas profundezas</div>
-            <h1 id="storyHeading">Entre o visível e o oculto.</h1>
-            <p class="hero-description" id="storyDescription">Escolha uma história no acervo para revelar suas camadas.</p>
+            <h1 id="storyHeading" aria-live="polite" aria-atomic="true">Entre o visível e o oculto.</h1>
+            <p class="hero-description" id="storyDescription">Cada história começa na superfície. Escolha uma no acervo e descubra o que se revela nas profundezas.</p>
             <div class="demo-tag" id="storyTag" hidden></div>
           </header>
           <div class="iceberg-visual">
-          <svg class="stage-svg" id="icebergSvg" viewBox="0 0 900 575" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Iceberg com uma parte acima da água e outra submersa">
+          <svg class="stage-svg" id="icebergSvg" viewBox="0 0 900 575" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Ilustração de um iceberg: a parte acima da água representa a superfície; a parte submersa representa as profundezas.">
             <defs>
               <linearGradient id="topIce" x1="0" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".42" stop-color="#dff7fb"/><stop offset="1" stop-color="#8ec8d7"/></linearGradient>
               <linearGradient id="topShadow" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8dbbc8"/><stop offset="1" stop-color="#d8f7fc"/></linearGradient>
@@ -580,15 +1005,16 @@
             <g class="wave-motion reverse"><path class="wave wave-two" d="M-20 239 C40 232 95 246 155 239 S270 232 330 239 S445 246 505 239 S620 232 680 239 S795 246 855 239 S970 232 1030 239"/></g>
             <g opacity=".7"><path d="M0 245 Q150 252 300 245 T600 245 T900 245" fill="none" stroke="#4baac2" stroke-opacity=".16" stroke-width="2"/></g>
             <circle class="bubble" cx="265" cy="460" r="3"/><circle class="bubble b2" cx="650" cy="495" r="2.4"/><circle class="bubble b3" cx="710" cy="365" r="1.8"/><circle class="bubble b2" cx="215" cy="360" r="1.5"/>
-            <path class="ice-top-hit" id="topHit" d="M285 233 L309 204 L337 185 L358 147 L383 122 L408 80 L434 57 L457 84 L481 105 L500 140 L527 158 L553 190 L588 207 L612 233 Z" tabindex="0" role="button" aria-label="Abrir nível um"/>
-            <path class="ice-bottom-hit" id="bottomHit" d="M286 232 C330 226 352 224 384 229 L431 239 L481 225 L537 231 L590 233 L652 226 L690 232 C662 287 655 329 632 373 C610 417 587 463 552 532 L511 562 L462 539 L423 552 L386 511 L356 453 L330 397 L302 322 Z" tabindex="0" role="button" aria-label="Abrir nível dois"/>
+            <path class="ice-top-hit" id="topHit" aria-hidden="true" d="M285 233 L309 204 L337 185 L358 147 L383 122 L408 80 L434 57 L457 84 L481 105 L500 140 L527 158 L553 190 L588 207 L612 233 Z" tabindex="-1"/>
+            <path class="ice-bottom-hit" id="bottomHit" aria-hidden="true" d="M286 232 C330 226 352 224 384 229 L431 239 L481 225 L537 231 L590 233 L652 226 L690 232 C662 287 655 329 632 373 C610 417 587 463 552 532 L511 562 L462 539 L423 552 L386 511 L356 453 L330 397 L302 322 Z" tabindex="-1"/>
           </svg>
-          <div class="water-caption">linha da superfície</div>
-          <button class="level-marker level-one" id="levelOneBtn" type="button" hidden>
+          <span class="visually-hidden" id="levelTwoHelp">O nível 2 é liberado após a conclusão do nível 1.</span>
+          <div class="water-caption" aria-hidden="true">linha da superfície</div>
+          <button class="level-marker level-one" id="levelOneBtn" type="button" aria-label="Abrir nível 1, à superfície" hidden>
             <span class="marker-icon" id="levelOneIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg></span>
             <span class="marker-copy"><strong>NÍVEL 1</strong><small id="levelOneSub">À superfície</small></span>
           </button>
-          <button class="level-marker level-two" id="levelTwoBtn" type="button" aria-disabled="true" hidden>
+          <button class="level-marker level-two" id="levelTwoBtn" type="button" aria-label="Abrir nível 2, nas profundezas" aria-describedby="levelTwoHelp" aria-disabled="true" hidden>
             <span class="marker-icon" id="levelTwoIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>
             <span class="marker-copy"><strong>NÍVEL 2</strong><small id="levelTwoSub">Profundezas · bloqueado</small></span>
           </button>
@@ -597,19 +1023,68 @@
           <div class="legend"><span><i></i> O que está visível</span><span><i class="deep-dot"></i> O que está oculto</span></div>
           <div class="progress-wrap" id="progressWrap" hidden><span id="progressLabel">0 de 2 níveis concluídos</span><div class="progress-track"><div class="progress-fill" id="progressFill"></div></div></div>
           </div>
-          <p class="below-note" id="belowNote"><strong>Nem toda história termina onde a água começa.</strong> Escolha uma história no menu para começar a explorar o iceberg.</p>
+          <p class="below-note" id="belowNote"><strong>Nem tudo está à superfície.</strong> Cada história é um convite para olhar além do que aparece primeiro.</p>
+          <div class="descent-overlay" id="descentOverlay" aria-hidden="true">
+            <span class="descent-kicker">ENTRE CAMADAS</span>
+            <strong>Descendo às profundezas</strong>
+            <small>A superfície ficou para trás.</small>
+          </div>
         </div>
       </section>
     </main>
   </div>
 
-  <div class="dialog-backdrop" id="dialogBackdrop" role="presentation">
-    <section class="dialog" id="readingDialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle" aria-describedby="dialogBody">
+  <div class="dialog-backdrop" id="dialogBackdrop" role="presentation" aria-hidden="true" inert>
+    <section class="dialog" id="readingDialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle" tabindex="-1">
       <div class="dialog-top">
         <div><div class="dialog-kicker" id="dialogKicker">NÍVEL 1 · À SUPERFÍCIE</div><h2 id="dialogTitle">A primeira camada</h2></div>
         <button class="close-btn" id="closeDialog" type="button" aria-label="Fechar janela"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
       </div>
       <div class="dialog-rule"></div>
+      <div class="reader-toolbar" id="readerToolbar">
+        <span class="reading-estimate" id="readingEstimate">Leitura · estimativa</span>
+        <details class="reader-settings" id="readerSettings">
+          <summary aria-label="Abrir configurações de leitura" title="Configurações de leitura">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1a1.7 1.7 0 0 1-2.4 2.4l-.1-.1a1.7 1.7 0 0 0-2.9 1.2v.2a1.7 1.7 0 0 1-3.4 0v-.2a1.7 1.7 0 0 0-2.9-1.2l-.1.1a1.7 1.7 0 1 1-2.4-2.4l.1-.1a1.7 1.7 0 0 0-1.2-2.9H4a1.7 1.7 0 0 1 0-3.4h.2a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a1.7 1.7 0 1 1 2.4-2.4l.1.1a1.7 1.7 0 0 0 2.9-1.2V2a1.7 1.7 0 0 1 3.4 0v.2a1.7 1.7 0 0 0 2.9 1.2l.1-.1a1.7 1.7 0 1 1 2.4 2.4l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.2a1.7 1.7 0 0 1 0 3.4h-.2a1.7 1.7 0 0 0-1.2 2.9Z"/></svg>
+          </summary>
+          <div class="reader-settings-panel">
+            <div class="reader-font-setting">
+              <span id="readerFontLabel">Tamanho do texto</span>
+              <div class="font-size-control" role="group" aria-labelledby="readerFontLabel">
+                <button class="font-size-btn" id="fontDown" type="button" aria-label="Diminuir tamanho do texto" title="Diminuir texto">A−</button>
+                <output id="fontSizeOutput" aria-live="polite" aria-atomic="true">100%</output>
+                <button class="font-size-btn" id="fontUp" type="button" aria-label="Aumentar tamanho do texto" title="Aumentar texto">A+</button>
+              </div>
+            </div>
+            <div class="reader-setting">
+              <label for="readerTypeface">Tipo de letra</label>
+              <select id="readerTypeface">
+                <option value="sans">Sem serifa</option>
+                <option value="serif">Serifada</option>
+              </select>
+            </div>
+            <div class="reader-setting">
+              <label for="readerLineHeight">Espaçamento entre linhas</label>
+              <select id="readerLineHeight">
+                <option value="1.7">Compacto</option>
+                <option value="1.9">Confortável</option>
+                <option value="2.1">Amplo</option>
+                <option value="2.3">Muito amplo</option>
+              </select>
+            </div>
+            <label class="contrast-setting" for="readerHighContrast">
+              <input type="checkbox" id="readerHighContrast">
+              <span><strong>Contraste reforçado</strong><small>Destaca o texto e as referências.</small></span>
+            </label>
+            <button class="reader-reset-btn" id="readerSettingsReset" type="button">Restaurar preferências</button>
+            <p class="reader-settings-hint" id="readerSettingsHint">Suas preferências ficam salvas neste navegador.</p>
+          </div>
+        </details>
+      </div>
+      <div class="reader-progress" id="readerProgressBar" role="progressbar" aria-label="Progresso da leitura" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0 por cento lido">
+        <span id="readingProgressLabel">0% lido</span>
+        <div class="reader-progress-track"><span id="readingProgressFill"></span></div>
+      </div>
       <div class="dialog-body" id="dialogBody">
         Este espaço receberá o texto da história. Por enquanto, ele demonstra como será a experiência de leitura em cada camada.
         <div class="placeholder-quote">“O que vemos é apenas o começo daquilo que precisa ser compreendido.”</div>
@@ -655,7 +1130,7 @@
     // quando a URL é aberta sem a barra final.
     function detectProjectBaseURL() {
       const current = new URL(window.location.href);
-      if (current.protocol === 'file:') return new URL('.', current);
+      if (current.protocol === 'file:' || current.protocol === 'content:') return new URL('.', current);
 
       if (current.hostname.toLowerCase().endsWith('.github.io')) {
         const firstSegment = current.pathname.split('/').filter(Boolean)[0];
@@ -681,6 +1156,8 @@
     const description = document.getElementById('storyDescription');
     const crumbTitle = document.getElementById('crumbTitle');
     const stageFrame = document.getElementById('stageFrame');
+    const appShell = document.querySelector('.app');
+    const mainContent = document.getElementById('mainContent');
     const icebergSvg = document.getElementById('icebergSvg');
     const levelOneBtn = document.getElementById('levelOneBtn');
     const levelTwoBtn = document.getElementById('levelTwoBtn');
@@ -700,6 +1177,22 @@
     const completeLevelBtn = document.getElementById('completeLevelBtn');
     const cancelDialog = document.getElementById('cancelDialog');
     const toast = document.getElementById('toast');
+    const readingDialog = document.getElementById('readingDialog');
+    const readingEstimate = document.getElementById('readingEstimate');
+    const readerToolbar = document.getElementById('readerToolbar');
+    const readerProgress = document.querySelector('.reader-progress');
+    const readingProgressLabel = document.getElementById('readingProgressLabel');
+    const readingProgressFill = document.getElementById('readingProgressFill');
+    const fontDown = document.getElementById('fontDown');
+    const fontUp = document.getElementById('fontUp');
+    const fontSizeOutput = document.getElementById('fontSizeOutput');
+    const readerTypeface = document.getElementById('readerTypeface');
+    const readerLineHeight = document.getElementById('readerLineHeight');
+    const readerHighContrast = document.getElementById('readerHighContrast');
+    const readerSettingsReset = document.getElementById('readerSettingsReset');
+    const readerSettings = document.getElementById('readerSettings');
+    const readerProgressBar = document.getElementById('readerProgressBar');
+    const closeDialogButton = document.getElementById('closeDialog');
     const iceAbove = document.getElementById('iceAbove');
     const iceBelow = document.getElementById('iceBelow');
     const topHit = document.getElementById('topHit');
@@ -710,15 +1203,44 @@
     let canCompleteCurrentLevel = false;
     let dialogRequestToken = 0;
     let toastTimer;
+    let depthTransitionActive = false;
+    let dialogOpener = null;
+    const READER_FONT_KEY = 'entre-camadas-reader-font-size';
+    const READER_FONT_MIN = 15;
+    const READER_FONT_MAX = 24;
+    let readerFontSize = 17;
+    try {
+      const savedFontSize = Number(localStorage.getItem(READER_FONT_KEY));
+      if (Number.isFinite(savedFontSize) && savedFontSize >= READER_FONT_MIN && savedFontSize <= READER_FONT_MAX) readerFontSize = savedFontSize;
+    } catch (_) { /* preferência permanece nesta sessão */ }
+
+    const READER_SETTINGS_KEY = 'entre-camadas-reader-settings';
+    const DEFAULT_READER_SETTINGS = { fontFamily: 'sans', lineHeight: '1.9', highContrast: false };
+    let readerSettingsState = { ...DEFAULT_READER_SETTINGS };
+    try {
+      const savedSettings = JSON.parse(localStorage.getItem(READER_SETTINGS_KEY) || 'null');
+      if (savedSettings && typeof savedSettings === 'object') {
+        if (['sans', 'serif'].includes(savedSettings.fontFamily)) readerSettingsState.fontFamily = savedSettings.fontFamily;
+        if (['1.7', '1.9', '2.1', '2.3'].includes(String(savedSettings.lineHeight))) readerSettingsState.lineHeight = String(savedSettings.lineHeight);
+        readerSettingsState.highContrast = savedSettings.highContrast === true;
+      }
+    } catch (_) { /* usa os padrões quando o armazenamento não estiver disponível */ }
 
     const DEFAULT_ABOVE = 'M 285 233 L 309 204 L 337 185 L 358 147 L 383 122 L 408 80 L 434 57 L 457 84 L 481 105 L 500 140 L 527 158 L 553 190 L 588 207 L 612 233 Z';
     const DEFAULT_BELOW = 'M286 232 C330 226 352 224 384 229 L431 239 L481 225 L537 231 L590 233 L652 226 L690 232 C662 287 655 329 632 373 C610 417 587 463 552 532 L511 562 L462 539 L423 552 L386 511 L356 453 L330 397 L302 322 Z';
 
     // Mantém o progresso local por identificador da história.
     const progressKey = (id, level) => `entre-camadas:${id}:nivel-${level}-concluido`;
+    const reflectionKey = (id, level) => `entre-camadas:${id}:nivel-${level}-reflexao`;
     const sessionProgress = new Map();
-    function storageGet(key) { try { return localStorage.getItem(key); } catch { return sessionProgress.get(key) || null; } }
-    function storageSet(key, value) { try { localStorage.setItem(key, value); } catch { sessionProgress.set(key, value); } }
+    function storageGet(key) {
+      try { return localStorage.getItem(key) ?? sessionProgress.get(key) ?? null; }
+      catch { return sessionProgress.get(key) ?? null; }
+    }
+    function storageSet(key, value) {
+      try { localStorage.setItem(key, value); sessionProgress.delete(key); return true; }
+      catch { sessionProgress.set(key, value); return false; }
+    }
     const hasCompleted = (id, level) => storageGet(progressKey(id, level)) === 'true';
     const hasCompletedOne = id => hasCompleted(id, 1);
     const hasCompletedTwo = id => hasCompleted(id, 2);
@@ -769,14 +1291,18 @@
       storyList.innerHTML = '';
       const note = document.createElement('div');
       note.className = `catalog-empty${isError ? ' catalog-error' : ''}`;
+      note.setAttribute('role', isError ? 'alert' : 'status');
       note.textContent = message;
       storyList.appendChild(note);
     }
 
     function syncIcebergAspect() {
-      icebergSvg.setAttribute('preserveAspectRatio', window.matchMedia('(max-width: 680px)').matches ? 'xMidYMid slice' : 'xMidYMid meet');
+      icebergSvg.setAttribute('preserveAspectRatio', window.matchMedia('(max-width: 760px)').matches ? 'xMidYMid slice' : 'xMidYMid meet');
     }
-    window.addEventListener('resize', syncIcebergAspect);
+    window.addEventListener('resize', () => {
+      syncIcebergAspect();
+      if (!currentStory) updateProgress();
+    });
     syncIcebergAspect();
 
     function renderStoryList() {
@@ -788,6 +1314,7 @@
       stories.forEach(story => {
         const button = document.createElement('button');
         button.type = 'button';
+        button.dataset.storyId = story.id;
         button.className = 'story-item' + (currentStory && story.id === currentStory.id ? ' active' : '') + (completedCount(story.id) > 0 ? ' has-progress' : '');
         if (currentStory && story.id === currentStory.id) button.setAttribute('aria-current', 'page');
         button.innerHTML = `
@@ -822,20 +1349,27 @@
       renderStoryList();
       updateProgress();
       closeSidebar();
+      requestAnimationFrame(() => {
+        // Não roubar o foco se o leitor já tiver aberto uma janela modal
+        // antes de este callback de seleção ser executado.
+        if (dialogBackdrop.classList.contains('open')) return;
+        if (window.matchMedia('(max-width: 760px)').matches) levelOneBtn.focus();
+        else storyList.querySelector(`[data-story-id="${CSS.escape(next.id)}"]`)?.focus();
+      });
     }
 
     function updateProgress() {
       if (!currentStory) {
+        stageFrame.dataset.progress = 'empty';
         levelOneBtn.hidden = true;
         levelTwoBtn.hidden = true;
         progressWrap.hidden = true;
         storyTag.hidden = true;
         progressFill.style.width = '0%';
         progressLabel.textContent = 'Escolha uma história';
-        topHit.setAttribute('tabindex', '-1');
-        bottomHit.setAttribute('tabindex', '-1');
-        topHit.setAttribute('aria-disabled', 'true');
-        bottomHit.setAttribute('aria-disabled', 'true');
+        belowNote.innerHTML = window.matchMedia('(max-width: 760px)').matches
+          ? '<strong>Comece pelo acervo.</strong> Abra o menu no canto superior esquerdo e escolha uma história.'
+          : '<strong>Comece pelo acervo.</strong> Escolha uma história na biblioteca ao lado para revelar suas duas camadas.';
         topHit.style.pointerEvents = 'none';
         bottomHit.style.pointerEvents = 'none';
         return;
@@ -844,22 +1378,30 @@
       levelOneBtn.hidden = false;
       levelTwoBtn.hidden = false;
       progressWrap.hidden = false;
-      topHit.setAttribute('tabindex', '0');
-      bottomHit.setAttribute('tabindex', '0');
-      topHit.setAttribute('aria-disabled', 'false');
-      bottomHit.setAttribute('aria-disabled', 'false');
       topHit.style.pointerEvents = 'all';
       bottomHit.style.pointerEvents = 'all';
 
       const one = hasCompletedOne(currentStory.id);
       const two = hasCompletedTwo(currentStory.id);
       const count = Number(one) + Number(two);
+      stageFrame.dataset.progress = two ? 'complete' : one ? 'surface' : 'start';
+      if (two) {
+        belowNote.innerHTML = '<strong>Você explorou as duas camadas.</strong> A superfície revelou a história; as profundezas trouxeram uma nova maneira de compreendê-la.';
+      } else if (one) {
+        belowNote.innerHTML = '<strong>Antes de descer, faça uma pausa.</strong> O que você acredita estar escondido por trás desta história? A próxima camada apresenta uma interpretação possível.';
+      } else {
+        belowNote.innerHTML = '<strong>Comece pela superfície.</strong> Leia a história com atenção. Depois, a parte submersa do iceberg estará à sua espera.';
+      }
       levelOneSub.textContent = one ? 'À superfície · concluído' : 'À superfície';
       levelOneIcon.innerHTML = one
         ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>'
         : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg>';
       levelTwoBtn.disabled = false;
       levelTwoBtn.setAttribute('aria-disabled', String(!one));
+      const levelTwoHelp = document.getElementById('levelTwoHelp');
+      if (levelTwoHelp) levelTwoHelp.textContent = one
+        ? 'O nível 2 está disponível. Pressione Enter ou Espaço para abrir.'
+        : 'Conclua o nível 1 para liberar o nível 2.';
       levelTwoSub.textContent = two ? 'Profundezas · concluído' : one ? 'Profundezas · disponível' : 'Profundezas · bloqueado';
       levelTwoIcon.innerHTML = two
         ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>'
@@ -898,6 +1440,15 @@
       value = value.replace(/\u0000HARD_BREAK\u0000/g, preserveBreak);
       value = value.replace(/<br\s*\/?>/gi, preserveBreak);
 
+      // Preserva somente pares <u>...</u> explícitos, sem liberar HTML arbitrário.
+      // O conteúdo interno continua passando pela formatação Markdown e pela escapagem.
+      const underlineParts = [];
+      value = value.replace(/<u>([\s\S]*?)<\/u>/gi, (_, content) => {
+        const token = underlineParts.length;
+        underlineParts.push({ open: `\u0000UOPEN${token}\u0000`, close: `\u0000UCLOSE${token}\u0000` });
+        return `${underlineParts[token].open}${content}${underlineParts[token].close}`;
+      });
+
       value = escapeHTML(value);
       value = value.replace(/!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)/g, (match, alt, rawUrl, title) => {
         const url = safeContentURL(rawUrl, sourcePath, false);
@@ -912,6 +1463,8 @@
       value = value.replace(/~~(.+?)~~/g, '<del>$1</del>');
       value = value.replace(/\u0000CODE(\d+)\u0000/g, (_, index) => codeParts[Number(index)] || '');
       value = value.replace(/\u0000BR(\d+)\u0000/g, (_, index) => breakParts[Number(index)] || '');
+      value = value.replace(/\u0000UOPEN(\d+)\u0000/g, (_, index) => underlineParts[Number(index)]?.open.replace(/\u0000UOPEN\d+\u0000/, '<u>') || '');
+      value = value.replace(/\u0000UCLOSE(\d+)\u0000/g, (_, index) => underlineParts[Number(index)]?.close.replace(/\u0000UCLOSE\d+\u0000/, '</u>') || '');
       return value;
     }
 
@@ -1000,33 +1553,175 @@
       return text;
     }
 
-    async function openDialog(level) {
+    function applyReaderFontSize(save = true) {
+      readerFontSize = Math.min(READER_FONT_MAX, Math.max(READER_FONT_MIN, readerFontSize));
+      dialogBody.style.setProperty('--reader-font-size', `${readerFontSize}px`);
+      fontSizeOutput.textContent = `${Math.round((readerFontSize / 17) * 100)}%`;
+      fontDown.disabled = readerFontSize <= READER_FONT_MIN;
+      fontUp.disabled = readerFontSize >= READER_FONT_MAX;
+      if (save) {
+        try { localStorage.setItem(READER_FONT_KEY, String(readerFontSize)); } catch (_) { /* preferência permanece nesta sessão */ }
+      }
+    }
+
+    function applyReaderPreferences(save = true) {
+      dialogBody.dataset.readerFont = readerSettingsState.fontFamily;
+      dialogBody.style.setProperty('--reader-line-height', readerSettingsState.lineHeight);
+      readingDialog.dataset.readerContrast = readerSettingsState.highContrast ? 'high' : 'normal';
+      readerTypeface.value = readerSettingsState.fontFamily;
+      readerLineHeight.value = readerSettingsState.lineHeight;
+      readerHighContrast.checked = readerSettingsState.highContrast;
+      readerHighContrast.setAttribute('aria-label', readerSettingsState.highContrast ? 'Desativar contraste reforçado' : 'Ativar contraste reforçado');
+      if (save) {
+        try { localStorage.setItem(READER_SETTINGS_KEY, JSON.stringify(readerSettingsState)); } catch (_) { /* preferência permanece nesta sessão */ }
+      }
+    }
+
+    function resetReaderPreferences() {
+      readerFontSize = 17;
+      readerSettingsState = { ...DEFAULT_READER_SETTINGS };
+      applyReaderFontSize();
+      applyReaderPreferences();
+      readerSettings.open = false;
+      showToast('Preferências de leitura restauradas.');
+    }
+
+    function updateReadingProgress() {
+      const article = dialogBody.querySelector('.reading-article');
+      let maxScroll;
+      if (article) {
+        const bodyRect = dialogBody.getBoundingClientRect();
+        const articleRect = article.getBoundingClientRect();
+        const articleBottom = dialogBody.scrollTop + (articleRect.bottom - bodyRect.top);
+        maxScroll = Math.max(0, articleBottom - dialogBody.clientHeight);
+      } else {
+        maxScroll = dialogBody.scrollHeight - dialogBody.clientHeight;
+      }
+      const percent = maxScroll <= 1 ? 100 : Math.min(100, Math.max(0, Math.round((dialogBody.scrollTop / maxScroll) * 100)));
+      readingProgressFill.style.width = `${percent}%`;
+      readingProgressLabel.textContent = maxScroll <= 1 ? 'Texto completo visível' : percent === 100 ? 'Leitura concluída' : `${percent}% lido`;
+      readerProgressBar.setAttribute('aria-valuenow', String(percent));
+      readerProgressBar.setAttribute('aria-valuetext', maxScroll <= 1 ? 'Texto completo visível' : `${percent} por cento lido`);
+    }
+
+    function setReadingEstimate(markdown) {
+      const words = String(markdown).replace(/[#>*_`~|()[\]{}]/g, ' ').trim().split(/\s+/).filter(Boolean).length;
+      const minutes = Math.max(1, Math.ceil(words / 200));
+      readingEstimate.textContent = `Aproximadamente ${minutes} min de leitura`;
+    }
+
+    function renderReflectionPanel(story, level) {
+      const savedNote = storageGet(reflectionKey(story.id, level)) || '';
+      const prompt = level === 1
+        ? 'O que mais chamou sua atenção na narrativa? Há algum detalhe que parece esconder algo além do que foi apresentado?'
+        : 'Que relações você percebe entre a história, a interpretação e as referências apresentadas nesta camada?';
+      return `
+        <section class="reflection-panel" aria-labelledby="reflectionTitle">
+          <div class="reflection-kicker">Caderno de bordo · nível ${level}</div>
+          <h3 id="reflectionTitle">O que ficou desta leitura?</h3>
+          <p class="reflection-prompt" id="reflectionPrompt">${prompt}</p>
+          <label class="reflection-label" for="reflectionNote">Suas anotações</label>
+          <textarea class="reflection-note" id="reflectionNote" maxlength="5000" rows="4" aria-describedby="reflectionPrompt reflectionSaveStatus" placeholder="Registre uma pergunta, percepção ou conexão que surgiu durante a leitura.">${escapeHTML(savedNote)}</textarea>
+          <div class="reflection-foot">
+            <span class="reflection-save-status" id="reflectionSaveStatus" aria-live="polite">${savedNote ? 'Anotação recuperada neste navegador.' : 'Suas anotações ficam salvas neste navegador.'}</span>
+            <span>Não é enviada nem compartilhada.</span>
+          </div>
+        </section>`;
+    }
+
+    let reflectionSaveTimer = null;
+
+    function saveReflectionNow() {
+      const field = document.getElementById('reflectionNote');
+      if (!field || !currentStory || dialogIsAbout) return;
+      if (reflectionSaveTimer) {
+        clearTimeout(reflectionSaveTimer);
+        reflectionSaveTimer = null;
+      }
+      const persisted = storageSet(reflectionKey(currentStory.id, openLevel), field.value);
+      const status = document.getElementById('reflectionSaveStatus');
+      if (status) {
+        status.textContent = persisted
+          ? 'Salvo neste navegador.'
+          : 'Salvo apenas durante esta sessão; o armazenamento local está indisponível.';
+      }
+    }
+
+    function scheduleReflectionSave() {
+      const status = document.getElementById('reflectionSaveStatus');
+      if (status) status.textContent = 'Salvando…';
+      if (reflectionSaveTimer) clearTimeout(reflectionSaveTimer);
+      reflectionSaveTimer = window.setTimeout(saveReflectionNow, 500);
+    }
+
+    function animateDepthAwakening() {
+      stageFrame.classList.remove('depth-awakening');
+      void stageFrame.offsetWidth;
+      stageFrame.classList.add('depth-awakening');
+      window.setTimeout(() => stageFrame.classList.remove('depth-awakening'), 1450);
+    }
+
+    async function runDescentTransition() {
+      if (depthTransitionActive) return false;
+      depthTransitionActive = true;
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      stageFrame.classList.add('is-descending');
+      if (!reducedMotion) await new Promise(resolve => window.setTimeout(resolve, 720));
+      stageFrame.classList.remove('is-descending');
+      depthTransitionActive = false;
+      return true;
+    }
+
+    async function openDialog(level, opener = document.activeElement) {
+      toast.classList.remove('show');
+      dialogOpener = opener && typeof opener.focus === 'function' ? opener : null;
       if (!currentStory) { showToast('Escolha uma história no acervo para começar.'); return; }
+      if (depthTransitionActive) return;
       openLevel = level;
       dialogIsAbout = false;
       canCompleteCurrentLevel = false;
       if (level === 2 && !hasCompletedOne(currentStory.id)) { showToast('Conclua o nível 1 para liberar esta camada.'); return; }
 
       const story = currentStory;
+      if (level === 2) {
+        const transitioned = await runDescentTransition();
+        if (!transitioned || !currentStory || currentStory.id !== story.id) return;
+      }
       const requestToken = ++dialogRequestToken;
       const done = hasCompleted(story.id, level);
+      appShell.inert = true;
+      dialogBackdrop.inert = false;
+      dialogBackdrop.removeAttribute('aria-hidden');
       dialogBackdrop.classList.add('open');
       document.body.style.overflow = 'hidden';
       completeLevelBtn.hidden = true;
       completeLevelBtn.disabled = true;
       completeLevelBtn.textContent = `Concluir nível ${level}`;
       cancelDialog.textContent = 'Voltar ao iceberg';
+      readerToolbar.hidden = false;
+      readerProgress.hidden = false;
       dialogKicker.textContent = level === 1 ? 'NÍVEL 1 · À SUPERFÍCIE' : 'NÍVEL 2 · ABAIXO DA SUPERFÍCIE';
       dialogTitle.textContent = level === 1 ? story.title : `As profundezas de ${story.title}`;
+      readingDialog.dataset.level = String(level);
+      dialogBody.scrollTop = 0;
+      readingProgressFill.style.width = '0%';
+      readingProgressLabel.textContent = '0% lido';
+      readerProgressBar.setAttribute('aria-valuenow', '0');
+      readerProgressBar.setAttribute('aria-valuetext', '0 por cento lido');
       dialogBody.classList.remove('markdown-content');
-      dialogBody.innerHTML = '<div class="reader-loading">Preparando sua leitura…</div>';
+      dialogBody.innerHTML = '<div class="reader-loading" role="status" aria-live="polite">Preparando sua leitura…</div>';
+      applyReaderFontSize(false);
+      applyReaderPreferences(false);
+      readerSettings.open = false;
 
       try {
         const markdown = await fetchMarkdown(story, level);
         if (requestToken !== dialogRequestToken || !dialogBackdrop.classList.contains('open')) return;
         dialogBody.classList.add('markdown-content');
-        dialogBody.innerHTML = renderMarkdown(markdown, level === 1 ? story.nivel1 : story.nivel2);
+        dialogBody.innerHTML = `<article class="reading-article">${renderMarkdown(markdown, level === 1 ? story.nivel1 : story.nivel2)}</article>${renderReflectionPanel(story, level)}`;
+        setReadingEstimate(markdown);
         canCompleteCurrentLevel = true;
+        requestAnimationFrame(() => requestAnimationFrame(updateReadingProgress));
         completeLevelBtn.disabled = false;
         completeLevelBtn.hidden = done;
         if (done) {
@@ -1035,30 +1730,40 @@
         }
       } catch (error) {
         if (requestToken !== dialogRequestToken) return;
-        dialogBody.innerHTML = `<div class="reader-error">${escapeHTML(error.message)}<p>Verifique se o arquivo Markdown existe no caminho indicado pelo catálogo e se o site está sendo aberto por um servidor web (por exemplo, GitHub Pages).</p></div>`;
+        dialogBody.innerHTML = `<div class="reader-error" role="alert">${escapeHTML(error.message)}<p>Verifique se o arquivo Markdown existe no caminho indicado pelo catálogo e se o site está sendo aberto por um servidor web (por exemplo, GitHub Pages).</p></div>`;
         completeLevelBtn.hidden = true;
         console.error(error);
       }
-      document.getElementById('closeDialog').focus();
+      closeDialogButton.focus();
     }
 
     function closeDialog() {
+      if (!dialogIsAbout) saveReflectionNow();
       dialogRequestToken++;
       dialogBackdrop.classList.remove('open');
+      dialogBackdrop.setAttribute('aria-hidden', 'true');
+      dialogBackdrop.inert = true;
+      appShell.inert = false;
       document.body.style.overflow = '';
       dialogIsAbout = false;
       canCompleteCurrentLevel = false;
       cancelDialog.textContent = 'Voltar ao iceberg';
+      const target = dialogOpener && dialogOpener.isConnected && !dialogOpener.hidden ? dialogOpener : (currentStory ? levelOneBtn : menuToggle);
+      dialogOpener = null;
+      if (target && typeof target.focus === 'function') requestAnimationFrame(() => target.focus());
     }
 
     function completeOpenLevel() {
       if (!currentStory || !canCompleteCurrentLevel || dialogIsAbout) return;
+      saveReflectionNow();
       storageSet(progressKey(currentStory.id, openLevel), 'true');
       updateProgress();
       renderStoryList();
       closeDialog();
-      if (openLevel === 1) showToast('Nível 1 concluído. O nível 2 foi liberado!');
-      else showToast('Nível 2 concluído. Você terminou esta história!');
+      if (openLevel === 1) {
+        animateDepthAwakening();
+        showToast('Nível 1 concluído. As profundezas foram reveladas.');
+      } else showToast('Nível 2 concluído. Você terminou esta história!');
     }
 
     function showToast(message) {
@@ -1072,61 +1777,136 @@
       return String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
     }
 
-    levelOneBtn.addEventListener('click', () => openDialog(1));
-    levelTwoBtn.addEventListener('click', () => openDialog(2));
-    topHit.addEventListener('click', () => openDialog(1));
-    bottomHit.addEventListener('click', () => openDialog(2));
-    [topHit, bottomHit].forEach((target, index) => target.addEventListener('keydown', event => {
-      if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openDialog(index + 1); }
-    }));
+    levelOneBtn.addEventListener('click', event => openDialog(1, event.currentTarget));
+    levelTwoBtn.addEventListener('click', event => openDialog(2, event.currentTarget));
+    topHit.addEventListener('click', () => openDialog(1, levelOneBtn));
+    bottomHit.addEventListener('click', () => openDialog(2, levelTwoBtn));
+    // Os botões HTML sobre o iceberg são os controles acessíveis por teclado; as áreas SVG ficam ocultas da árvore de acessibilidade.
     document.getElementById('closeDialog').addEventListener('click', closeDialog);
     cancelDialog.addEventListener('click', closeDialog);
     completeLevelBtn.addEventListener('click', completeOpenLevel);
+    fontDown.addEventListener('click', () => { readerFontSize -= 1; applyReaderFontSize(); });
+    fontUp.addEventListener('click', () => { readerFontSize += 1; applyReaderFontSize(); });
+    readerTypeface.addEventListener('change', () => { readerSettingsState.fontFamily = readerTypeface.value === 'serif' ? 'serif' : 'sans'; applyReaderPreferences(); });
+    readerLineHeight.addEventListener('change', () => {
+      const value = String(readerLineHeight.value);
+      readerSettingsState.lineHeight = ['1.7', '1.9', '2.1', '2.3'].includes(value) ? value : '1.9';
+      applyReaderPreferences();
+    });
+    readerHighContrast.addEventListener('change', () => { readerSettingsState.highContrast = readerHighContrast.checked; applyReaderPreferences(); });
+    readerSettingsReset.addEventListener('click', resetReaderPreferences);
+    dialogBody.addEventListener('scroll', updateReadingProgress, { passive: true });
+    dialogBody.addEventListener('input', event => {
+      if (event.target && event.target.id === 'reflectionNote') scheduleReflectionSave();
+    });
+    dialogBody.addEventListener('change', event => {
+      if (event.target && event.target.id === 'reflectionNote') saveReflectionNow();
+    });
+    window.addEventListener('pagehide', saveReflectionNow);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') saveReflectionNow();
+    });
     dialogBackdrop.addEventListener('click', event => { if (event.target === dialogBackdrop) closeDialog(); });
-    document.addEventListener('keydown', event => { if (event.key === 'Escape' && dialogBackdrop.classList.contains('open')) closeDialog(); });
+    document.addEventListener('keydown', event => {
+      if (!dialogBackdrop.classList.contains('open')) return;
+      if (event.key === 'Escape') { event.preventDefault(); closeDialog(); return; }
+      if (event.key !== 'Tab') return;
+      const focusable = Array.from(readingDialog.querySelectorAll(
+        'button:not([disabled]), a[href], select:not([disabled]), textarea:not([disabled]), input:not([disabled]), summary, [tabindex]:not([tabindex="-1"])'
+      )).filter(element => !element.hidden && element.getAttribute('aria-hidden') !== 'true' && element.getClientRects().length > 0);
+      if (!focusable.length) { event.preventDefault(); readingDialog.focus(); return; }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && (document.activeElement === first || !readingDialog.contains(document.activeElement))) {
+        event.preventDefault(); last.focus();
+      } else if (!event.shiftKey && (document.activeElement === last || !readingDialog.contains(document.activeElement))) {
+        event.preventDefault(); first.focus();
+      }
+    });
 
-    document.getElementById('aboutBtn').addEventListener('click', () => {
+    document.getElementById('aboutBtn').addEventListener('click', (event) => {
+      dialogOpener = event.currentTarget;
       dialogRequestToken++;
       dialogIsAbout = true;
       canCompleteCurrentLevel = false;
+      readerToolbar.hidden = true;
+      readerProgress.hidden = true;
+      readingDialog.dataset.level = 'about';
       dialogKicker.textContent = 'COMO FUNCIONA';
       dialogTitle.textContent = 'Uma leitura em duas camadas';
       dialogBody.classList.remove('markdown-content');
       dialogBody.innerHTML = `
         <p>A proposta é organizar cada história como um iceberg. A parte acima da água representa o <strong>nível 1</strong>, que contém a obra literária. A parte submersa representa o <strong>nível 2</strong>, que contém a explicação da obra.</p>
         <blockquote>Primeiro, leia a história. Depois, descubra o que está abaixo dela.</blockquote>
-        <p>O nível 2 só é liberado depois da conclusão do nível 1. O progresso fica salvo localmente neste navegador; ainda não há contas, autenticação ou sincronização entre dispositivos.</p>
+        <p>O nível 2 só é liberado depois da conclusão do nível 1. A conclusão das camadas fica salva localmente neste navegador; ainda não há contas, autenticação ou sincronização entre dispositivos.</p>
+        <p>Ao final de cada camada, o <strong>Caderno de bordo</strong> permite guardar suas próprias reflexões. As anotações ficam salvas neste navegador, separadas por história e por camada, e não são enviadas ao site.</p>
         <p>As histórias são carregadas do arquivo <code>catalogo.json</code>, e cada nível é publicado em seu próprio arquivo Markdown.</p>`;
       completeLevelBtn.hidden = true;
       cancelDialog.textContent = 'Entendi';
+      appShell.inert = true;
+      dialogBackdrop.inert = false;
+      dialogBackdrop.removeAttribute('aria-hidden');
       dialogBackdrop.classList.add('open');
       document.body.style.overflow = 'hidden';
+      closeDialogButton.focus();
     });
 
     const sidebar = document.getElementById('sidebar');
     const scrim = document.getElementById('mobileScrim');
     const menuToggle = document.getElementById('menuToggle');
+    function syncSidebarAccessibility() {
+      const mobile = window.matchMedia('(max-width: 760px)').matches;
+      sidebar.inert = mobile && !sidebar.classList.contains('open');
+      mainContent.inert = mobile && sidebar.classList.contains('open');
+      scrim.setAttribute('aria-hidden', String(!mobile || !sidebar.classList.contains('open')));
+    }
     function openSidebar() {
+      sidebar.inert = false;
       sidebar.classList.add('open');
       scrim.classList.add('open');
       document.body.classList.add('sidebar-open');
       menuToggle.setAttribute('aria-expanded', 'true');
+      menuToggle.setAttribute('aria-label', 'Fechar biblioteca');
+      if (window.matchMedia('(max-width: 760px)').matches) {
+        const firstStory = storyList.querySelector('button.story-item');
+        if (firstStory) requestAnimationFrame(() => firstStory.focus());
+      }
+      syncSidebarAccessibility();
     }
     function closeSidebar() {
       sidebar.classList.remove('open');
       scrim.classList.remove('open');
       document.body.classList.remove('sidebar-open');
       menuToggle.setAttribute('aria-expanded', 'false');
+      menuToggle.setAttribute('aria-label', 'Abrir biblioteca');
+      syncSidebarAccessibility();
+      if (window.matchMedia('(max-width: 760px)').matches && sidebar.contains(document.activeElement)) requestAnimationFrame(() => menuToggle.focus());
     }
+    syncSidebarAccessibility();
+    window.addEventListener('resize', syncSidebarAccessibility);
     menuToggle.addEventListener('click', () => sidebar.classList.contains('open') ? closeSidebar() : openSidebar());
     scrim.addEventListener('click', closeSidebar);
-
+    document.addEventListener('keydown', event => {
+      if (!sidebar.classList.contains('open') || !window.matchMedia('(max-width: 760px)').matches || dialogBackdrop.classList.contains('open')) return;
+      if (event.key === 'Escape') { event.preventDefault(); closeSidebar(); return; }
+      if (event.key !== 'Tab') return;
+      const focusable = Array.from(sidebar.querySelectorAll('button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'))
+        .filter(element => !element.hidden && element.getClientRects().length > 0);
+      if (!focusable.length) { event.preventDefault(); sidebar.focus(); return; }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && (document.activeElement === first || !sidebar.contains(document.activeElement))) {
+        event.preventDefault(); last.focus();
+      } else if (!event.shiftKey && (document.activeElement === last || !sidebar.contains(document.activeElement))) {
+        event.preventDefault(); first.focus();
+      }
+    });
     // Gestos touch para abrir/fechar a sidebar no celular.
     // Abrir: iniciar perto da borda direita e arrastar para a esquerda.
     // Fechar: iniciar dentro da sidebar e arrastar para a direita.
     // Movimentos predominantemente verticais continuam sob controle do navegador.
     (() => {
-      const MOBILE_QUERY = '(max-width: 680px)';
+      const MOBILE_QUERY = '(max-width: 760px)';
       const OPEN_EDGE_INSET = 38;   // área interna à borda direita (evita a zona do gesto Voltar do Android)
       const SYSTEM_EDGE_GUARD = 9;
       const OPEN_DISTANCE = 62;
@@ -1229,11 +2009,17 @@
     })();
 
     // A entrada começa sempre no iceberg padrão, sem selecionar uma história.
+    applyReaderFontSize(false);
+    applyReaderPreferences(false);
     renderStoryList();
     updateProgress();
     loadCatalog().catch(error => {
       console.error(error);
-      showCatalogMessage(`${error.message} Publique o projeto em um servidor web para que o catálogo possa ser carregado.`, true);
+      const openedAsFile = ['file:', 'content:'].includes(window.location.protocol);
+      const message = openedAsFile
+        ? 'O catálogo não pode ser carregado quando o HTML é aberto diretamente como arquivo. Inicie um servidor local e acesse o endereço http:// do projeto.'
+        : `Não foi possível carregar o catálogo. Confira se catalogo.json está na mesma pasta do index.html e se os arquivos do acervo foram publicados. Detalhe: ${error.message}`;
+      showCatalogMessage(message, true);
     });
   </script>
 </body>

@@ -1,6 +1,17 @@
-ATUALIZAÇÃO DO ENTRE CAMADAS — VERSÃO 0.8
+ENTRE CAMADAS — VERSÃO 1.2.1
 
-Substitua somente o index.html atual por este arquivo no repositório GitHub.
-Não substitua catalogo.json nem os arquivos Markdown.
+Para publicar, mantenha a estrutura do projeto e substitua o index.html pelo desta versão. Preserve o catálogo.json e as pastas das histórias já existentes no seu repositório.
 
-Tema padrão: claro (azul). O visitante pode alternar para o tema escuro pelo botão no topo, ao lado de “Como funciona”. A escolha fica salva neste navegador.
+A versão 1.2.1 mantém a identidade do iceberg, o Caderno de bordo e os recursos de acessibilidade, mas reorganiza a janela de leitura para liberar mais espaço ao texto.
+
+Na janela de leitura:
+- A estimativa de tempo permanece visível.
+- O percentual e a barra de progresso permanecem visíveis.
+- Um botão compacto de configurações abre as opções de fonte, espaçamento e contraste.
+- Os ajustes de tamanho da fonte também ficam dentro desse painel.
+
+As preferências são salvas localmente no navegador. As anotações do Caderno de bordo também permanecem locais ao navegador/dispositivo.
+
+Não existe retomada automática da posição de leitura nesta versão.
+
+Para testar sem publicar: execute um servidor local na pasta do projeto (por exemplo, `python -m http.server 8000 --bind 0.0.0.0`) e abra o endereço local no navegador.
