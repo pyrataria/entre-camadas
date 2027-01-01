@@ -6,5 +6,13 @@
     "descricao": "Na vida do homem, escolhas são feitas. Elas determinam não só quem ele é para a sociedade, mas também quem é para si mesmo.",
     "nivel1": "livros/servos-das-cidades/nivel-1.md",
     "nivel2": "livros/servos-das-cidades/nivel-2.md"
+  },
+  {
+    "id": "aquele-que-engoliu-deus",
+    "titulo": "Aquele que Engoliu Deus",
+    "apresentacao": "",
+    "descricao": "O mal não é o oposto do bem, mas a perversão deste.",
+    "nivel1": "livros/aquele-que-engoliu-deus/nivel-1.md",
+    "nivel2": "livros/aquele-que-engoliu-deus/nivel-2.md"
   }
 ]
