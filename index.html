@@ -992,6 +992,72 @@
       }
     }
 
+  
+    /* Perfil e autenticação Firebase — v1.3.0. */
+    .profile-btn { gap: 7px; }
+    .profile-btn #profileButtonLabel { display: inline-block; max-width: 112px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .profile-avatar { display: inline-grid; place-items: center; width: 20px; height: 20px; flex: 0 0 20px; overflow: hidden; border-radius: 50%; color: var(--ice); background: rgba(125, 190, 208, .12); }
+    .profile-avatar svg { width: 15px; height: 15px; }
+    .profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .account-dialog {
+      width: min(92vw, 430px); max-width: calc(100vw - 24px); max-height: min(90dvh, 760px);
+      margin: auto; padding: 25px; overflow-y: auto; color: var(--text);
+      border: 1px solid var(--line); border-radius: 22px;
+      background: linear-gradient(145deg, var(--panel-strong), var(--panel));
+      box-shadow: 0 28px 100px rgba(0, 8, 16, .48);
+    }
+    .account-dialog::backdrop { background: rgba(2, 12, 20, .70); backdrop-filter: blur(8px); }
+    .account-dialog[open] { animation: account-enter .18s ease-out; }
+    @keyframes account-enter { from { opacity: 0; transform: translateY(8px) scale(.985); } to { opacity: 1; transform: none; } }
+    .account-dialog-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 17px; }
+    .account-brand-mark { display: grid; place-items: center; width: 39px; height: 39px; border-radius: 13px; color: #06202b; background: linear-gradient(145deg, #e8fbff, #65cde0); }
+    .account-brand-mark svg { width: 23px; height: 23px; }
+    .account-close { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 50%; color: var(--muted); background: transparent; font-size: 23px; cursor: pointer; }
+    .account-kicker { color: var(--cyan); font-size: 9px; font-weight: 800; letter-spacing: .19em; }
+    .account-dialog h2 { margin: 7px 0 8px; color: var(--text); font: 400 29px/1.12 Georgia, 'Times New Roman', serif; }
+    .account-intro { margin: 0 0 20px; color: var(--muted); font-size: 12px; line-height: 1.7; }
+    .account-google-btn, .account-secondary-btn, .account-primary-btn, .account-continue-btn {
+      display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 44px;
+      padding: 10px 14px; border: 1px solid var(--line); border-radius: 11px; cursor: pointer;
+      font: inherit; font-size: 12px; font-weight: 750; transition: filter .16s ease, transform .16s ease;
+    }
+    .account-google-btn { color: #20384a; background: #fff; border-color: rgba(0,0,0,.08); }
+    .account-google-btn svg { width: 18px; height: 18px; flex: 0 0 auto; }
+    .account-secondary-btn { color: var(--text); background: rgba(145, 205, 222, .08); }
+    .account-primary-btn { color: #082433; border-color: transparent; background: linear-gradient(110deg, #c8f3f8, #79d0e2); }
+    .account-continue-btn { color: var(--muted); background: transparent; border-color: transparent; }
+    .account-google-btn:hover, .account-secondary-btn:hover, .account-primary-btn:hover, .account-continue-btn:hover { filter: brightness(1.06); transform: translateY(-1px); }
+    .account-divider { display: flex; align-items: center; gap: 12px; margin: 17px 0; color: var(--muted-2); font-size: 10px; }
+    .account-divider::before, .account-divider::after { content: ''; height: 1px; flex: 1; background: var(--line); }
+    .account-text-btn, .account-back-btn { display: block; width: 100%; margin-top: 13px; padding: 6px; border: 0; color: var(--cyan); background: transparent; font: inherit; font-size: 11px; font-weight: 700; text-align: center; cursor: pointer; }
+    .account-back-btn { color: var(--muted); font-weight: 600; }
+    .account-visitor-note { margin: 18px 0 7px; padding: 12px 13px; color: var(--muted); border: 1px solid var(--line); border-radius: 11px; background: rgba(130, 180, 198, .055); font-size: 10px; line-height: 1.65; }
+    .account-privacy-note { margin: 17px 0 0; color: var(--muted-2); font-size: 9px; line-height: 1.55; text-align: center; }
+    .account-email-form[hidden], #accountGuestView[hidden], #accountSignedInView[hidden], .account-field[hidden] { display: none !important; }
+    .account-field { display: block; margin: 12px 0; }
+    .account-field > span { display: block; margin-bottom: 6px; color: var(--muted); font-size: 10px; font-weight: 700; }
+    .account-field input { width: 100%; min-height: 43px; padding: 10px 12px; color: var(--text); border: 1px solid var(--line); border-radius: 10px; outline: none; background: rgba(120, 170, 190, .07); font: inherit; font-size: 12px; }
+    .account-field input:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(105, 210, 230, .12); }
+    .account-field input::placeholder { color: var(--muted-2); }
+    .account-feedback { margin: 14px 0 0; padding: 10px 12px; border-radius: 10px; color: var(--muted); background: rgba(105, 180, 200, .09); font-size: 11px; line-height: 1.55; }
+    .account-feedback.error { color: #ffd0c9; background: rgba(170, 65, 55, .18); }
+    .account-feedback.success { color: #baf0d8; background: rgba(48, 145, 104, .16); }
+    .account-user-card { display: flex; align-items: center; gap: 12px; margin: 18px 0 12px; padding: 13px; border: 1px solid var(--line); border-radius: 13px; background: rgba(130, 180, 198, .055); }
+    .account-user-avatar { display: grid; place-items: center; width: 48px; height: 48px; flex: 0 0 48px; overflow: hidden; border-radius: 50%; color: var(--ice-bright); background: rgba(108, 181, 201, .18); font-size: 16px; font-weight: 800; }
+    .account-user-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .account-user-details { display: grid; min-width: 0; gap: 3px; }
+    .account-user-details strong { overflow-wrap: anywhere; color: var(--text); font-size: 13px; }
+    .account-user-details span { overflow-wrap: anywhere; color: var(--muted); font-size: 10px; }
+    .account-user-details small { color: var(--muted-2); font-size: 9px; }
+    .account-forgot-btn { margin: 5px 0 0; }
+    .account-primary-btn:disabled, .account-google-btn:disabled, .account-secondary-btn:disabled { cursor: wait; opacity: .65; }
+    @media (max-width: 390px) {
+      .profile-btn { width: 36px; padding: 0; }
+      .subtle-btn .profile-avatar { display: inline-grid; }
+      .account-dialog { padding: 21px 18px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .account-dialog[open] { animation: none; } }
+
   </style>
 </head>
 <body>
@@ -1013,7 +1079,7 @@
           <div class="side-note-kicker">Uma leitura em profundidade</div>
           <p>Cada história tem duas camadas. Leia primeiro o que está à superfície; depois, desça além do que os olhos alcançam.</p>
         </div>
-        <div class="side-foot">BIBLIOTECA DE HISTÓRIAS · VERSÃO 1.2.4</div>
+        <div class="side-foot">BIBLIOTECA DE HISTÓRIAS · VERSÃO 1.3.0</div>
       </div>
     </aside>
     <div class="mobile-scrim" id="mobileScrim"></div>
@@ -1028,6 +1094,12 @@
             <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.6 8.6 0 1 0 20.2 15.1Z"/></svg>
             <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
             <span id="themeToggleLabel">Tema escuro</span>
+          </button>
+          <button class="subtle-btn profile-btn" id="profileButton" type="button" aria-label="Abrir perfil" title="Perfil">
+            <span class="profile-avatar" id="profileAvatar" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.3"/><path d="M5.2 20a6.8 6.8 0 0 1 13.6 0"/></svg>
+            </span>
+            <span id="profileButtonLabel">Perfil</span>
           </button>
           <button class="subtle-btn" id="aboutBtn" aria-label="Como funciona esta leitura?">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M9.7 9a2.4 2.4 0 1 1 4.1 1.7c-1.1 1-1.8 1.2-1.8 2.8M12 17h.01" stroke-linecap="round"/></svg>
@@ -1185,6 +1257,73 @@
       <button id="shareCardDownload" type="button">Baixar imagem</button>
       <button class="primary" id="shareCardShare" type="button" disabled>Compartilhar</button>
     </div>
+  </dialog>
+  <dialog class="account-dialog" id="accountDialog" aria-label="Perfil do Entre Camadas">
+    <div class="account-dialog-head">
+      <div class="account-brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 2.5 14.2 8l5.3-2.2-2.2 5.3 5.5 2.2-5.5 2.2 2.2 5.3-5.3-2.2L12 23l-2.2-6.2-5.3 2.2 2.2-5.3L1.2 11.5l5.5-2.2-2.2-5.3L9.8 6.2 12 2.5Z" fill="currentColor" opacity=".9"/><path d="M12 7v10M7 12h10" stroke="#dffaff" stroke-width="1.3" stroke-linecap="round"/></svg>
+      </div>
+      <button class="account-close" id="accountClose" type="button" aria-label="Fechar perfil">×</button>
+    </div>
+
+    <section id="accountGuestView">
+      <div class="account-kicker">ENTRE CAMADAS</div>
+      <h2 id="accountDialogTitle">Seu perfil</h2>
+      <p class="account-intro">Você está navegando como visitante. Se quiser, pode criar um perfil para identificar sua conta no Entre Camadas.</p>
+      <button class="account-google-btn" id="accountGoogleButton" type="button">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z" transform="translate(0 4)"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.93c-.58 2.96-2.25 5.47-4.73 7.16l7.64 5.93c4.46-4.12 7.14-10.2 7.14-17.56Z"/><path fill="#FBBC05" d="M10.54 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.75-4.59l-7.98-6.2A23.9 23.9 0 0 0 0 24c0 3.87.93 7.53 2.56 10.78l7.98-6.19Z" transform="translate(0 4)"/><path fill="#34A853" d="M24 48c6.48 0 11.94-2.13 15.92-5.81l-7.64-5.93c-2.12 1.42-4.83 2.27-8.28 2.27-6.26 0-11.57-4.22-13.46-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48Z" transform="translate(0 -4)"/></svg>
+        Continuar com Google
+      </button>
+      <div class="account-divider"><span>ou</span></div>
+      <button class="account-secondary-btn" id="accountCreateEmailButton" type="button">Criar conta com e-mail</button>
+      <button class="account-text-btn" id="accountLoginEmailButton" type="button">Já tenho uma conta · Entrar</button>
+      <div class="account-visitor-note">Você também pode continuar sem conta. Nesta etapa, não registramos seu histórico individual de leitura. O Caderno de bordo e as marcações continuam salvos apenas neste navegador.</div>
+      <button class="account-continue-btn" id="accountContinueButton" type="button">Continuar como visitante</button>
+    </section>
+
+    <form id="accountEmailForm" class="account-email-form" hidden novalidate>
+      <div class="account-kicker" id="accountFormKicker">PERFIL ENTRE CAMADAS</div>
+      <h2 id="accountFormTitle">Criar conta</h2>
+      <p class="account-intro" id="accountFormDescription">Preencha os dados para criar seu perfil.</p>
+      <label class="account-field" id="accountNameField">
+        <span>Nome de exibição</span>
+        <input id="accountNameInput" name="name" type="text" maxlength="80" autocomplete="name" placeholder="Como gostaria de ser chamado?" />
+      </label>
+      <label class="account-field">
+        <span>E-mail</span>
+        <input id="accountEmailInput" name="email" type="email" autocomplete="email" inputmode="email" required placeholder="voce@exemplo.com" />
+      </label>
+      <label class="account-field">
+        <span>Senha</span>
+        <input id="accountPasswordInput" name="password" type="password" autocomplete="current-password" minlength="6" required placeholder="Mínimo de 6 caracteres" />
+      </label>
+      <label class="account-field" id="accountConfirmField" hidden>
+        <span>Confirmar senha</span>
+        <input id="accountConfirmInput" name="confirmPassword" type="password" autocomplete="new-password" minlength="6" placeholder="Digite a senha novamente" />
+      </label>
+      <button class="account-primary-btn" id="accountSubmitButton" type="submit">Criar conta</button>
+      <button class="account-text-btn account-forgot-btn" id="accountForgotButton" type="button" hidden>Esqueci minha senha</button>
+      <button class="account-back-btn" id="accountBackButton" type="button">Voltar às opções de perfil</button>
+    </form>
+
+    <section id="accountSignedInView" hidden>
+      <div class="account-kicker">PERFIL ENTRE CAMADAS</div>
+      <h2 id="accountSignedTitle">Você está conectado</h2>
+      <div class="account-user-card">
+        <div class="account-user-avatar" id="accountUserAvatar" aria-hidden="true"></div>
+        <div class="account-user-details">
+          <strong id="accountUserName">Membro</strong>
+          <span id="accountUserEmail"></span>
+          <small id="accountUserStatus"></small>
+        </div>
+      </div>
+      <p class="account-visitor-note">Sua conta identifica seu perfil. Nesta etapa, o histórico de leitura não é associado ao seu nome nem sincronizado. Caderno de bordo, marcações e preferências continuam neste navegador.</p>
+      <button class="account-secondary-btn" id="accountResendVerificationButton" type="button" hidden>Reenviar verificação de e-mail</button>
+      <button class="account-continue-btn" id="accountSignOutButton" type="button">Sair da conta</button>
+    </section>
+
+    <p class="account-feedback" id="accountFeedback" role="status" aria-live="polite" hidden></p>
+    <p class="account-privacy-note">Ao criar um perfil, seu nome de exibição, e-mail e identificador de conta são processados pelo Firebase. Nesta versão, leituras, marcações e reflexões não são associadas ao perfil. Antes de abrir o cadastro ao público, o Entre Camadas deverá apresentar um aviso de privacidade.</p>
   </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -2321,6 +2460,13 @@
       toastTimer = setTimeout(() => toast.classList.remove('show'), 3500);
     }
 
+    // Se o SDK remoto do Firebase não carregar, informa o visitante em vez de deixar o botão sem resposta.
+    document.getElementById('profileButton')?.addEventListener('click', () => {
+      if (!window.entreCamadasAuthReady) {
+        showToast('O perfil ainda está carregando. Verifique sua conexão e tente novamente.');
+      }
+    });
+
     function escapeHTML(value) {
       return String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
     }
@@ -2407,7 +2553,7 @@
       dialogBody.innerHTML = `
         <p>A proposta é organizar cada história como um iceberg. A parte acima da água representa o <strong>nível 1</strong>, que contém a obra literária. A parte submersa representa o <strong>nível 2</strong>, que contém a explicação da obra.</p>
         <blockquote>Primeiro, leia a história. Depois, descubra o que está abaixo dela.</blockquote>
-        <p>O nível 2 só é liberado depois da conclusão do nível 1. A conclusão das camadas fica salva localmente neste navegador; ainda não há contas, autenticação ou sincronização entre dispositivos.</p>
+        <p>O nível 2 só é liberado depois da conclusão do nível 1. A conclusão das camadas continua salva localmente neste navegador. Você pode utilizar o Entre Camadas como visitante ou criar um perfil opcional pelo botão de perfil, usando Google ou e-mail. Nesta versão, a conta ainda não sincroniza o progresso, o Caderno de bordo nem as marcações entre dispositivos.</p>
         <p>Ao final de cada camada, o <strong>Caderno de bordo</strong> permite guardar suas próprias reflexões. As anotações ficam salvas neste navegador, separadas por história e por camada, e não são enviadas ao site.</p>
         <p>Durante a leitura, selecione um trecho para destacá-lo ou criar um cartão compartilhável. As marcações ficam salvas neste navegador e são independentes para cada história e camada. Para remover uma marcação, selecione o trecho destacado e escolha <strong>Remover marcação</strong>. Os cartões são gerados no próprio navegador e podem ser baixados ou compartilhados.</p>
         <p>As histórias são carregadas do arquivo <code>catalogo.json</code>, e cada nível é publicado em seu próprio arquivo Markdown.</p>`;
@@ -2591,6 +2737,318 @@
         : `Não foi possível carregar o catálogo. Confira se catalogo.json está na mesma pasta do index.html e se os arquivos do acervo foram publicados. Detalhe: ${error.message}`;
       showCatalogMessage(message, true);
     });
+  </script>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
+    import {
+      getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged,
+      createUserWithEmailAndPassword, signInWithEmailAndPassword,
+      updateProfile, sendEmailVerification, sendPasswordResetEmail, signOut
+    } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCqm1OmTzZ6T1euaU-Dw_OC1xFN1SXExPs",
+      authDomain: "entre-camadas.firebaseapp.com",
+      projectId: "entre-camadas",
+      storageBucket: "entre-camadas.firebasestorage.app",
+      messagingSenderId: "512041371627",
+      appId: "1:512041371627:web:2629f7e6b1de7c66323bae"
+    };
+
+    const firebaseApp = initializeApp(firebaseConfig);
+    const auth = getAuth(firebaseApp);
+    const googleProvider = new GoogleAuthProvider();
+    googleProvider.setCustomParameters({ prompt: 'select_account' });
+
+    const accountDialog = document.getElementById('accountDialog');
+    const profileButton = document.getElementById('profileButton');
+    const profileAvatar = document.getElementById('profileAvatar');
+    const profileButtonLabel = document.getElementById('profileButtonLabel');
+    const accountClose = document.getElementById('accountClose');
+    const guestView = document.getElementById('accountGuestView');
+    const emailForm = document.getElementById('accountEmailForm');
+    const signedInView = document.getElementById('accountSignedInView');
+    const feedback = document.getElementById('accountFeedback');
+    const googleButton = document.getElementById('accountGoogleButton');
+    const createEmailButton = document.getElementById('accountCreateEmailButton');
+    const loginEmailButton = document.getElementById('accountLoginEmailButton');
+    const continueButton = document.getElementById('accountContinueButton');
+    const backButton = document.getElementById('accountBackButton');
+    const submitButton = document.getElementById('accountSubmitButton');
+    const forgotButton = document.getElementById('accountForgotButton');
+    const signOutButton = document.getElementById('accountSignOutButton');
+    const resendVerificationButton = document.getElementById('accountResendVerificationButton');
+    const nameField = document.getElementById('accountNameField');
+    const confirmField = document.getElementById('accountConfirmField');
+    const nameInput = document.getElementById('accountNameInput');
+    const emailInput = document.getElementById('accountEmailInput');
+    const passwordInput = document.getElementById('accountPasswordInput');
+    const confirmInput = document.getElementById('accountConfirmInput');
+    const formTitle = document.getElementById('accountFormTitle');
+    const formDescription = document.getElementById('accountFormDescription');
+    const formKicker = document.getElementById('accountFormKicker');
+    const userAvatar = document.getElementById('accountUserAvatar');
+    const userName = document.getElementById('accountUserName');
+    const userEmail = document.getElementById('accountUserEmail');
+    const userStatus = document.getElementById('accountUserStatus');
+
+    let emailMode = 'signup';
+    let activeUser = null;
+    let previousFocus = null;
+
+    function showFeedback(message = '', type = '') {
+      feedback.textContent = message;
+      feedback.className = 'account-feedback' + (type ? ' ' + type : '');
+      feedback.hidden = !message;
+    }
+
+    function setBusy(isBusy, label = '') {
+      [googleButton, createEmailButton, loginEmailButton, submitButton, forgotButton, signOutButton, resendVerificationButton].forEach(button => {
+        if (button) button.disabled = isBusy;
+      });
+      if (label && submitButton) submitButton.textContent = label;
+    }
+
+    function showGuestView() {
+      guestView.hidden = false;
+      emailForm.hidden = true;
+      signedInView.hidden = true;
+      showFeedback('');
+      setBusy(false, emailMode === 'signup' ? 'Criar conta' : 'Entrar');
+    }
+
+    function showEmailForm(mode) {
+      emailMode = mode;
+      guestView.hidden = true;
+      emailForm.hidden = false;
+      signedInView.hidden = true;
+      nameField.hidden = mode !== 'signup';
+      confirmField.hidden = mode !== 'signup';
+      nameInput.required = mode === 'signup';
+      confirmInput.required = mode === 'signup';
+      passwordInput.autocomplete = mode === 'signup' ? 'new-password' : 'current-password';
+      formKicker.textContent = mode === 'signup' ? 'NOVO PERFIL' : 'BEM-VINDO DE VOLTA';
+      formTitle.textContent = mode === 'signup' ? 'Criar conta' : 'Entrar com e-mail';
+      formDescription.textContent = mode === 'signup'
+        ? 'Informe seu nome, e-mail e uma senha para criar seu perfil.'
+        : 'Informe o e-mail e a senha cadastrados.';
+      submitButton.textContent = mode === 'signup' ? 'Criar conta' : 'Entrar';
+      forgotButton.hidden = mode !== 'login';
+      passwordInput.value = '';
+      confirmInput.value = '';
+      showFeedback('');
+      window.setTimeout(() => (mode === 'signup' ? nameInput : emailInput).focus(), 40);
+    }
+
+    function initialsFor(name, email) {
+      const source = (name || email || 'EC').trim();
+      const parts = source.split(/[\s._-]+/).filter(Boolean);
+      return (parts.length > 1 ? parts[0][0] + parts[1][0] : source.slice(0, 2)).toUpperCase();
+    }
+
+    function renderUserAvatar(target, user) {
+      target.replaceChildren();
+      if (user && user.photoURL) {
+        const image = document.createElement('img');
+        image.src = user.photoURL;
+        image.alt = '';
+        image.referrerPolicy = 'no-referrer';
+        target.append(image);
+      } else {
+        target.textContent = initialsFor(user?.displayName, user?.email);
+      }
+    }
+
+    function updateProfileButton(user) {
+      profileAvatar.replaceChildren();
+      if (user && user.photoURL) {
+        const image = document.createElement('img');
+        image.src = user.photoURL;
+        image.alt = '';
+        image.referrerPolicy = 'no-referrer';
+        profileAvatar.append(image);
+      } else if (user) {
+        profileAvatar.textContent = initialsFor(user.displayName, user.email);
+      } else {
+        profileAvatar.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.3"/><path d="M5.2 20a6.8 6.8 0 0 1 13.6 0"/></svg>';
+      }
+      const label = user ? (user.displayName || user.email || 'Meu perfil') : 'Perfil';
+      profileButtonLabel.textContent = label;
+      profileButton.title = user ? 'Perfil de ' + label : 'Abrir perfil';
+      profileButton.setAttribute('aria-label', user ? 'Abrir perfil de ' + label : 'Abrir perfil');
+    }
+
+    function renderSignedInView(user) {
+      guestView.hidden = true;
+      emailForm.hidden = true;
+      signedInView.hidden = false;
+      document.getElementById('accountSignedTitle').textContent = user.displayName ? `Olá, ${user.displayName.split(' ')[0]}!` : 'Você está conectado';
+      userName.textContent = user.displayName || 'Membro do Entre Camadas';
+      userEmail.textContent = user.email || '';
+      userStatus.textContent = user.emailVerified || user.providerData.some(item => item.providerId === 'google.com')
+        ? 'Conta verificada'
+        : 'E-mail ainda não verificado';
+      renderUserAvatar(userAvatar, user);
+      resendVerificationButton.hidden = user.emailVerified || user.providerData.some(item => item.providerId === 'google.com');
+      showFeedback('Sua conta identifica seu perfil. O histórico individual de leitura ainda não está ativo.', 'success');
+    }
+
+    function errorMessage(error) {
+      const code = error?.code || '';
+      const messages = {
+        'auth/email-already-in-use': 'Este e-mail já possui uma conta. Tente entrar ou utilize o Google, caso tenha criado o perfil por esse método.',
+        'auth/invalid-email': 'O endereço de e-mail parece inválido. Confira e tente novamente.',
+        'auth/weak-password': 'Escolha uma senha mais forte, com pelo menos 6 caracteres.',
+        'auth/invalid-credential': 'E-mail ou senha não conferem. Confira os dados ou redefina sua senha.',
+        'auth/user-not-found': 'Não encontramos uma conta com esse e-mail.',
+        'auth/wrong-password': 'A senha informada não confere.',
+        'auth/popup-closed-by-user': 'A janela do Google foi fechada antes da conclusão do login.',
+        'auth/popup-blocked': 'O navegador bloqueou a janela do Google. Permita pop-ups para este site ou tente novamente.',
+        'auth/unauthorized-domain': 'Este domínio ainda não está autorizado no Firebase Authentication. Confira os domínios autorizados.',
+        'auth/network-request-failed': 'Não foi possível conectar ao Firebase. Verifique sua conexão e tente novamente.',
+        'auth/too-many-requests': 'Houve muitas tentativas. Aguarde um pouco antes de tentar novamente.',
+        'auth/operation-not-allowed': 'Este método de entrada ainda não está habilitado no Firebase Authentication.',
+        'auth/account-exists-with-different-credential': 'Este e-mail já está associado a outro método de entrada. Experimente o método utilizado quando criou a conta.',
+        'auth/invalid-api-key': 'A configuração do Firebase parece inválida. Confira o firebaseConfig.'
+      };
+      return messages[code] || 'Não foi possível concluir a operação. Tente novamente. (' + (code || 'erro desconhecido') + ')';
+    }
+
+    function openAccountDialog() {
+      previousFocus = document.activeElement;
+      if (!accountDialog.open) accountDialog.showModal();
+      if (activeUser) renderSignedInView(activeUser);
+      else showGuestView();
+      accountClose.focus();
+    }
+
+    profileButton.addEventListener('click', openAccountDialog);
+    accountClose.addEventListener('click', () => accountDialog.close());
+    continueButton.addEventListener('click', () => accountDialog.close());
+    accountDialog.addEventListener('click', event => {
+      if (event.target === accountDialog) accountDialog.close();
+    });
+    accountDialog.addEventListener('close', () => {
+      showFeedback('');
+      if (previousFocus?.isConnected) previousFocus.focus();
+    });
+    createEmailButton.addEventListener('click', () => showEmailForm('signup'));
+    loginEmailButton.addEventListener('click', () => showEmailForm('login'));
+    backButton.addEventListener('click', showGuestView);
+
+    googleButton.addEventListener('click', async () => {
+      showFeedback('Conectando ao Google…');
+      setBusy(true);
+      try {
+        const prefersRedirect = window.matchMedia('(pointer: coarse)').matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+        if (prefersRedirect) {
+          // Em dispositivos móveis, o redirecionamento tende a ser mais confiável que uma janela popup.
+          await signInWithRedirect(auth, googleProvider);
+          return;
+        }
+        await signInWithPopup(auth, googleProvider);
+        showFeedback('Perfil conectado com sucesso.', 'success');
+      } catch (error) {
+        console.error('Firebase Google sign-in:', error);
+        showFeedback(errorMessage(error), 'error');
+      } finally {
+        setBusy(false);
+      }
+    });
+
+    emailForm.addEventListener('submit', async event => {
+      event.preventDefault();
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+      if (!email || !password) { showFeedback('Informe seu e-mail e sua senha.', 'error'); return; }
+      if (emailMode === 'signup') {
+        const name = nameInput.value.trim();
+        if (name.length < 2) { showFeedback('Informe um nome com pelo menos 2 caracteres.', 'error'); nameInput.focus(); return; }
+        if (password.length < 6) { showFeedback('A senha precisa ter pelo menos 6 caracteres.', 'error'); passwordInput.focus(); return; }
+        if (password !== confirmInput.value) { showFeedback('As senhas não coincidem.', 'error'); confirmInput.focus(); return; }
+      }
+      showFeedback(emailMode === 'signup' ? 'Criando seu perfil…' : 'Verificando seus dados…');
+      setBusy(true, emailMode === 'signup' ? 'Criando…' : 'Entrando…');
+      try {
+        if (emailMode === 'signup') {
+          const credential = await createUserWithEmailAndPassword(auth, email, password);
+          await updateProfile(credential.user, { displayName: nameInput.value.trim() });
+          try {
+            await sendEmailVerification(credential.user);
+            showFeedback('Perfil criado! Enviamos um link de verificação para seu e-mail. Você já pode continuar utilizando o site.', 'success');
+          } catch (verificationError) {
+            console.warn('Não foi possível enviar o e-mail de verificação:', verificationError);
+            showFeedback('Perfil criado, mas não foi possível enviar o e-mail de verificação agora. Você poderá solicitar outro pelo seu perfil.', 'success');
+          }
+        } else {
+          await signInWithEmailAndPassword(auth, email, password);
+          showFeedback('Bem-vindo de volta!', 'success');
+        }
+      } catch (error) {
+        console.error('Firebase email authentication:', error);
+        showFeedback(errorMessage(error), 'error');
+      } finally {
+        setBusy(false, emailMode === 'signup' ? 'Criar conta' : 'Entrar');
+      }
+    });
+
+    forgotButton.addEventListener('click', async () => {
+      const email = emailInput.value.trim();
+      if (!email) { showFeedback('Informe seu e-mail para receber o link de redefinição.', 'error'); emailInput.focus(); return; }
+      setBusy(true);
+      showFeedback('Enviando instruções…');
+      try {
+        await sendPasswordResetEmail(auth, email);
+        showFeedback('Se houver uma conta associada a esse endereço, você receberá um e-mail com as instruções para redefinir a senha.', 'success');
+      } catch (error) {
+        console.error('Firebase password reset:', error);
+        showFeedback(errorMessage(error), 'error');
+      } finally { setBusy(false); }
+    });
+
+    resendVerificationButton.addEventListener('click', async () => {
+      if (!auth.currentUser) return;
+      setBusy(true);
+      try {
+        await sendEmailVerification(auth.currentUser);
+        showFeedback('Enviamos um novo link de verificação para seu e-mail.', 'success');
+      } catch (error) {
+        showFeedback(errorMessage(error), 'error');
+      } finally { setBusy(false); }
+    });
+
+    signOutButton.addEventListener('click', async () => {
+      setBusy(true);
+      try {
+        await signOut(auth);
+        showGuestView();
+        showFeedback('Você saiu da sua conta. Pode continuar como visitante.', 'success');
+      } catch (error) {
+        showFeedback(errorMessage(error), 'error');
+      } finally { setBusy(false); }
+    });
+
+    onAuthStateChanged(auth, user => {
+      activeUser = user;
+      updateProfileButton(user);
+      if (accountDialog.open) {
+        if (user) renderSignedInView(user);
+        else showGuestView();
+      }
+    });
+
+    // Recupera o resultado do login redirecionado em dispositivos móveis.
+    getRedirectResult(auth).then(result => {
+      if (result?.user && accountDialog.open) renderSignedInView(result.user);
+    }).catch(error => {
+      console.error('Firebase Google redirect:', error);
+      if (accountDialog.open) showFeedback(errorMessage(error), 'error');
+      else showToast(errorMessage(error));
+    });
+
+    // Expõe somente a prontidão do módulo; nenhuma credencial é disponibilizada globalmente.
+    window.entreCamadasAuthReady = true;
   </script>
 </body>
 </html>
