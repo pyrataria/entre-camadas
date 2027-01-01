@@ -1,1 +1,24 @@
-#add
+Em uma era distante, havia um pequeno povo nômade. Eram homens de aparência rude, pouco diferentes dos animais. Conheciam o fogo, fabricavam ferramentas rudimentares e construíam abrigos com galhos, pedras e peles.\
+Eles, porém, matavam animais não por fome, mas pelo prazer de demonstrar sua força. Das mais belas aves faziam acessórios. Lutavam entre si pela liderança e até mesmo matavam, se necessário.
+
+Certo dia, a comida tornou-se escassa, então partiram em busca de alimento, para uma outra área.\
+Chegando a determinada região, estabeleceram-se e alguns saíram para caçar. Conseguiram pegar um animal e voltaram para o bando. O líder reivindicou o melhor pedaço, mas o que abatera o bicho também queria. Uma briga se iniciou. Foi então que, de repente, da carne do animal saiu uma esfera de luz. Era brilhante e flutuava no ar. Espantaram-se todos. Ficaram paralisados. Então o orbe atravessou o corpo dos que brigavam, sem lhes causar dano algum. Após isso, seus rostos mudaram. Suas expressões de ira ganharam um ar de arrependimento e cessaram o combate. Depois disso a esfera sumiu na floresta.\
+Em outra ocasião, avistaram uma ave gigante, que reinava nos céus e era temida até na terra. Abateram-na para transformá-la em acessórios para o líder. Retiraram suas penas, livraram-se da carcaça, e dela imediatamente saiu o orbe luminoso, que atravessou o corpo deles, que desistiram da ação.\
+Quando alguém praticava um ato de crueldade ou prejudicava outro, as esferas apareciam para ensinar-lhe o correto. Não precisavam de palavras, a própria interação com elas era o suficiente lhes ajudava a compreender aquilo.
+
+Dessa maneira, pouco a pouco, aquele povo mudou. As disputas diminuíram, e passaram a conter alguns dos impulsos que antes governavam suas ações. Aprenderam a reconhecer certos limites e a conviver de maneira menos hostil. Não haviam deixado de possuir suas inclinações, mas aprenderam a reconhecer algumas delas e a refrear determinadas atitudes.\
+Em meio a isso, a visita das esferas tornava-se menos frequente, até um dia finalmente deixar de acontecer.
+
+Anos se passaram sem que nenhuma esfera fosse vista. O povo continuava vivendo de maneira relativamente ordenada, mas a ausência dos orbes não passou despercebida. Alguns sentiam mais falta delas, outros menos, mas todos guardavam alguma lembrança.
+Entre eles, porém, um homem passou a desejar sua presença de maneira mais intensa. Não lhe bastava recordar os ensinamentos ou contemplar seu brilho. Queria vê-las novamente, estar perto delas, tê-las consigo.\
+Olhava para as estrelas do céu, buscando lembrar-se do brilho dos orbes luminosos, mas não funcionava.\
+O homem decidiu em seu coração que os veria novamente, a qualquer custo. Certo dia, convidou um amigo para caçarem juntos. Caminharam pela floresta até alcançarem uma região afastada e, então, ele golpeou seu companheiro e o matou.
+
+O homem observou o corpo caído, esperando que a esfera surgisse. Não demorou e ela veio. Saiu de dentro do corpo do amigo abatido. Ele ficou em êxtase de alegria. A esfera passou por dentro dele e seu olhar se encheu de tristeza. A esfera seguiu em frente. Ele olhou para trás e, de repente, saiu correndo na direção dela, agarrou-a e imediatamente a engoliu. O êxtase novamente voltou a seu rosto. Sorriu de alegria, pois acreditava que nunca mais estaria longe da esfera.
+
+Quando pensava em voltar ao acampamento, o homem começou a sentir dores insuportáveis no estômago. Sua barriga começou a inchar como um balão. Ele gritava tão alto de dor que seus companheiros ouviram e foram ao seu encontro. Sua carne inchava mais e mais em formatos de bola. O próprio corpo também se expandia disforme. Quando seus companheiros chegaram, reconheceram-no praticamente somente por causa de seu rosto, que não muito depois também pereceu, deixando para trás apenas uma enorme massa grotesca de carne.
+
+Por alguns segundos, houve um silêncio aterrador no ar, até que de repente, a bola de carne começou a levitar e pulsar, como um coração. Em cada batida, ela se recompunha. Contudo, quando a transformação terminou, o produto final não era mais como os outros homens. Seu corpo possuía proporções perfeitamente definidas, sem os traços grosseiros que marcavam seu povo. Sua pele era clara e parecia emitir um brilho suave. Seus cabelos eram lisos e loiros. O rosto possuía traços harmoniosos. Os olhos eram dourados como o mel.
+
+Seu corpo permanecia suspenso alguns palmos acima do chão, mas lentamente, o homem caiu ao solo. Seus pés tocaram a terra. Ele foi até o amigo morto, carregou-o em seus braços, olhou para os demais, sorriu com ternura, passou entre eles e disse:\
+— Não se preocupem, meus amigos. Agora eu vou lhes ensinar a verdade.
