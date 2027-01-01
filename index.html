@@ -126,7 +126,6 @@
     .side-foot { padding: 17px 10px 0; color: #536d7c; font-size: 9px; letter-spacing: .09em; }
     .main { min-width: 0; padding: 26px clamp(20px, 4.2vw, 64px) 32px; overflow: hidden; background: transparent; }
     .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; max-width: 1170px; margin: 0 auto; }
-    .crumb { color: #718e9e; font-size: 10px; letter-spacing: .16em; font-weight: 750; text-transform: uppercase; }
     .top-actions { display: flex; align-items: center; gap: 10px; }
     .subtle-btn, .menu-btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 37px;
@@ -153,7 +152,6 @@
     .eyebrow::after { transform: rotate(180deg); }
     .scene-heading h1 { max-width: 760px; margin: 15px auto 9px; color: #f0fbff; font-family: Georgia, "Times New Roman", serif; font-size: clamp(31px, 4vw, 49px); font-weight: 400; letter-spacing: -.035em; line-height: 1.08; text-wrap: balance; }
     .hero-description { max-width: 590px; margin: 0 auto; color: #a0b8c4; font-size: 12px; line-height: 1.7; }
-    .demo-tag { display: inline-flex; align-items: center; margin-top: 13px; padding: 6px 11px; border: 1px solid rgba(233, 201, 141, .2); border-radius: 999px; color: #d6b981; background: rgba(233, 201, 141, .055); font-size: 8px; font-weight: 800; letter-spacing: .14em; }
     .iceberg-visual { position: relative; z-index: 1; flex: 0 0 auto; height: clamp(450px, 48vw, 560px); margin: -2px auto 0; width: 100%; }
     .stage-svg { display: block; width: 100%; height: 100%; overflow: visible; }
     .ambient-glow { fill: var(--scene-accent, #8bd9e9); animation: glow 7s ease-in-out infinite alternate; transform-origin: 50% 40%; }
@@ -169,7 +167,7 @@
     .bubble { fill: rgba(197, 242, 250, .42); animation: bubble 8s ease-in infinite; }
     .bubble.b2 { animation-delay: -3.2s; animation-duration: 10s; }
     .bubble.b3 { animation-delay: -5.5s; animation-duration: 9s; }
-    .level-marker[hidden], .progress-wrap[hidden], .demo-tag[hidden] { display: none !important; }
+    .level-marker[hidden], .progress-wrap[hidden] { display: none !important; }
     .level-marker {
       position: absolute; z-index: 5; display: flex; align-items: center; gap: 9px;
       min-width: 143px; padding: 10px 13px; color: #f2fcff; text-align: left;
@@ -248,6 +246,16 @@
       text-decoration-color: currentColor;
       text-decoration-thickness: .08em;
       text-underline-offset: .16em;
+    }
+    /* Marcações pessoais do leitor: preservam a cor do texto e ficam separadas por história/camada. */
+    .markdown-content mark.reader-highlight {
+      color: inherit;
+      background: rgba(239, 197, 82, .38);
+      border-radius: .18em;
+      padding: 0 .055em;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+      text-decoration: none;
     }
     .markdown-content a { color: #8fdfef; text-decoration-thickness: 1px; text-underline-offset: 3px; }
     .markdown-content blockquote { margin: 1.35em 0; padding: 3px 0 3px 18px; border-left: 2px solid #69c8dc; color: #d5e9ef; font: italic 1.03em/1.75 Georgia, 'Times New Roman', serif; }
@@ -336,7 +344,6 @@
     :root[data-theme="light"] .side-note-kicker { color: #287f9e; }
     :root[data-theme="light"] .side-note p { color: #567789; }
     :root[data-theme="light"] .side-foot { color: #7896a5; }
-    :root[data-theme="light"] .crumb { color: #67889a; }
     :root[data-theme="light"] .subtle-btn,
     :root[data-theme="light"] .menu-btn {
       color: #315d73;
@@ -358,7 +365,6 @@
     :root[data-theme="light"] .eyebrow::after { background: linear-gradient(90deg, transparent, rgba(57, 126, 153, .62)); }
     :root[data-theme="light"] .scene-heading h1 { color: #17445d; }
     :root[data-theme="light"] .hero-description { color: #557789; }
-    :root[data-theme="light"] .demo-tag { color: #94601f; border-color: rgba(169, 107, 37, .24); background: rgba(232, 177, 99, .14); }
     :root[data-theme="light"] .ice-top-hit:focus,
     :root[data-theme="light"] .ice-bottom-hit:focus { stroke: rgba(35, 111, 146, .82); }
     :root[data-theme="light"] .level-marker {
@@ -463,7 +469,6 @@
       .main { padding: 17px 15px 26px; }
       .topbar { gap: 10px; }
       .menu-btn { display: inline-flex; }
-      .crumb { margin-right: auto; font-size: 9px; }
       .subtle-btn { min-height: 35px; padding: 0 10px; font-size: 9px; }
       .iceberg-section { margin-top: 27px; }
       .stage-frame { min-height: 745px; padding: 27px 14px 19px; border-radius: 0; }
@@ -472,7 +477,6 @@
       .eyebrow::before, .eyebrow::after { width: 14px; }
       .scene-heading h1 { margin: 13px 0 9px; font-size: clamp(30px, 8.5vw, 40px); }
       .hero-description { max-width: 350px; font-size: 11px; }
-      .demo-tag { margin-top: 11px; font-size: 7px; }
       .iceberg-visual { height: 390px; margin-top: 5px; }
       .stage-svg { width: 100%; height: 100%; }
       .level-marker { min-width: 119px; gap: 7px; padding: 8px 9px; border-radius: 10px; }
@@ -546,6 +550,75 @@
 
     /* Leitura: cabeçalho e ações permanecem estáveis; o conteúdo é que rola. */
     .dialog { display: flex; flex-direction: column; overflow: hidden; }
+    .dialog { position: relative; }
+    .selection-tools {
+      position: absolute;
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      max-width: calc(100% - 24px);
+      padding: 5px;
+      border: 1px solid rgba(142, 214, 230, .35);
+      border-radius: 12px;
+      background: rgba(7, 30, 44, .97);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, .32);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+    }
+    .selection-tools[hidden] { display: none !important; }
+    .selection-tools button {
+      min-height: 36px;
+      padding: 0 11px;
+      border: 0;
+      border-radius: 8px;
+      color: #092b3b;
+      background: linear-gradient(110deg, #d8f5f9, #8bd8e8);
+      font: inherit;
+      font-size: 11px;
+      font-weight: 750;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .selection-tools button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+    .selection-tools button:disabled { opacity: .55; cursor: not-allowed; filter: saturate(.55); }
+    .selection-tools #selectionShareBtn {
+      color: #dff7fb; border: 1px solid rgba(145, 218, 233, .25);
+      background: rgba(105, 174, 194, .15);
+    }
+    :root[data-theme="light"] .selection-tools { background: rgba(245, 252, 255, .98); border-color: rgba(62, 138, 164, .28); box-shadow: 0 10px 30px rgba(35, 83, 104, .2); }
+    :root[data-theme="light"] .selection-tools button { color: #12394d; background: linear-gradient(110deg, #d8f5f9, #91dce9); }
+    :root[data-theme="light"] .selection-tools #selectionShareBtn { color: #174d61; border-color: rgba(62, 138, 164, .25); background: #e4f3f8; }
+    .share-card-dialog {
+      width: min(94vw, 610px); max-width: calc(100vw - 24px); max-height: min(92dvh, 900px);
+      margin: auto; padding: 18px; overflow: auto; color: var(--text);
+      border: 1px solid var(--line); border-radius: 20px; background: var(--panel-strong);
+      box-shadow: 0 24px 80px rgba(0, 8, 18, .42);
+    }
+    .share-card-dialog::backdrop { background: rgba(2, 13, 22, .72); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); }
+    .share-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 13px; }
+    .share-card-head h3 { margin: 0; color: var(--text); font: 400 22px/1.2 Georgia, 'Times New Roman', serif; }
+    .share-card-head p { margin: 5px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .share-card-close { flex: 0 0 auto; width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 50%; color: var(--text); background: transparent; cursor: pointer; }
+    .share-card-preview { display: grid; place-items: center; min-height: 160px; max-height: 60dvh; overflow: auto; padding: 9px; border: 1px solid var(--line); border-radius: 14px; background: rgba(0,0,0,.09); }
+    .share-card-preview img { display: block; width: auto; max-width: 100%; max-height: 56dvh; object-fit: contain; border-radius: 7px; box-shadow: 0 8px 30px rgba(0,0,0,.18); }
+    .share-card-hint { margin: 11px 2px 0; color: var(--muted); font-size: 10px; line-height: 1.55; }
+    .share-card-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+    .share-card-actions button { min-height: 42px; padding: 0 15px; border: 1px solid var(--line); border-radius: 10px; color: var(--text); background: rgba(255,255,255,.045); font-size: 11px; font-weight: 750; cursor: pointer; }
+    .share-card-actions button.primary { color: #082433; border-color: transparent; background: linear-gradient(110deg, #c8f3f8, #79d0e2); }
+    .share-card-actions button:disabled { opacity: .45; cursor: wait; }
+    :root[data-theme="light"] .share-card-dialog { color: #153d4e; border-color: rgba(62, 138, 164, .25); background: #f1f8fc; }
+    :root[data-theme="light"] .share-card-head h3 { color: #153d4e; }
+    :root[data-theme="light"] .share-card-head p, :root[data-theme="light"] .share-card-hint { color: #5f7d8c; }
+    :root[data-theme="light"] .share-card-actions button { color: #17475a; background: #e7f3f8; border-color: rgba(62, 138, 164, .25); }
+    :root[data-theme="light"] .share-card-actions button.primary { color: #082d40; background: linear-gradient(110deg, #c8f3f8, #79d0e2); }
+    :root[data-theme] .dialog[data-reader-contrast="high"] .markdown-content mark.reader-highlight { color: #071923; background: #f6df72; text-decoration: underline; text-decoration-thickness: 1px; }
+    @media (max-width: 420px) {
+      .selection-tools { gap: 4px; padding: 4px; }
+      .selection-tools button { min-height: 34px; padding: 0 8px; font-size: 10px; }
+      .share-card-dialog { padding: 14px; }
+      .share-card-actions button { flex: 1 1 auto; }
+    }
     .dialog-top, .dialog-rule, .reader-toolbar, .reader-progress, .dialog-actions { flex-shrink: 0; }
     /* Barra compacta: estimativa e configurações em uma linha; progresso em outra. */
     .reader-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 7px; color: #8baab9; font-size: 10px; }
@@ -631,7 +704,6 @@
       .main { padding: max(15px, env(safe-area-inset-top)) 16px calc(25px + env(safe-area-inset-bottom)); }
       .topbar { gap: 10px; }
       .menu-btn { display: inline-flex; width: 42px; min-height: 42px; }
-      .crumb { margin-right: auto; font-size: 9px; }
       .subtle-btn { min-height: 42px; padding: 0 12px; font-size: 10px; }
       .subtle-btn svg { width: 16px; height: 16px; }
       .iceberg-section { margin-top: clamp(18px, 4vh, 30px); }
@@ -687,7 +759,6 @@
       .top-actions { gap: 7px; }
       .subtle-btn { width: 42px; padding: 0; }
       .subtle-btn span { display: none; }
-      .crumb { max-width: 130px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
       .stage-frame { padding-right: 9px; padding-left: 9px; }
       .scene-heading h1 { max-width: 340px; font-size: clamp(29px, 8.2vw, 35px); }
       .hero-description { max-width: 330px; font-size: 11px; }
@@ -942,7 +1013,7 @@
           <div class="side-note-kicker">Uma leitura em profundidade</div>
           <p>Cada história tem duas camadas. Leia primeiro o que está à superfície; depois, desça além do que os olhos alcançam.</p>
         </div>
-        <div class="side-foot">BIBLIOTECA DE HISTÓRIAS · VERSÃO 1.2</div>
+        <div class="side-foot">BIBLIOTECA DE HISTÓRIAS · VERSÃO 1.2.4</div>
       </div>
     </aside>
     <div class="mobile-scrim" id="mobileScrim"></div>
@@ -952,7 +1023,6 @@
         <button class="menu-btn" id="menuToggle" type="button" aria-label="Abrir biblioteca" aria-controls="sidebar" aria-expanded="false">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
         </button>
-        <div class="crumb">Acervo <span aria-hidden="true">/</span> <span id="crumbTitle">Histórias</span></div>
         <div class="top-actions">
           <button class="subtle-btn theme-toggle" id="themeToggle" type="button" aria-label="Ativar tema escuro" aria-pressed="false" title="Ativar tema escuro">
             <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.6 8.6 0 1 0 20.2 15.1Z"/></svg>
@@ -972,7 +1042,6 @@
             <div class="eyebrow">Uma história, duas profundezas</div>
             <h1 id="storyHeading" aria-live="polite" aria-atomic="true">Entre o visível e o oculto.</h1>
             <p class="hero-description" id="storyDescription">Cada história começa na superfície. Escolha uma no acervo e descubra o que se revela nas profundezas.</p>
-            <div class="demo-tag" id="storyTag" hidden></div>
           </header>
           <div class="iceberg-visual">
           <svg class="stage-svg" id="icebergSvg" viewBox="0 0 900 575" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Ilustração de um iceberg: a parte acima da água representa a superfície; a parte submersa representa as profundezas.">
@@ -1085,6 +1154,10 @@
         <span id="readingProgressLabel">0% lido</span>
         <div class="reader-progress-track"><span id="readingProgressFill"></span></div>
       </div>
+      <div class="selection-tools" id="selectionTools" role="toolbar" aria-label="Ações do trecho selecionado" hidden>
+        <button id="selectionActionBtn" type="button">Destacar trecho</button>
+        <button id="selectionShareBtn" type="button" aria-label="Criar cartão com o trecho selecionado">Criar cartão</button>
+      </div>
       <div class="dialog-body" id="dialogBody">
         Este espaço receberá o texto da história. Por enquanto, ele demonstra como será a experiência de leitura em cada camada.
         <div class="placeholder-quote">“O que vemos é apenas o começo daquilo que precisa ser compreendido.”</div>
@@ -1096,6 +1169,23 @@
       </div>
     </section>
   </div>
+  <dialog class="share-card-dialog" id="shareCardDialog" aria-labelledby="shareCardTitle">
+    <div class="share-card-head">
+      <div>
+        <h3 id="shareCardTitle">Seu cartão está pronto</h3>
+        <p>Uma imagem com o trecho escolhido e a identidade do Entre Camadas.</p>
+      </div>
+      <button class="share-card-close" id="shareCardClose" type="button" aria-label="Fechar prévia do cartão">×</button>
+    </div>
+    <div class="share-card-preview">
+      <img id="shareCardImage" alt="Prévia do cartão com o trecho selecionado" />
+    </div>
+    <p class="share-card-hint" id="shareCardHint">Você pode baixar a imagem ou compartilhar diretamente quando o navegador oferecer essa opção.</p>
+    <div class="share-card-actions">
+      <button id="shareCardDownload" type="button">Baixar imagem</button>
+      <button class="primary" id="shareCardShare" type="button" disabled>Compartilhar</button>
+    </div>
+  </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
@@ -1154,14 +1244,12 @@
     const storyList = document.getElementById('storyList');
     const heading = document.getElementById('storyHeading');
     const description = document.getElementById('storyDescription');
-    const crumbTitle = document.getElementById('crumbTitle');
     const stageFrame = document.getElementById('stageFrame');
     const appShell = document.querySelector('.app');
     const mainContent = document.getElementById('mainContent');
     const icebergSvg = document.getElementById('icebergSvg');
     const levelOneBtn = document.getElementById('levelOneBtn');
     const levelTwoBtn = document.getElementById('levelTwoBtn');
-    const storyTag = document.getElementById('storyTag');
     const progressWrap = document.getElementById('progressWrap');
     const belowNote = document.getElementById('belowNote');
     const levelOneSub = document.getElementById('levelOneSub');
@@ -1192,6 +1280,15 @@
     const readerSettingsReset = document.getElementById('readerSettingsReset');
     const readerSettings = document.getElementById('readerSettings');
     const readerProgressBar = document.getElementById('readerProgressBar');
+    const selectionTools = document.getElementById('selectionTools');
+    const selectionActionBtn = document.getElementById('selectionActionBtn');
+    const selectionShareBtn = document.getElementById('selectionShareBtn');
+    const shareCardDialog = document.getElementById('shareCardDialog');
+    const shareCardImage = document.getElementById('shareCardImage');
+    const shareCardHint = document.getElementById('shareCardHint');
+    const shareCardClose = document.getElementById('shareCardClose');
+    const shareCardDownload = document.getElementById('shareCardDownload');
+    const shareCardShare = document.getElementById('shareCardShare');
     const closeDialogButton = document.getElementById('closeDialog');
     const iceAbove = document.getElementById('iceAbove');
     const iceBelow = document.getElementById('iceBelow');
@@ -1232,6 +1329,7 @@
     // Mantém o progresso local por identificador da história.
     const progressKey = (id, level) => `entre-camadas:${id}:nivel-${level}-concluido`;
     const reflectionKey = (id, level) => `entre-camadas:${id}:nivel-${level}-reflexao`;
+    const highlightsKey = (id, level) => `entre-camadas:${id}:nivel-${level}-marcacoes`;
     const sessionProgress = new Map();
     function storageGet(key) {
       try { return localStorage.getItem(key) ?? sessionProgress.get(key) ?? null; }
@@ -1241,6 +1339,456 @@
       try { localStorage.setItem(key, value); sessionProgress.delete(key); return true; }
       catch { sessionProgress.set(key, value); return false; }
     }
+
+    // Marcações privadas: guardadas localmente e separadas por história e camada.
+    function getSavedHighlights(storyId, level) {
+      try {
+        const parsed = JSON.parse(storageGet(highlightsKey(storyId, level)) || '[]');
+        if (!Array.isArray(parsed)) return [];
+        return parsed.filter(item => item && typeof item.id === 'string' && Number.isInteger(item.start) && Number.isInteger(item.end) && item.start >= 0 && item.end > item.start && typeof item.text === 'string' && item.text.length > 0).slice(0, 250);
+      } catch { return []; }
+    }
+
+    function saveHighlights(storyId, level, items) {
+      return storageSet(highlightsKey(storyId, level), JSON.stringify(items.slice(0, 250)));
+    }
+
+    function createHighlightId() {
+      if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID();
+      return `hl-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+    }
+
+    function textOffsetAtPoint(root, container, offset) {
+      const range = document.createRange();
+      range.selectNodeContents(root);
+      range.setEnd(container, offset);
+      return range.toString().length;
+    }
+
+    function commonSuffixLength(a, b) {
+      let n = 0;
+      while (n < a.length && n < b.length && a[a.length - 1 - n] === b[b.length - 1 - n]) n++;
+      return n;
+    }
+
+    function commonPrefixLength(a, b) {
+      let n = 0;
+      while (n < a.length && n < b.length && a[n] === b[n]) n++;
+      return n;
+    }
+
+    function locateStoredHighlight(contentText, item) {
+      if (contentText.slice(item.start, item.end) === item.text) return { start: item.start, end: item.end };
+      const candidates = [];
+      let from = 0;
+      while (from < contentText.length) {
+        const position = contentText.indexOf(item.text, from);
+        if (position < 0) break;
+        const before = contentText.slice(Math.max(0, position - (item.prefix || '').length), position);
+        const after = contentText.slice(position + item.text.length, position + item.text.length + (item.suffix || '').length);
+        const score = commonSuffixLength(before, item.prefix || '') + commonPrefixLength(after, item.suffix || '');
+        candidates.push({ start: position, end: position + item.text.length, score });
+        from = position + 1;
+      }
+      if (candidates.length === 1) return candidates[0];
+      if (!candidates.length) return null;
+      candidates.sort((a, b) => b.score - a.score);
+      return candidates[0].score > candidates[1].score ? candidates[0] : null;
+    }
+
+    function wrapTextRange(root, start, end, highlightId) {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      const segments = [];
+      let total = 0;
+      let node;
+      while ((node = walker.nextNode())) {
+        const nodeStart = total;
+        const nodeEnd = nodeStart + node.nodeValue.length;
+        if (end > nodeStart && start < nodeEnd) {
+          segments.push({ node, localStart: Math.max(0, start - nodeStart), localEnd: Math.min(node.nodeValue.length, end - nodeStart) });
+        }
+        total = nodeEnd;
+        if (total >= end) break;
+      }
+      if (!segments.length) return false;
+      for (let i = segments.length - 1; i >= 0; i--) {
+        const segment = segments[i];
+        if (!segment.node.parentNode || segment.localEnd <= segment.localStart) continue;
+        let selectedNode = segment.node;
+        if (segment.localStart > 0) selectedNode = selectedNode.splitText(segment.localStart);
+        const selectedLength = segment.localEnd - segment.localStart;
+        if (selectedLength < selectedNode.nodeValue.length) selectedNode.splitText(selectedLength);
+        const mark = document.createElement('mark');
+        mark.className = 'reader-highlight';
+        mark.dataset.highlightId = highlightId;
+        mark.setAttribute('title', 'Trecho marcado');
+        selectedNode.parentNode.insertBefore(mark, selectedNode);
+        mark.appendChild(selectedNode);
+      }
+      return true;
+    }
+
+    function applySavedHighlights(article, storyId, level) {
+      if (!article) return;
+      const contentText = article.textContent;
+      const items = getSavedHighlights(storyId, level);
+      const located = [];
+      for (const item of items) {
+        const position = locateStoredHighlight(contentText, item);
+        if (position) located.push({ ...item, start: position.start, end: position.end });
+      }
+      located.sort((a, b) => a.start - b.start);
+      const nonOverlapping = [];
+      for (const item of located) {
+        const previous = nonOverlapping[nonOverlapping.length - 1];
+        if (!previous || item.start >= previous.end) nonOverlapping.push(item);
+      }
+      for (let i = nonOverlapping.length - 1; i >= 0; i--) {
+        const item = nonOverlapping[i];
+        wrapTextRange(article, item.start, item.end, item.id);
+      }
+      if (nonOverlapping.length !== items.length || nonOverlapping.some((item, index) => item.start !== items[index]?.start || item.end !== items[index]?.end)) {
+        saveHighlights(storyId, level, nonOverlapping);
+      }
+    }
+
+    function hideSelectionTools() {
+      selectionTools.hidden = true;
+      pendingHighlightAction = null;
+      selectionActionBtn.disabled = false;
+      selectionActionBtn.removeAttribute('title');
+    }
+
+    let pendingHighlightAction = null;
+    let selectionToolsTimer = null;
+
+    function updateSelectionTools() {
+      if (!dialogBackdrop.classList.contains('open') || dialogIsAbout || shareCardDialog.open) { hideSelectionTools(); return; }
+      if (selectionTools.contains(document.activeElement) && pendingHighlightAction) return;
+      const selection = window.getSelection();
+      const article = dialogBody.querySelector('.reading-article');
+      if (!selection || selection.isCollapsed || selection.rangeCount === 0 || !article) { hideSelectionTools(); return; }
+      const range = selection.getRangeAt(0);
+      if (!article.contains(range.startContainer) || !article.contains(range.endContainer)) { hideSelectionTools(); return; }
+      const rawText = range.toString();
+      const leading = (rawText.match(/^\s*/) || [''])[0].length;
+      const trailing = (rawText.match(/\s*$/) || [''])[0].length;
+      const text = rawText.trim();
+      if (!text) { hideSelectionTools(); return; }
+      const start = textOffsetAtPoint(article, range.startContainer, range.startOffset) + leading;
+      const end = textOffsetAtPoint(article, range.endContainer, range.endOffset) - trailing;
+      if (end <= start || article.textContent.slice(start, end) !== text) { hideSelectionTools(); return; }
+
+      const startElement = range.startContainer.nodeType === Node.ELEMENT_NODE ? range.startContainer : range.startContainer.parentElement;
+      const endElement = range.endContainer.nodeType === Node.ELEMENT_NODE ? range.endContainer : range.endContainer.parentElement;
+      const startMark = startElement?.closest('mark.reader-highlight');
+      const endMark = endElement?.closest('mark.reader-highlight');
+      const intersectingMarks = Array.from(article.querySelectorAll('mark.reader-highlight')).filter(mark => {
+        try { return range.intersectsNode(mark); } catch { return false; }
+      });
+      let action = 'add';
+      let highlightId = null;
+      let highlightBlocked = false;
+      const intersectingIds = [...new Set(intersectingMarks.map(mark => mark.dataset.highlightId).filter(Boolean))];
+      if (startMark && endMark && startMark.dataset.highlightId && startMark.dataset.highlightId === endMark.dataset.highlightId && intersectingIds.length === 1 && intersectingIds[0] === startMark.dataset.highlightId) {
+        action = 'remove';
+        highlightId = startMark.dataset.highlightId;
+      } else if (intersectingMarks.length) {
+        // A seleção ainda pode virar cartão, mas não pode criar uma marcação sobreposta.
+        highlightBlocked = true;
+        action = 'blocked';
+      }
+      const rect = range.getBoundingClientRect();
+      if (!rect || (!rect.width && !rect.height)) { hideSelectionTools(); return; }
+      pendingHighlightAction = {
+        action, highlightId, highlightBlocked, start, end, text,
+        prefix: article.textContent.slice(Math.max(0, start - 48), start),
+        suffix: article.textContent.slice(end, end + 48),
+        storyId: currentStory.id,
+        storyTitle: currentStory.title,
+        presentation: currentStory.short,
+        level: openLevel
+      };
+      selectionActionBtn.textContent = highlightBlocked ? 'Trecho já marcado' : (action === 'remove' ? 'Remover marcação' : 'Destacar trecho');
+      selectionActionBtn.disabled = highlightBlocked;
+      if (highlightBlocked) selectionActionBtn.title = 'Para alterar essa marcação, selecione somente o trecho destacado.';
+      else selectionActionBtn.removeAttribute('title');
+      selectionShareBtn.disabled = false;
+      selectionTools.hidden = false;
+      const dialogRect = readingDialog.getBoundingClientRect();
+      const bodyRect = dialogBody.getBoundingClientRect();
+      const toolsRect = selectionTools.getBoundingClientRect();
+      const margin = 12;
+      const left = Math.max(margin, Math.min(dialogRect.width - toolsRect.width - margin, rect.left - dialogRect.left + rect.width / 2 - toolsRect.width / 2));
+      const bodyTop = bodyRect.top - dialogRect.top + 4;
+      const bodyBottom = bodyRect.bottom - dialogRect.top - toolsRect.height - 6;
+      const below = rect.bottom - dialogRect.top + 8;
+      const above = rect.top - dialogRect.top - toolsRect.height - 8;
+      let top = below <= bodyBottom ? below : above >= bodyTop ? above : Math.max(bodyTop, Math.min(bodyBottom, below));
+      top = Math.max(bodyTop, Math.min(bodyBottom, top));
+      selectionTools.style.left = `${left}px`;
+      selectionTools.style.top = `${top}px`;
+    }
+
+    function performHighlightAction() {
+      const action = pendingHighlightAction;
+      if (!action || action.action === 'blocked' || !currentStory || action.storyId !== currentStory.id || action.level !== openLevel) return;
+      const items = getSavedHighlights(action.storyId, action.level);
+      if (action.action === 'remove') {
+        const remaining = items.filter(item => item.id !== action.highlightId);
+        saveHighlights(action.storyId, action.level, remaining);
+        dialogBody.querySelectorAll('mark.reader-highlight').forEach(mark => {
+          if (mark.dataset.highlightId !== action.highlightId) return;
+          const parent = mark.parentNode;
+          while (mark.firstChild) parent.insertBefore(mark.firstChild, mark);
+          mark.remove();
+          parent.normalize();
+        });
+        showToast('Marcação removida.');
+      } else {
+        const overlaps = items.some(item => action.start < item.end && action.end > item.start);
+        if (overlaps) { hideSelectionTools(); return; }
+        if (items.length >= 250) { hideSelectionTools(); showToast('Você atingiu o limite de 250 marcações nesta camada.'); return; }
+        items.push({ id: createHighlightId(), start: action.start, end: action.end, text: action.text, prefix: action.prefix, suffix: action.suffix, createdAt: Date.now() });
+        const persisted = saveHighlights(action.storyId, action.level, items);
+        const article = dialogBody.querySelector('.reading-article');
+        if (article) applySavedHighlights(article, action.storyId, action.level);
+        showToast(persisted ? 'Trecho marcado. A marcação ficará salva nesta história e camada.' : 'Trecho marcado nesta sessão. O navegador não permitiu salvar a marcação permanentemente.');
+      }
+      hideSelectionTools();
+      const selection = window.getSelection();
+      if (selection) selection.removeAllRanges();
+    }
+
+    let shareCardBlob = null;
+    let shareCardDataUrl = '';
+    let shareCardFilename = 'entre-camadas-cartao.png';
+    let shareCardDetails = null;
+
+    function wrapCanvasText(context, text, maxWidth) {
+      const words = String(text).replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
+      const lines = [];
+      let line = '';
+      words.forEach(word => {
+        const candidate = line ? `${line} ${word}` : word;
+        if (line && context.measureText(candidate).width > maxWidth) {
+          lines.push(line);
+          line = word;
+        } else line = candidate;
+      });
+      if (line) lines.push(line);
+      return lines;
+    }
+
+    function drawShareCard(quote, storyTitle, presentation, level) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1080;
+      canvas.height = 1350;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('Não foi possível preparar a imagem neste navegador.');
+      const deep = Number(level) === 2;
+      const bg = ctx.createLinearGradient(0, 0, 1080, 1350);
+      if (deep) {
+        bg.addColorStop(0, '#0b2b40');
+        bg.addColorStop(.55, '#0b4054');
+        bg.addColorStop(1, '#061b2b');
+      } else {
+        bg.addColorStop(0, '#f2fbff');
+        bg.addColorStop(.58, '#d9eff5');
+        bg.addColorStop(1, '#b9e0e9');
+      }
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Textura discreta e moldura inspiradas na identidade do projeto.
+      ctx.save();
+      ctx.globalAlpha = deep ? .11 : .16;
+      ctx.fillStyle = deep ? '#a8e6f0' : '#438ca0';
+      for (let y = 70; y < 1320; y += 38) {
+        for (let x = 66; x < 1020; x += 38) ctx.fillRect(x, y, 2, 2);
+      }
+      ctx.restore();
+      ctx.strokeStyle = deep ? 'rgba(181,232,242,.30)' : 'rgba(41,113,135,.28)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(38, 38, 1004, 1274);
+
+      const ink = deep ? '#e8f8fb' : '#123d50';
+      const muted = deep ? '#9dc6d2' : '#5b7f8e';
+      const accent = deep ? '#7ed7e7' : '#347f96';
+
+      // Pequeno símbolo geométrico da marca.
+      ctx.save();
+      ctx.translate(103, 112);
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 5;
+      ctx.lineCap = 'round';
+      for (let i = 0; i < 8; i++) {
+        ctx.save(); ctx.rotate((Math.PI * 2 * i) / 8);
+        ctx.beginPath(); ctx.moveTo(0, -8); ctx.lineTo(0, -28); ctx.stroke();
+        ctx.restore();
+      }
+      ctx.fillStyle = accent; ctx.beginPath(); ctx.arc(0, 0, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = ink;
+      ctx.font = '800 25px Arial, sans-serif';
+      ctx.fillText('ENTRE CAMADAS', 148, 108);
+      ctx.fillStyle = muted;
+      ctx.font = '500 16px Arial, sans-serif';
+      ctx.fillText('BIBLIOTECA DE HISTÓRIAS', 149, 137);
+
+      ctx.strokeStyle = deep ? 'rgba(172,224,236,.28)' : 'rgba(45,119,141,.25)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(82, 188); ctx.lineTo(998, 188); ctx.stroke();
+
+      const levelLabel = deep ? 'NÍVEL 2  ·  AS PROFUNDEZAS' : 'NÍVEL 1  ·  A SUPERFÍCIE';
+      ctx.font = '800 17px Arial, sans-serif';
+      const pillWidth = Math.min(470, ctx.measureText(levelLabel).width + 52);
+      ctx.fillStyle = deep ? 'rgba(126,215,231,.13)' : 'rgba(52,127,150,.10)';
+      ctx.strokeStyle = deep ? 'rgba(126,215,231,.32)' : 'rgba(52,127,150,.25)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.roundRect(82, 235, pillWidth, 48, 24); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = accent;
+      ctx.fillText(levelLabel, 106, 266);
+
+      const normalizedQuote = String(quote).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/\s+/g, ' ').trim();
+      let fontSize = 54;
+      let lines = [];
+      let lineHeight = 0;
+      for (; fontSize >= 34; fontSize -= 2) {
+        ctx.font = `400 ${fontSize}px Georgia, 'Times New Roman', serif`;
+        lines = wrapCanvasText(ctx, normalizedQuote, 850);
+        lineHeight = Math.round(fontSize * 1.38);
+        if (lines.length * lineHeight <= 585) break;
+      }
+      if (lines.length * lineHeight > 585) throw new Error('Esse trecho ficou longo demais para um cartão. Selecione uma passagem um pouco menor.');
+
+      ctx.fillStyle = deep ? 'rgba(126,215,231,.16)' : 'rgba(52,127,150,.15)';
+      ctx.font = '130px Georgia, Times New Roman, serif';
+      const quoteBlockHeight = lines.length * lineHeight;
+      const quoteTop = 410 + Math.max(0, (600 - quoteBlockHeight) / 2);
+      ctx.fillText('“', 78, quoteTop - 24);
+
+      ctx.fillStyle = ink;
+      ctx.font = `400 ${fontSize}px Georgia, 'Times New Roman', serif`;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      lines.forEach((line, index) => ctx.fillText(line, 92, quoteTop + index * lineHeight));
+
+      const dividerY = 1110;
+      ctx.strokeStyle = deep ? 'rgba(172,224,236,.28)' : 'rgba(45,119,141,.25)';
+      ctx.beginPath(); ctx.moveTo(82, dividerY); ctx.lineTo(998, dividerY); ctx.stroke();
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = muted;
+      ctx.font = '800 15px Arial, sans-serif';
+      ctx.fillText('HISTÓRIA', 84, 1155);
+      ctx.fillStyle = ink;
+      let titleSize = 34;
+      ctx.font = `400 ${titleSize}px Georgia, 'Times New Roman', serif`;
+      while (ctx.measureText(storyTitle).width > 900 && titleSize > 23) {
+        titleSize -= 1;
+        ctx.font = `400 ${titleSize}px Georgia, 'Times New Roman', serif`;
+      }
+      ctx.fillText(storyTitle, 84, 1200);
+      // A apresentação vem do mesmo campo do catálogo exibido na biblioteca.
+      // Mantém uma alternativa institucional apenas quando a história não possui apresentação.
+      const storyPresentation = String(presentation || 'Uma história, duas profundezas')
+        .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '')
+        .replace(/\s+/g, ' ').trim();
+      ctx.fillStyle = muted;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      let presentationFont = 19;
+      let presentationLines = [];
+      for (; presentationFont >= 14; presentationFont--) {
+        ctx.font = `500 ${presentationFont}px Arial, sans-serif`;
+        presentationLines = wrapCanvasText(ctx, storyPresentation, 910);
+        if (presentationLines.length <= 3) break;
+      }
+      if (presentationLines.length > 3) {
+        presentationLines = presentationLines.slice(0, 3);
+        let last = presentationLines[2].replace(/[.,;:!?…-]+$/, '');
+        ctx.font = `500 ${presentationFont}px Arial, sans-serif`;
+        while (last && ctx.measureText(`${last}…`).width > 910) last = last.slice(0, -1).trimEnd();
+        presentationLines[2] = last ? `${last}…` : '…';
+      }
+      ctx.font = `500 ${presentationFont}px Arial, sans-serif`;
+      const presentationLineHeight = Math.round(presentationFont * 1.35);
+      presentationLines.forEach((line, index) => {
+        ctx.fillText(line, 84, 1230 + index * presentationLineHeight);
+      });
+      return canvas;
+    }
+
+    function openShareCardPreview() {
+      const action = pendingHighlightAction;
+      if (!action || !currentStory || action.storyId !== currentStory.id || action.level !== openLevel) return;
+      let canvas;
+      try {
+        canvas = drawShareCard(action.text, action.storyTitle, action.presentation, action.level);
+      } catch (error) {
+        showToast(error.message || 'Não foi possível criar o cartão.');
+        return;
+      }
+      shareCardDetails = { storyTitle: action.storyTitle, level: action.level };
+      shareCardFilename = `entre-camadas-${slugify(action.storyTitle)}-nivel-${action.level}.png`;
+      shareCardDataUrl = canvas.toDataURL('image/png');
+      shareCardBlob = null;
+      shareCardImage.src = shareCardDataUrl;
+      shareCardImage.alt = `Cartão compartilhável de ${action.storyTitle}, nível ${action.level}, com o trecho selecionado.`;
+      shareCardHint.textContent = 'Confira a prévia. Você pode salvar a imagem ou compartilhá-la pelo menu do seu dispositivo.';
+      shareCardShare.disabled = true;
+      shareCardShare.textContent = 'Preparando…';
+      hideSelectionTools();
+      const selection = window.getSelection();
+      if (selection) selection.removeAllRanges();
+      if (typeof shareCardDialog.showModal === 'function') shareCardDialog.showModal();
+      else shareCardDialog.setAttribute('open', '');
+      shareCardClose.focus();
+      canvas.toBlob(blob => {
+        shareCardBlob = blob;
+        shareCardShare.disabled = !blob;
+        shareCardShare.textContent = 'Compartilhar';
+        if (!blob) shareCardHint.textContent = 'O navegador não conseguiu preparar o arquivo. Você ainda pode tentar baixar a prévia.';
+      }, 'image/png');
+    }
+
+    function closeShareCardPreview() {
+      if (shareCardDialog.open && typeof shareCardDialog.close === 'function') shareCardDialog.close();
+      else shareCardDialog.removeAttribute('open');
+    }
+
+    async function shareGeneratedCard() {
+      if (!shareCardBlob || !shareCardDetails) return;
+      const file = new File([shareCardBlob], shareCardFilename, { type: 'image/png' });
+      if (typeof navigator.share !== 'function' || typeof navigator.canShare !== 'function' || !navigator.canShare({ files: [file] })) {
+        showToast('Este navegador não compartilha imagens diretamente. Use “Baixar imagem” e compartilhe pela galeria.');
+        return;
+      }
+      try {
+        await navigator.share({
+          files: [file],
+          title: `${shareCardDetails.storyTitle} — Entre Camadas`,
+          text: `Trecho de ${shareCardDetails.storyTitle}, ${shareCardDetails.level === 1 ? 'à superfície' : 'nas profundezas'}.`
+        });
+        showToast('Cartão compartilhado.');
+      } catch (error) {
+        if (error && error.name !== 'AbortError') showToast('Não foi possível abrir o compartilhamento neste momento.');
+      }
+    }
+
+    function downloadGeneratedCard() {
+      if (!shareCardDataUrl) return;
+      const link = document.createElement('a');
+      link.href = shareCardDataUrl;
+      link.download = shareCardFilename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      showToast('Cartão salvo como imagem PNG.');
+    }
+
     const hasCompleted = (id, level) => storageGet(progressKey(id, level)) === 'true';
     const hasCompletedOne = id => hasCompleted(id, 1);
     const hasCompletedTwo = id => hasCompleted(id, 2);
@@ -1337,9 +1885,6 @@
       heading.textContent = next.title;
       description.textContent = next.description;
       description.hidden = !next.description;
-      crumbTitle.textContent = next.title;
-      storyTag.textContent = next.short.toUpperCase();
-      storyTag.hidden = !next.short;
       belowNote.innerHTML = '<strong>Nem toda história termina onde a água começa.</strong> Escolha uma das camadas do iceberg para explorar a narrativa.';
       iceAbove.setAttribute('d', next.above);
       iceBelow.setAttribute('d', next.below);
@@ -1364,7 +1909,6 @@
         levelOneBtn.hidden = true;
         levelTwoBtn.hidden = true;
         progressWrap.hidden = true;
-        storyTag.hidden = true;
         progressFill.style.width = '0%';
         progressLabel.textContent = 'Escolha uma história';
         belowNote.innerHTML = window.matchMedia('(max-width: 760px)').matches
@@ -1719,6 +2263,8 @@
         if (requestToken !== dialogRequestToken || !dialogBackdrop.classList.contains('open')) return;
         dialogBody.classList.add('markdown-content');
         dialogBody.innerHTML = `<article class="reading-article">${renderMarkdown(markdown, level === 1 ? story.nivel1 : story.nivel2)}</article>${renderReflectionPanel(story, level)}`;
+        applySavedHighlights(dialogBody.querySelector('.reading-article'), story.id, level);
+        hideSelectionTools();
         setReadingEstimate(markdown);
         canCompleteCurrentLevel = true;
         requestAnimationFrame(() => requestAnimationFrame(updateReadingProgress));
@@ -1738,6 +2284,7 @@
     }
 
     function closeDialog() {
+      if (shareCardDialog.open) closeShareCardPreview();
       if (!dialogIsAbout) saveReflectionNow();
       dialogRequestToken++;
       dialogBackdrop.classList.remove('open');
@@ -1747,6 +2294,7 @@
       document.body.style.overflow = '';
       dialogIsAbout = false;
       canCompleteCurrentLevel = false;
+      hideSelectionTools();
       cancelDialog.textContent = 'Voltar ao iceberg';
       const target = dialogOpener && dialogOpener.isConnected && !dialogOpener.hidden ? dialogOpener : (currentStory ? levelOneBtn : menuToggle);
       dialogOpener = null;
@@ -1795,7 +2343,26 @@
     });
     readerHighContrast.addEventListener('change', () => { readerSettingsState.highContrast = readerHighContrast.checked; applyReaderPreferences(); });
     readerSettingsReset.addEventListener('click', resetReaderPreferences);
-    dialogBody.addEventListener('scroll', updateReadingProgress, { passive: true });
+    selectionActionBtn.addEventListener('click', performHighlightAction);
+    selectionShareBtn.addEventListener('click', openShareCardPreview);
+    shareCardClose.addEventListener('click', closeShareCardPreview);
+    shareCardDownload.addEventListener('click', downloadGeneratedCard);
+    shareCardShare.addEventListener('click', shareGeneratedCard);
+    shareCardDialog.addEventListener('click', event => {
+      if (event.target === shareCardDialog) closeShareCardPreview();
+    });
+    shareCardDialog.addEventListener('close', () => {
+      shareCardBlob = null;
+      shareCardDataUrl = '';
+      shareCardDetails = null;
+      shareCardImage.removeAttribute('src');
+      if (dialogBackdrop.classList.contains('open')) requestAnimationFrame(() => readingDialog.focus());
+    });
+    document.addEventListener('selectionchange', () => {
+      if (selectionToolsTimer) clearTimeout(selectionToolsTimer);
+      selectionToolsTimer = window.setTimeout(updateSelectionTools, 140);
+    });
+    dialogBody.addEventListener('scroll', () => { updateReadingProgress(); hideSelectionTools(); }, { passive: true });
     dialogBody.addEventListener('input', event => {
       if (event.target && event.target.id === 'reflectionNote') scheduleReflectionSave();
     });
@@ -1808,6 +2375,7 @@
     });
     dialogBackdrop.addEventListener('click', event => { if (event.target === dialogBackdrop) closeDialog(); });
     document.addEventListener('keydown', event => {
+      if (shareCardDialog.open) return; // O diálogo nativo do cartão administra foco e Escape.
       if (!dialogBackdrop.classList.contains('open')) return;
       if (event.key === 'Escape') { event.preventDefault(); closeDialog(); return; }
       if (event.key !== 'Tab') return;
@@ -1829,6 +2397,7 @@
       dialogRequestToken++;
       dialogIsAbout = true;
       canCompleteCurrentLevel = false;
+      hideSelectionTools();
       readerToolbar.hidden = true;
       readerProgress.hidden = true;
       readingDialog.dataset.level = 'about';
@@ -1840,6 +2409,7 @@
         <blockquote>Primeiro, leia a história. Depois, descubra o que está abaixo dela.</blockquote>
         <p>O nível 2 só é liberado depois da conclusão do nível 1. A conclusão das camadas fica salva localmente neste navegador; ainda não há contas, autenticação ou sincronização entre dispositivos.</p>
         <p>Ao final de cada camada, o <strong>Caderno de bordo</strong> permite guardar suas próprias reflexões. As anotações ficam salvas neste navegador, separadas por história e por camada, e não são enviadas ao site.</p>
+        <p>Durante a leitura, selecione um trecho para destacá-lo ou criar um cartão compartilhável. As marcações ficam salvas neste navegador e são independentes para cada história e camada. Para remover uma marcação, selecione o trecho destacado e escolha <strong>Remover marcação</strong>. Os cartões são gerados no próprio navegador e podem ser baixados ou compartilhados.</p>
         <p>As histórias são carregadas do arquivo <code>catalogo.json</code>, e cada nível é publicado em seu próprio arquivo Markdown.</p>`;
       completeLevelBtn.hidden = true;
       cancelDialog.textContent = 'Entendi';

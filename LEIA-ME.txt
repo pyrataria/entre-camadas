@@ -1,17 +1,17 @@
-ENTRE CAMADAS — VERSÃO 1.2.1
+ENTRE CAMADAS — VERSÃO 1.2.3
 
-Para publicar, mantenha a estrutura do projeto e substitua o index.html pelo desta versão. Preserve o catálogo.json e as pastas das histórias já existentes no seu repositório.
+Esta versão remove o breadcrumb “Acervo / Histórias” do cabeçalho superior, deixando o menu lateral como referência de navegação.
 
-A versão 1.2.1 mantém a identidade do iceberg, o Caderno de bordo e os recursos de acessibilidade, mas reorganiza a janela de leitura para liberar mais espaço ao texto.
+Também acrescenta marcações de texto nos níveis 1 e 2. Para marcar, selecione um trecho durante a leitura e escolha “Destacar trecho” no pequeno controle que aparece junto à seleção. Para remover, selecione o trecho destacado e escolha “Remover marcação”.
 
-Na janela de leitura:
-- A estimativa de tempo permanece visível.
-- O percentual e a barra de progresso permanecem visíveis.
-- Um botão compacto de configurações abre as opções de fonte, espaçamento e contraste.
-- Os ajustes de tamanho da fonte também ficam dentro desse painel.
+As marcações são salvas localmente neste navegador, separadas por história e por camada. Não são enviadas ao site nem ao Caderno de bordo. Se os textos de uma história forem substancialmente alterados, alguma marcação antiga poderá deixar de ser reaplicada quando o trecho não puder ser localizado com segurança.
 
-As preferências são salvas localmente no navegador. As anotações do Caderno de bordo também permanecem locais ao navegador/dispositivo.
+A versão preserva o Caderno de bordo, as opções de acessibilidade e conforto, a justificação, o sublinhado, a estimativa de leitura e o percentual de progresso. Não inclui retomada automática da posição de leitura.
 
-Não existe retomada automática da posição de leitura nesta versão.
+Para publicar, substitua o index.html pelo desta versão e preserve catalogo.json e as pastas de histórias que já existirem no seu repositório.
 
-Para testar sem publicar: execute um servidor local na pasta do projeto (por exemplo, `python -m http.server 8000 --bind 0.0.0.0`) e abra o endereço local no navegador.
+Para testar localmente, execute um servidor web na pasta do projeto, por exemplo: python -m http.server 8000 --bind 0.0.0.0
+
+
+VERSÃO 1.2.4 — CARTÕES COMPARTILHÁVEIS
+Selecione um trecho da leitura para escolher entre “Destacar trecho” e “Criar cartão”. O cartão é montado no navegador e pode ser baixado como PNG ou compartilhado pelo menu do dispositivo. As marcações de texto da versão 1.2.3 permanecem disponíveis.
