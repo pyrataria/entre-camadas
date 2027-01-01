@@ -1,0 +1,3054 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#eaf4f9" id="themeColorMeta" />
+  <meta name="description" content="Uma biblioteca de histórias organizadas em camadas: o que está à superfície e o que está escondido sob o gelo." />
+  <title>Entre Camadas — Biblioteca de histórias</title>
+  <script>
+    (() => {
+      try {
+        const savedTheme = localStorage.getItem('entre-camadas-theme');
+        if (savedTheme === 'light' || savedTheme === 'dark') {
+          document.documentElement.dataset.theme = savedTheme;
+        }
+      } catch (_) { /* armazenamento pode estar indisponível; o padrão é claro */ }
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #071723;
+      --bg-soft: #0a2030;
+      --panel: rgba(12, 34, 49, .88);
+      --panel-strong: #102d40;
+      --line: rgba(184, 225, 239, .13);
+      --text: #eef8fb;
+      --muted: #9ab3c1;
+      --muted-2: #6f8c9c;
+      --ice: #c9f3fb;
+      --ice-bright: #f4fdff;
+      --cyan: #69d2e6;
+      --cyan-soft: #3d9fb8;
+      --gold: #e9c98d;
+      --danger: #f0a4a4;
+      --sidebar: 278px;
+      --radius: 22px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { min-width: 320px; background: var(--bg); }
+    body {
+      position: relative;
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 51% 53%, rgba(37, 139, 164, .22), transparent 43%),
+        radial-gradient(ellipse at 52% 94%, rgba(10, 91, 119, .25), transparent 45%),
+        radial-gradient(ellipse at 84% 8%, rgba(40, 119, 145, .16), transparent 38%),
+        linear-gradient(135deg, #061925 0%, #082438 50%, #061a28 100%);
+      background-attachment: fixed;
+    }
+    /* A textura e a luz pertencem à página inteira, não a um cartão. */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: .22;
+      background-image: radial-gradient(rgba(204, 239, 248, .55) .7px, transparent .7px);
+      background-size: 39px 39px;
+      mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.75) 55%, transparent 100%);
+    }
+    button { font: inherit; }
+    button:focus-visible, a:focus-visible { outline: 2px solid var(--ice); outline-offset: 4px; }
+    .app { position: relative; z-index: 1; min-height: 100vh; display: grid; grid-template-columns: var(--sidebar) minmax(0, 1fr); }
+    .sidebar {
+      position: sticky; top: 0; align-self: start; z-index: 20;
+      display: flex; flex-direction: column;
+      height: 100vh; height: 100dvh; min-height: 0;
+      padding: 27px 19px 22px; overflow: hidden;
+      background: linear-gradient(180deg, rgba(8, 31, 47, .94), rgba(5, 24, 38, .92));
+      border-right: 1px solid rgba(184, 225, 239, .12);
+      box-shadow: 10px 0 35px rgba(0, 8, 15, .10);
+      -webkit-backdrop-filter: blur(15px) saturate(125%);
+      backdrop-filter: blur(15px) saturate(125%);
+      overscroll-behavior: contain;
+    }
+    /* A sidebar tem painel translúcido próprio; somente a lista de histórias rola. */
+    .brand { display: flex; align-items: center; gap: 12px; padding: 3px 9px 30px; }
+    .brand-mark {
+      display: grid; place-items: center; width: 39px; height: 39px; border-radius: 13px;
+      color: #06202b; background: linear-gradient(145deg, #e8fbff, #65cde0);
+      box-shadow: 0 6px 22px rgba(83, 205, 228, .2);
+    }
+    .brand-mark svg { width: 23px; height: 23px; }
+    .brand-name { font-size: 13px; letter-spacing: .19em; font-weight: 800; }
+    .brand-sub { margin-top: 3px; color: var(--muted-2); font-size: 10px; letter-spacing: .11em; text-transform: uppercase; }
+    .side-label { margin: 6px 10px 12px; color: #6f8998; font-size: 10px; letter-spacing: .18em; font-weight: 800; text-transform: uppercase; }
+    .story-list {
+      display: grid; align-content: start; gap: 7px;
+      flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden;
+      padding: 0 4px 8px 0; margin-right: -4px;
+      overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch;
+      touch-action: pan-y; scrollbar-width: thin;
+      scrollbar-color: rgba(125, 190, 208, .34) transparent;
+    }
+    .story-list::-webkit-scrollbar { width: 5px; }
+    .story-list::-webkit-scrollbar-track { background: transparent; }
+    .story-list::-webkit-scrollbar-thumb { border-radius: 8px; background: rgba(125, 190, 208, .28); }
+    .story-list::-webkit-scrollbar-thumb:hover { background: rgba(125, 190, 208, .48); }
+    .brand, .side-label, .side-bottom { flex-shrink: 0; }
+    .story-item {
+      position: relative; width: 100%; display: flex; align-items: center; gap: 11px;
+      padding: 12px 12px; color: #a9bdc8; text-align: left; border: 1px solid transparent;
+      border-radius: 13px; background: transparent; cursor: pointer; transition: .22s ease;
+    }
+    .story-item:hover { color: var(--text); background: rgba(140, 200, 219, .06); }
+    .story-item[aria-current="page"] {
+      color: var(--ice-bright); border-color: rgba(117, 210, 230, .19);
+      background: linear-gradient(100deg, rgba(63, 160, 184, .17), rgba(63, 160, 184, .045));
+    }
+    .story-dot { flex: 0 0 auto; width: 7px; height: 7px; border-radius: 50%; background: #668494; box-shadow: 0 0 0 4px rgba(102, 132, 148, .1); }
+    .story-item[aria-current="page"] .story-dot { background: #7bdced; box-shadow: 0 0 0 4px rgba(123, 220, 237, .12), 0 0 13px rgba(123, 220, 237, .55); }
+    .story-copy { min-width: 0; flex: 1; }
+    .story-title { display: block; overflow: hidden; font-size: 12px; font-weight: 650; white-space: nowrap; text-overflow: ellipsis; }
+    .story-meta { display: block; margin-top: 4px; color: #6f8998; font-size: 10px; }
+    .story-check { width: 15px; height: 15px; color: #7be0d0; opacity: 0; }
+    .story-item.has-progress .story-check { opacity: 1; }
+    .side-bottom { margin-top: auto; padding: 18px 10px 0; }
+    .side-note { padding: 15px; border: 1px solid var(--line); border-radius: 15px; background: rgba(145, 205, 222, .035); }
+    .side-note-kicker { color: var(--cyan); font-size: 9px; font-weight: 800; letter-spacing: .17em; text-transform: uppercase; }
+    .side-note p { margin: 8px 0 0; color: #8da7b5; font-size: 11px; line-height: 1.6; }
+    .side-foot { padding: 17px 10px 0; color: #536d7c; font-size: 9px; letter-spacing: .09em; }
+    .main { min-width: 0; padding: 26px clamp(20px, 4.2vw, 64px) 32px; overflow: hidden; background: transparent; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; max-width: 1170px; margin: 0 auto; }
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+    .subtle-btn, .menu-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 37px;
+      padding: 0 13px; color: #a9c1cd; border: 1px solid var(--line); border-radius: 999px;
+      background: rgba(148, 205, 221, .045); cursor: pointer; font-size: 10px; transition: .2s ease;
+    }
+    .subtle-btn:hover, .menu-btn:hover { color: var(--text); border-color: rgba(135, 219, 237, .34); background: rgba(148, 205, 221, .09); }
+    .subtle-btn svg, .menu-btn svg { width: 14px; height: 14px; }
+    .menu-btn { display: none; width: 38px; padding: 0; }
+    .iceberg-section { max-width: 1080px; margin: clamp(24px, 4.5vh, 48px) auto 0; }
+    .stage-frame {
+      position: relative; isolation: isolate; display: flex; flex-direction: column;
+      width: min(100%, 1080px); min-height: 820px; margin: 0 auto; padding: 34px clamp(18px, 4vw, 42px) 22px;
+      overflow: hidden;
+      /* Transparente: cabeçalho, textos e iceberg compartilham o mesmo cenário. */
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+    .scene-heading { position: relative; z-index: 3; width: min(100%, 760px); margin: 0 auto; text-align: center; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 9px; color: #83cddd; font-size: 9px; letter-spacing: .23em; font-weight: 800; text-transform: uppercase; }
+    .eyebrow::before, .eyebrow::after { content: ""; width: 22px; height: 1px; background: linear-gradient(90deg, transparent, rgba(131, 205, 221, .65)); }
+    .eyebrow::after { transform: rotate(180deg); }
+    .scene-heading h1 { max-width: 760px; margin: 15px auto 9px; color: #f0fbff; font-family: Georgia, "Times New Roman", serif; font-size: clamp(31px, 4vw, 49px); font-weight: 400; letter-spacing: -.035em; line-height: 1.08; text-wrap: balance; }
+    .hero-description { max-width: 590px; margin: 0 auto; color: #a0b8c4; font-size: 12px; line-height: 1.7; }
+    .iceberg-visual { position: relative; z-index: 1; flex: 0 0 auto; height: clamp(450px, 48vw, 560px); margin: -2px auto 0; width: 100%; }
+    .stage-svg { display: block; width: 100%; height: 100%; overflow: visible; }
+    .ambient-glow { fill: var(--scene-accent, #8bd9e9); animation: glow 7s ease-in-out infinite alternate; transform-origin: 50% 40%; }
+    .ice-float { animation: float 7s ease-in-out infinite; transform-origin: 50% 43%; }
+    .ice-top-hit, .ice-bottom-hit { fill: transparent; stroke: transparent; cursor: pointer; pointer-events: all; }
+    .ice-top-hit:focus, .ice-bottom-hit:focus { outline: none; stroke: rgba(226, 251, 255, .8); stroke-width: 3; stroke-dasharray: 7 7; }
+    .crack { fill: none; stroke: rgba(255,255,255,.5); stroke-width: 2; stroke-linecap: round; }
+    .deep-crack { fill: none; stroke: rgba(173, 235, 247, .48); stroke-width: 2; stroke-linecap: round; }
+    .wave { fill: none; stroke: rgba(173, 232, 244, .5); stroke-width: 2; }
+    .wave.wave-two { stroke: rgba(119, 204, 224, .27); stroke-width: 1.5; }
+    .wave-motion { animation: wave 9s linear infinite; }
+    .wave-motion.reverse { animation-direction: reverse; animation-duration: 13s; }
+    .bubble { fill: rgba(197, 242, 250, .42); animation: bubble 8s ease-in infinite; }
+    .bubble.b2 { animation-delay: -3.2s; animation-duration: 10s; }
+    .bubble.b3 { animation-delay: -5.5s; animation-duration: 9s; }
+    .level-marker[hidden], .progress-wrap[hidden] { display: none !important; }
+    .level-marker {
+      position: absolute; z-index: 5; display: flex; align-items: center; gap: 9px;
+      min-width: 143px; padding: 10px 13px; color: #f2fcff; text-align: left;
+      border: 1px solid rgba(222, 249, 255, .44); border-radius: 12px;
+      background: rgba(8, 36, 53, .8); box-shadow: 0 9px 28px rgba(0, 12, 20, .25);
+      backdrop-filter: blur(12px); cursor: pointer; transition: transform .2s ease, border-color .2s ease, background .2s ease;
+    }
+    .level-marker:hover:not(:disabled) { transform: translateY(-3px); border-color: rgba(229, 251, 255, .85); background: rgba(13, 56, 75, .92); }
+    .level-marker[aria-disabled="true"] { cursor: pointer; opacity: .72; }
+    .level-marker[aria-disabled="true"]:hover { transform: none; }
+    .level-marker.level-one { top: 18%; left: 59%; }
+    .level-marker.level-two { top: 64%; left: 47%; border-color: rgba(96, 204, 224, .45); background: rgba(5, 36, 55, .85); }
+    .level-marker.level-two:hover:not(:disabled) { border-color: rgba(116, 224, 240, .9); }
+    .marker-icon { display: grid; place-items: center; flex: 0 0 27px; width: 27px; height: 27px; border-radius: 8px; color: #0b2b39; background: linear-gradient(145deg, #f3feff, #8bd9e9); }
+    .level-two .marker-icon { color: #c9f4fb; background: rgba(71, 175, 198, .2); border: 1px solid rgba(115, 218, 237, .24); }
+    .marker-icon svg { width: 14px; height: 14px; }
+    .marker-copy strong { display: block; font-size: 9px; letter-spacing: .15em; }
+    .marker-copy small { display: block; margin-top: 3px; color: #9bbdca; font-size: 9px; }
+    .level-two .marker-copy small { color: #80b1c0; }
+    .water-caption { position: absolute; z-index: 4; left: 2px; top: 39.5%; display: flex; align-items: center; gap: 8px; color: rgba(197, 230, 238, .72); font-size: 8px; letter-spacing: .15em; text-transform: uppercase; pointer-events: none; }
+    .water-caption::after { content: ""; width: 31px; height: 1px; background: rgba(197, 230, 238, .35); }
+    .stage-footer { display: flex; align-items: center; justify-content: space-between; gap: 15px; width: 100%; margin: 0 auto; padding: 14px 2px 0; border-top: 1px solid rgba(184, 225, 239, .09); }
+    .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 15px; color: #8aa4b2; font-size: 9px; }
+    .legend span { display: inline-flex; align-items: center; gap: 7px; }
+    .legend i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #d8f6fb; box-shadow: 0 0 8px rgba(200, 244, 250, .3); }
+    .legend .deep-dot { background: #48b5d0; box-shadow: 0 0 8px rgba(72, 181, 208, .3); }
+    .progress-wrap { display: flex; align-items: center; gap: 9px; color: #8aa4b2; font-size: 9px; white-space: nowrap; }
+    .progress-track { width: 100px; height: 4px; border-radius: 20px; overflow: hidden; background: rgba(163, 207, 220, .13); }
+    .progress-fill { width: 0%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #43a9c2, #a8eff7); transition: width .4s ease; }
+    .below-note { max-width: 690px; margin: 13px auto 0; color: #7893a1; text-align: center; font-size: 10px; line-height: 1.7; }
+    .below-note strong { color: #b2cbd5; font-weight: 600; }
+
+    /* Reading dialog */
+    .dialog-backdrop { position: fixed; z-index: 50; inset: 0; display: grid; place-items: center; padding: 18px; background: rgba(2, 12, 20, .73); backdrop-filter: blur(9px); opacity: 0; visibility: hidden; transition: .22s ease; }
+    .dialog-backdrop.open { opacity: 1; visibility: visible; }
+    .dialog { width: min(100%, 880px); max-height: min(90vh, 1050px); overflow: auto; padding: clamp(22px, 4vw, 46px); border: 1px solid rgba(170, 225, 239, .18); border-radius: 21px; background: linear-gradient(145deg, #123246, #0b2232 75%); box-shadow: 0 25px 100px rgba(0,0,0,.45); transform: translateY(12px) scale(.985); transition: transform .22s ease; }
+    .dialog-backdrop.open .dialog { transform: translateY(0) scale(1); }
+    .dialog-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 15px; }
+    .dialog-kicker { color: #7ed7e7; font-size: 9px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; }
+    .dialog h2 { margin: 9px 0 0; font: 400 28px/1.15 Georgia, "Times New Roman", serif; color: #f1fbfe; }
+    .close-btn { display: grid; place-items: center; flex: 0 0 34px; width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 50%; color: #abc3ce; background: rgba(255,255,255,.04); cursor: pointer; }
+    .close-btn svg { width: 15px; height: 15px; }
+    .dialog-rule { height: 1px; margin: 20px 0; background: linear-gradient(90deg, rgba(121, 210, 229, .35), transparent); }
+    .dialog-body { color: #c0d1d9; font-size: clamp(15px, 1.25vw, 17px); line-height: 1.9; }
+    .dialog-body.markdown-content { max-width: 72ch; margin: 0 auto; }
+    .markdown-content > :first-child { margin-top: 0; }
+    .markdown-content p {
+      margin: 0 0 1.15em;
+      text-align: justify;
+      text-align-last: start;
+      text-justify: inter-word;
+      -webkit-hyphens: auto;
+      hyphens: auto;
+    }
+    .markdown-content li {
+      text-align: justify;
+      text-align-last: start;
+      text-justify: inter-word;
+      -webkit-hyphens: auto;
+      hyphens: auto;
+    }
+    /* Títulos e blocos de código mantêm alinhamento natural. */
+    .markdown-content h1,
+    .markdown-content h2,
+    .markdown-content h3,
+    .markdown-content pre { text-align: start; }
+    .markdown-content h1, .markdown-content h2, .markdown-content h3 { color: #effaff; font-family: Georgia, 'Times New Roman', serif; font-weight: 400; line-height: 1.25; }
+    .markdown-content h1 { font-size: 1.7em; margin: 1.35em 0 .65em; }
+    .markdown-content h2 { font-size: 1.42em; margin: 1.45em 0 .65em; }
+    .markdown-content h3 { font-size: 1.18em; margin: 1.35em 0 .55em; }
+    .markdown-content strong { color: #edfaff; font-weight: 750; }
+    .markdown-content em { color: #d7edf3; }
+    .markdown-content u {
+      text-decoration-line: underline;
+      text-decoration-style: solid;
+      text-decoration-color: currentColor;
+      text-decoration-thickness: .08em;
+      text-underline-offset: .16em;
+    }
+    /* Marcações pessoais do leitor: preservam a cor do texto e ficam separadas por história/camada. */
+    .markdown-content mark.reader-highlight {
+      color: inherit;
+      background: rgba(239, 197, 82, .38);
+      border-radius: .18em;
+      padding: 0 .055em;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+      text-decoration: none;
+    }
+    .markdown-content a { color: #8fdfef; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    .markdown-content blockquote { margin: 1.35em 0; padding: 3px 0 3px 18px; border-left: 2px solid #69c8dc; color: #d5e9ef; font: italic 1.03em/1.75 Georgia, 'Times New Roman', serif; }
+    .markdown-content blockquote p:last-child { margin-bottom: 0; }
+    .markdown-content ul, .markdown-content ol { margin: .4em 0 1.25em; padding-left: 1.5em; }
+    .markdown-content li { margin: .35em 0; padding-left: .2em; }
+    .markdown-content hr { margin: 2em 0; border: 0; border-top: 1px solid rgba(184, 225, 239, .18); }
+    .markdown-content code { padding: .12em .35em; border-radius: 5px; color: #d7f4fa; background: rgba(105, 200, 220, .12); font-size: .88em; }
+    .markdown-content pre { overflow-x: auto; padding: 14px 16px; border: 1px solid rgba(184,225,239,.12); border-radius: 10px; background: rgba(0,0,0,.2); }
+    .markdown-content pre code { padding: 0; background: transparent; }
+    .markdown-content img { display: block; max-width: 100%; height: auto; margin: 1.5em auto; border-radius: 12px; }
+    .catalog-empty { padding: 13px 12px; color: #7893a1; font-size: 11px; line-height: 1.6; }
+    .catalog-error { color: #f0b4a8; }
+    .reader-loading, .reader-error { color: #9ab3c1; text-align: center; padding: 35px 10px; }
+    .reader-error { color: #f0b4a8; }
+    .placeholder-quote { margin: 17px 0; padding: 14px 16px; border-left: 2px solid #69c8dc; color: #d4e9ef; background: rgba(113, 197, 218, .06); font: italic 15px/1.55 Georgia, "Times New Roman", serif; }
+    .dialog-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 9px; margin-top: 24px; }
+    .action-btn { min-height: 40px; padding: 0 15px; border: 1px solid rgba(151, 215, 230, .2); border-radius: 10px; color: #b8d2dc; background: rgba(255,255,255,.045); cursor: pointer; font-size: 10px; font-weight: 700; transition: .2s ease; }
+    .action-btn.primary { color: #082433; border-color: transparent; background: linear-gradient(110deg, #c8f3f8, #79d0e2); }
+    .action-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .toast { position: fixed; z-index: 70; right: 22px; bottom: 22px; max-width: min(360px, calc(100vw - 44px)); padding: 12px 16px; color: #dff8fb; border: 1px solid rgba(123, 220, 237, .25); border-radius: 12px; background: #11394a; box-shadow: 0 12px 35px rgba(0,0,0,.25); font-size: 11px; opacity: 0; transform: translateY(8px); pointer-events: none; transition: .25s ease; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .mobile-scrim { display: none; }
+
+
+    /* Tema claro: a interface passa a usar azuis claros; o tema escuro original permanece intacto. */
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --bg: #eaf4f9;
+      --bg-soft: #f4faff;
+      --panel: rgba(247, 252, 255, .94);
+      --panel-strong: #e4f1f8;
+      --line: rgba(54, 112, 143, .20);
+      --text: #17394e;
+      --muted: #587789;
+      --muted-2: #7693a3;
+      --ice: #277d9e;
+      --ice-bright: #174d68;
+      --cyan: #2688aa;
+      --cyan-soft: #4b9fba;
+      --gold: #a96b25;
+      --danger: #a94646;
+    }
+    :root[data-theme="light"] body {
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 51% 50%, rgba(119, 195, 220, .25), transparent 44%),
+        radial-gradient(ellipse at 52% 96%, rgba(89, 169, 202, .20), transparent 48%),
+        radial-gradient(ellipse at 84% 7%, rgba(150, 207, 225, .24), transparent 38%),
+        linear-gradient(135deg, #f4faff 0%, #e5f2f9 50%, #d9ebf5 100%);
+      background-attachment: fixed;
+    }
+    :root[data-theme="light"] body::before {
+      opacity: .16;
+      background-image: radial-gradient(rgba(42, 111, 145, .30) .7px, transparent .7px);
+    }
+    :root[data-theme="light"] .sidebar {
+      background: linear-gradient(180deg, rgba(241, 250, 254, .94), rgba(222, 240, 248, .92));
+      border-right-color: rgba(64, 126, 154, .22);
+      box-shadow: 10px 0 35px rgba(42, 91, 118, .10);
+    }
+    :root[data-theme="light"] .brand-mark {
+      color: #f4fcff;
+      background: linear-gradient(145deg, #368ead, #1e6789);
+      box-shadow: 0 6px 22px rgba(51, 137, 170, .20);
+    }
+    :root[data-theme="light"] .brand-mark svg path:last-child { stroke: #eafaff; }
+    :root[data-theme="light"] .brand-name { color: #17445d; }
+    :root[data-theme="light"] .brand-sub,
+    :root[data-theme="light"] .story-meta { color: #6d8fa1; }
+    :root[data-theme="light"] .side-label { color: #64879a; }
+    :root[data-theme="light"] .story-list { scrollbar-color: rgba(66, 139, 169, .34) transparent; }
+    :root[data-theme="light"] .story-list::-webkit-scrollbar-thumb { background: rgba(66, 139, 169, .28); }
+    :root[data-theme="light"] .story-list::-webkit-scrollbar-thumb:hover { background: rgba(66, 139, 169, .48); }
+    :root[data-theme="light"] .story-item { color: #365c70; }
+    :root[data-theme="light"] .story-item:hover { color: #153d55; background: rgba(71, 151, 184, .10); }
+    :root[data-theme="light"] .story-item[aria-current="page"] {
+      color: #16435d;
+      border-color: rgba(57, 137, 171, .28);
+      background: linear-gradient(100deg, rgba(81, 166, 198, .19), rgba(81, 166, 198, .07));
+    }
+    :root[data-theme="light"] .story-dot { background: #8aaab9; box-shadow: 0 0 0 4px rgba(93, 144, 166, .12); }
+    :root[data-theme="light"] .story-item[aria-current="page"] .story-dot { background: #268db3; box-shadow: 0 0 0 4px rgba(38, 141, 179, .13), 0 0 13px rgba(38, 141, 179, .25); }
+    :root[data-theme="light"] .story-check { color: #258a78; }
+    :root[data-theme="light"] .side-note { background: rgba(255, 255, 255, .36); border-color: rgba(70, 130, 157, .18); }
+    :root[data-theme="light"] .side-note-kicker { color: #287f9e; }
+    :root[data-theme="light"] .side-note p { color: #567789; }
+    :root[data-theme="light"] .side-foot { color: #7896a5; }
+    :root[data-theme="light"] .subtle-btn,
+    :root[data-theme="light"] .menu-btn {
+      color: #315d73;
+      border-color: rgba(65, 125, 153, .22);
+      background: rgba(255, 255, 255, .46);
+    }
+    :root[data-theme="light"] .subtle-btn:hover,
+    :root[data-theme="light"] .menu-btn:hover {
+      color: #17445e;
+      border-color: rgba(44, 132, 168, .45);
+      background: rgba(255, 255, 255, .78);
+    }
+    .theme-toggle .theme-icon { width: 14px; height: 14px; }
+    .theme-toggle .theme-icon-sun { display: none; }
+    :root[data-theme="dark"] .theme-toggle .theme-icon-moon { display: none; }
+    :root[data-theme="dark"] .theme-toggle .theme-icon-sun { display: block; }
+    :root[data-theme="light"] .eyebrow { color: #397e99; }
+    :root[data-theme="light"] .eyebrow::before,
+    :root[data-theme="light"] .eyebrow::after { background: linear-gradient(90deg, transparent, rgba(57, 126, 153, .62)); }
+    :root[data-theme="light"] .scene-heading h1 { color: #17445d; }
+    :root[data-theme="light"] .hero-description { color: #557789; }
+    :root[data-theme="light"] .ice-top-hit:focus,
+    :root[data-theme="light"] .ice-bottom-hit:focus { stroke: rgba(35, 111, 146, .82); }
+    :root[data-theme="light"] .level-marker {
+      color: #17435b;
+      border-color: rgba(71, 139, 168, .42);
+      background: rgba(244, 251, 255, .91);
+      box-shadow: 0 9px 28px rgba(36, 85, 109, .18);
+    }
+    :root[data-theme="light"] .level-marker:hover:not(:disabled) {
+      border-color: rgba(37, 126, 160, .72);
+      background: rgba(255, 255, 255, .98);
+    }
+    :root[data-theme="light"] .level-marker.level-two {
+      color: #16455e;
+      border-color: rgba(55, 143, 174, .42);
+      background: rgba(219, 241, 249, .94);
+    }
+    :root[data-theme="light"] .level-marker.level-two:hover:not(:disabled) { border-color: rgba(35, 132, 167, .8); }
+    :root[data-theme="light"] .marker-icon { color: #f1fbff; background: linear-gradient(145deg, #398eae, #1f6d91); }
+    :root[data-theme="light"] .level-two .marker-icon { color: #1d6481; background: rgba(83, 170, 197, .15); border-color: rgba(55, 143, 174, .28); }
+    :root[data-theme="light"] .marker-copy small,
+    :root[data-theme="light"] .level-two .marker-copy small { color: #577d8f; }
+    :root[data-theme="light"] .water-caption { color: rgba(25, 83, 108, .80); }
+    :root[data-theme="light"] .water-caption::after { background: rgba(25, 83, 108, .42); }
+    :root[data-theme="light"] .stage-footer { border-top-color: rgba(57, 116, 145, .18); }
+    :root[data-theme="light"] .legend,
+    :root[data-theme="light"] .progress-wrap { color: #58798b; }
+    :root[data-theme="light"] .legend i { background: #398fac; box-shadow: 0 0 8px rgba(57, 143, 172, .22); }
+    :root[data-theme="light"] .legend .deep-dot { background: #195b7b; box-shadow: 0 0 8px rgba(25, 91, 123, .22); }
+    :root[data-theme="light"] .progress-track { background: rgba(70, 132, 158, .18); }
+    :root[data-theme="light"] .progress-fill { background: linear-gradient(90deg, #3c9cbd, #87d5e5); }
+    :root[data-theme="light"] .below-note { color: #668798; }
+    :root[data-theme="light"] .below-note strong { color: #315e75; }
+    :root[data-theme="light"] .dialog-backdrop { background: rgba(25, 58, 76, .42); }
+    :root[data-theme="light"] .dialog {
+      color: #24495e;
+      border-color: rgba(75, 133, 159, .25);
+      background: linear-gradient(145deg, #f9fdff, #e8f3f9 75%);
+      box-shadow: 0 25px 100px rgba(31, 74, 97, .24);
+    }
+    :root[data-theme="light"] .dialog-kicker { color: #287f9f; }
+    :root[data-theme="light"] .dialog h2 { color: #173f57; }
+    :root[data-theme="light"] .close-btn { color: #456c80; background: rgba(59, 129, 158, .07); }
+    :root[data-theme="light"] .dialog-rule { background: linear-gradient(90deg, rgba(54, 143, 176, .42), transparent); }
+    :root[data-theme="light"] .dialog-body { color: #35576a; }
+    :root[data-theme="light"] .markdown-content h1,
+    :root[data-theme="light"] .markdown-content h2,
+    :root[data-theme="light"] .markdown-content h3 { color: #194b66; }
+    :root[data-theme="light"] .markdown-content strong { color: #19465e; }
+    :root[data-theme="light"] .markdown-content em { color: #476c80; }
+    :root[data-theme="light"] .markdown-content a { color: #176f99; }
+    :root[data-theme="light"] .markdown-content blockquote { color: #476678; border-left-color: #3e9bbb; }
+    :root[data-theme="light"] .markdown-content hr { border-top-color: rgba(70, 126, 153, .22); }
+    :root[data-theme="light"] .markdown-content code { color: #205775; background: rgba(76, 158, 188, .13); }
+    :root[data-theme="light"] .markdown-content pre { border-color: rgba(69, 128, 154, .20); background: rgba(49, 111, 140, .08); }
+    :root[data-theme="light"] .catalog-empty,
+    :root[data-theme="light"] .reader-loading { color: #658596; }
+    :root[data-theme="light"] .catalog-error,
+    :root[data-theme="light"] .reader-error { color: #a34444; }
+    :root[data-theme="light"] .placeholder-quote { color: #426577; border-left-color: #3d9aba; background: rgba(84, 166, 194, .10); }
+    :root[data-theme="light"] .action-btn { color: #315a70; border-color: rgba(69, 132, 159, .25); background: rgba(255, 255, 255, .55); }
+    :root[data-theme="light"] .action-btn.primary { color: #f5fcff; border-color: transparent; background: linear-gradient(110deg, #398eae, #267493); }
+    :root[data-theme="light"] .toast { color: #f2fbff; border-color: rgba(55, 140, 172, .30); background: #286b86; box-shadow: 0 12px 35px rgba(35, 83, 105, .20); }
+    :root[data-theme="light"] .mobile-scrim { background: rgba(25, 58, 76, .40); }
+    :root[data-theme="light"] .sidebar { transition: transform .27s ease, background .25s ease, border-color .25s ease; }
+    :root[data-theme="light"] body,
+    :root[data-theme="light"] .dialog,
+    :root[data-theme="light"] .subtle-btn,
+    :root[data-theme="light"] .menu-btn { transition: background .25s ease, color .25s ease, border-color .25s ease; }
+
+    @keyframes float { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-5px) rotate(.25deg); } }
+    @keyframes glow { from { opacity: .55; transform: scale(.96); } to { opacity: .95; transform: scale(1.05); } }
+    @keyframes wave { from { transform: translateX(-45px); } to { transform: translateX(45px); } }
+    @keyframes bubble { 0% { opacity: 0; transform: translateY(15px); } 20% { opacity: .65; } 85% { opacity: .3; } 100% { opacity: 0; transform: translateY(-115px); } }
+
+    @media (min-width: 1500px) { .main { padding-top: 34px; } .iceberg-section { margin-top: 5vh; } }
+    @media (max-width: 900px) {
+      :root { --sidebar: 245px; }
+      .main { padding-right: 25px; padding-left: 25px; }
+      .iceberg-section { margin-top: 35px; }
+      .stage-frame { min-height: 770px; }
+      .iceberg-visual { height: 435px; }
+      .level-marker.level-one { left: 60%; }
+      .level-marker.level-two { left: 47%; }
+    }
+    @media (max-width: 680px) {
+      body.sidebar-open { overflow: hidden; overscroll-behavior: none; }
+      /* Mantém a rolagem vertical nativa, deixando os gestos horizontais disponíveis ao menu. */
+      .main, .sidebar { touch-action: pan-y; overscroll-behavior-x: none; }
+      .app { display: block; }
+      .sidebar {
+        position: fixed; inset: 0 auto 0 0; width: min(84vw, 300px);
+        height: 100vh; height: 100dvh; max-height: 100dvh; min-height: 0;
+        transform: translateX(-105%); transition: transform .27s ease;
+        box-shadow: 20px 0 60px rgba(0,0,0,.38);
+        background: linear-gradient(180deg, rgba(7, 29, 45, .97), rgba(4, 22, 36, .96));
+        border-right: 1px solid rgba(184, 225, 239, .17);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .mobile-scrim { position: fixed; z-index: 15; inset: 0; display: block; background: rgba(0, 9, 15, .65); opacity: 0; visibility: hidden; transition: .25s ease; }
+      .mobile-scrim.open { opacity: 1; visibility: visible; }
+      .main { padding: 17px 15px 26px; }
+      .topbar { gap: 10px; }
+      .menu-btn { display: inline-flex; }
+      .subtle-btn { min-height: 35px; padding: 0 10px; font-size: 9px; }
+      .iceberg-section { margin-top: 27px; }
+      .stage-frame { min-height: 745px; padding: 27px 14px 19px; border-radius: 0; }
+      .scene-heading { padding: 0 3px; }
+      .eyebrow { gap: 7px; font-size: 8px; letter-spacing: .18em; }
+      .eyebrow::before, .eyebrow::after { width: 14px; }
+      .scene-heading h1 { margin: 13px 0 9px; font-size: clamp(30px, 8.5vw, 40px); }
+      .hero-description { max-width: 350px; font-size: 11px; }
+      .iceberg-visual { height: 390px; margin-top: 5px; }
+      .stage-svg { width: 100%; height: 100%; }
+      .level-marker { min-width: 119px; gap: 7px; padding: 8px 9px; border-radius: 10px; }
+      .level-marker.level-one { top: 20%; left: 52%; }
+      .level-marker.level-two { top: 65%; left: 38%; }
+      .marker-icon { width: 23px; height: 23px; flex-basis: 23px; border-radius: 7px; }
+      .marker-copy strong { font-size: 8px; }
+      .marker-copy small { font-size: 8px; }
+      .water-caption { top: 39.5%; left: 0; font-size: 7px; }
+      .stage-footer { align-items: flex-start; flex-direction: column; gap: 12px; padding: 13px 2px 0; }
+      .legend { gap: 12px; font-size: 8px; }
+      .progress-wrap { align-self: flex-end; font-size: 8px; }
+      .progress-track { width: 82px; }
+      .below-note { margin-top: 12px; font-size: 9px; }
+      .dialog { width: 100%; max-height: 92dvh; padding: 22px 19px 25px; border-radius: 17px; }
+      .dialog h2 { font-size: 25px; }
+      .dialog-body { font-size: 15px; line-height: 1.85; }
+    }
+    @media (max-width: 390px) {
+      .level-marker.level-one { left: 49%; }
+      .level-marker.level-two { left: 34%; }
+      .water-caption { display: none; }
+      .subtle-btn span { display: none; }
+      .subtle-btn { width: 36px; padding: 0; }
+      .scene-heading h1 { max-width: 315px; font-size: 32px; }
+      .stage-frame { min-height: 720px; padding-right: 11px; padding-left: 11px; }
+      .iceberg-visual { height: 365px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+
+
+    /* ENTRE CAMADAS 1.0 — exploração pelo iceberg e leitura aprofundada. */
+    .ice-top-hit:hover { fill: rgba(224, 250, 255, .08); stroke: rgba(239, 253, 255, .56); stroke-width: 3; }
+    .ice-bottom-hit:hover { fill: rgba(105, 205, 226, .06); stroke: rgba(126, 218, 237, .55); stroke-width: 3; }
+    .level-marker { isolation: isolate; }
+    .level-marker::before {
+      content: ""; position: absolute; z-index: -1; top: 50%; width: 22px; height: 1px;
+      background: linear-gradient(90deg, rgba(184, 232, 242, .08), rgba(184, 232, 242, .65));
+      transform: translateY(-50%);
+    }
+    .level-marker.level-one::before { right: 100%; }
+    .level-marker.level-two::before { right: 100%; background: linear-gradient(90deg, rgba(92, 191, 213, .08), rgba(92, 191, 213, .76)); }
+    .level-marker .marker-icon { transition: transform .25s ease, box-shadow .25s ease; }
+    .level-marker:hover:not(:disabled) .marker-icon { transform: scale(1.07); box-shadow: 0 0 0 5px rgba(113, 213, 232, .12); }
+    .stage-frame[data-progress="surface"] .level-marker.level-two:not([aria-disabled="true"]) { animation: marker-breathe 3.5s ease-in-out infinite; }
+    .stage-frame[data-progress="complete"] .ambient-glow { opacity: .88; }
+    .stage-frame.depth-awakening #iceBelow { filter: drop-shadow(0 0 18px rgba(91, 204, 226, .48)); animation: depth-awaken 1.35s ease-out; }
+    .stage-frame.depth-awakening .level-marker.level-two { animation: depth-marker-unlock 1.35s ease-out; }
+    .descent-overlay {
+      position: absolute; z-index: 9; inset: 0; display: grid; align-content: center; justify-items: center; gap: 10px;
+      padding: 24px; text-align: center; color: #eafaff; opacity: 0; visibility: hidden; pointer-events: none;
+      background: radial-gradient(ellipse at 50% 57%, rgba(19, 99, 128, .48), rgba(3, 22, 37, .88) 72%);
+      transition: opacity .24s ease, visibility .24s ease;
+    }
+    .descent-overlay .descent-kicker { color: #8fe0ee; font-size: 9px; font-weight: 800; letter-spacing: .24em; }
+    .descent-overlay strong { font: 400 clamp(27px, 4vw, 43px)/1.12 Georgia, "Times New Roman", serif; text-wrap: balance; }
+    .descent-overlay small { color: #a5c5d1; font-size: 11px; letter-spacing: .04em; }
+    .stage-frame.is-descending .descent-overlay { opacity: 1; visibility: visible; }
+    .stage-frame.is-descending .iceberg-visual { transform: translateY(-13px) scale(1.025); filter: brightness(.66) saturate(.82); transition: transform .65s cubic-bezier(.2,.75,.2,1), filter .65s ease; }
+    .stage-frame.is-descending .wave-motion { opacity: .12; transition: opacity .45s ease; }
+    .stage-frame.is-descending .scene-heading,
+    .stage-frame.is-descending .stage-footer,
+    .stage-frame.is-descending .below-note,
+    .stage-frame.is-descending .level-marker { opacity: .14; transition: opacity .35s ease; }
+    .stage-frame.is-descending .ambient-glow { opacity: 1; }
+    @keyframes marker-breathe { 0%,100% { box-shadow: 0 9px 28px rgba(0,12,20,.25), 0 0 0 0 rgba(102,211,231,0); } 50% { box-shadow: 0 9px 28px rgba(0,12,20,.25), 0 0 0 6px rgba(102,211,231,.10); } }
+    @keyframes depth-awaken { 0% { filter: drop-shadow(0 0 0 rgba(91,204,226,0)); } 35% { filter: drop-shadow(0 0 24px rgba(91,204,226,.72)); } 100% { filter: drop-shadow(0 0 18px rgba(91,204,226,.48)); } }
+    @keyframes depth-marker-unlock { 0%,100% { transform: translateY(0); } 35% { transform: translateY(-5px) scale(1.045); box-shadow: 0 0 0 8px rgba(102,211,231,.16); } }
+
+    /* Leitura: cabeçalho e ações permanecem estáveis; o conteúdo é que rola. */
+    .dialog { display: flex; flex-direction: column; overflow: hidden; }
+    .dialog { position: relative; }
+    .selection-tools {
+      position: absolute;
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      max-width: calc(100% - 24px);
+      padding: 5px;
+      border: 1px solid rgba(142, 214, 230, .35);
+      border-radius: 12px;
+      background: rgba(7, 30, 44, .97);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, .32);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+    }
+    .selection-tools[hidden] { display: none !important; }
+    .selection-tools button {
+      min-height: 36px;
+      padding: 0 11px;
+      border: 0;
+      border-radius: 8px;
+      color: #092b3b;
+      background: linear-gradient(110deg, #d8f5f9, #8bd8e8);
+      font: inherit;
+      font-size: 11px;
+      font-weight: 750;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .selection-tools button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+    .selection-tools button:disabled { opacity: .55; cursor: not-allowed; filter: saturate(.55); }
+    .selection-tools #selectionShareBtn {
+      color: #dff7fb; border: 1px solid rgba(145, 218, 233, .25);
+      background: rgba(105, 174, 194, .15);
+    }
+    :root[data-theme="light"] .selection-tools { background: rgba(245, 252, 255, .98); border-color: rgba(62, 138, 164, .28); box-shadow: 0 10px 30px rgba(35, 83, 104, .2); }
+    :root[data-theme="light"] .selection-tools button { color: #12394d; background: linear-gradient(110deg, #d8f5f9, #91dce9); }
+    :root[data-theme="light"] .selection-tools #selectionShareBtn { color: #174d61; border-color: rgba(62, 138, 164, .25); background: #e4f3f8; }
+    .share-card-dialog {
+      width: min(94vw, 610px); max-width: calc(100vw - 24px); max-height: min(92dvh, 900px);
+      margin: auto; padding: 18px; overflow: auto; color: var(--text);
+      border: 1px solid var(--line); border-radius: 20px; background: var(--panel-strong);
+      box-shadow: 0 24px 80px rgba(0, 8, 18, .42);
+    }
+    .share-card-dialog::backdrop { background: rgba(2, 13, 22, .72); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); }
+    .share-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 13px; }
+    .share-card-head h3 { margin: 0; color: var(--text); font: 400 22px/1.2 Georgia, 'Times New Roman', serif; }
+    .share-card-head p { margin: 5px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .share-card-close { flex: 0 0 auto; width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 50%; color: var(--text); background: transparent; cursor: pointer; }
+    .share-card-preview { display: grid; place-items: center; min-height: 160px; max-height: 60dvh; overflow: auto; padding: 9px; border: 1px solid var(--line); border-radius: 14px; background: rgba(0,0,0,.09); }
+    .share-card-preview img { display: block; width: auto; max-width: 100%; max-height: 56dvh; object-fit: contain; border-radius: 7px; box-shadow: 0 8px 30px rgba(0,0,0,.18); }
+    .share-card-hint { margin: 11px 2px 0; color: var(--muted); font-size: 10px; line-height: 1.55; }
+    .share-card-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+    .share-card-actions button { min-height: 42px; padding: 0 15px; border: 1px solid var(--line); border-radius: 10px; color: var(--text); background: rgba(255,255,255,.045); font-size: 11px; font-weight: 750; cursor: pointer; }
+    .share-card-actions button.primary { color: #082433; border-color: transparent; background: linear-gradient(110deg, #c8f3f8, #79d0e2); }
+    .share-card-actions button:disabled { opacity: .45; cursor: wait; }
+    :root[data-theme="light"] .share-card-dialog { color: #153d4e; border-color: rgba(62, 138, 164, .25); background: #f1f8fc; }
+    :root[data-theme="light"] .share-card-head h3 { color: #153d4e; }
+    :root[data-theme="light"] .share-card-head p, :root[data-theme="light"] .share-card-hint { color: #5f7d8c; }
+    :root[data-theme="light"] .share-card-actions button { color: #17475a; background: #e7f3f8; border-color: rgba(62, 138, 164, .25); }
+    :root[data-theme="light"] .share-card-actions button.primary { color: #082d40; background: linear-gradient(110deg, #c8f3f8, #79d0e2); }
+    :root[data-theme] .dialog[data-reader-contrast="high"] .markdown-content mark.reader-highlight { color: #071923; background: #f6df72; text-decoration: underline; text-decoration-thickness: 1px; }
+    @media (max-width: 420px) {
+      .selection-tools { gap: 4px; padding: 4px; }
+      .selection-tools button { min-height: 34px; padding: 0 8px; font-size: 10px; }
+      .share-card-dialog { padding: 14px; }
+      .share-card-actions button { flex: 1 1 auto; }
+    }
+    .dialog-top, .dialog-rule, .reader-toolbar, .reader-progress, .dialog-actions { flex-shrink: 0; }
+    /* Barra compacta: estimativa e configurações em uma linha; progresso em outra. */
+    .reader-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 7px; color: #8baab9; font-size: 10px; }
+    .reader-toolbar[hidden], .reader-progress[hidden] { display: none !important; }
+    .reading-estimate { letter-spacing: .02em; }
+    .font-size-control { display: inline-flex; align-items: center; gap: 8px; color: #8baab9; }
+    .font-size-control output { min-width: 40px; color: #bed9e3; text-align: center; font-size: 10px; font-variant-numeric: tabular-nums; }
+    .font-size-btn { display: grid; place-items: center; min-width: 35px; min-height: 35px; padding: 0 8px; color: #cce7ef; border: 1px solid rgba(151,215,230,.20); border-radius: 8px; background: rgba(255,255,255,.045); cursor: pointer; font-size: 12px; font-weight: 750; }
+    .font-size-btn:hover { border-color: rgba(135,219,237,.48); background: rgba(148,205,221,.11); }
+    .font-size-btn:disabled { opacity: .35; cursor: not-allowed; }
+    .reader-progress { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; color: #7897a7; font-size: 9px; font-variant-numeric: tabular-nums; }
+    .reader-progress-track { flex: 1; height: 3px; overflow: hidden; border-radius: 99px; background: rgba(133,190,208,.15); }
+    .reader-progress-track span { display: block; width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #369cb8, #a4e8f2); transition: width .12s linear; }
+    .dialog-body { flex: 1 1 auto; min-height: 0; width: 100%; overflow-y: auto; overscroll-behavior: contain; padding: 0 8px 18px 0; scrollbar-width: thin; scrollbar-color: rgba(111,177,198,.35) transparent; font-size: var(--reader-font-size, 17px); line-height: 1.92; }
+    .dialog-body::-webkit-scrollbar { width: 5px; }
+    .dialog-body::-webkit-scrollbar-thumb { border-radius: 8px; background: rgba(111,177,198,.30); }
+    .dialog-body.markdown-content { max-width: min(100%, 70ch); margin: 0 auto; }
+    .reading-article { width: 100%; }
+    .reading-article > :first-child { margin-top: 0; }
+    .reflection-panel {
+      margin: 2.5em 0 .7em;
+      padding: clamp(16px, 3vw, 22px);
+      border: 1px solid rgba(117, 199, 218, .22);
+      border-radius: 16px;
+      background: linear-gradient(145deg, rgba(63, 143, 164, .10), rgba(6, 29, 44, .23));
+    }
+    .reflection-kicker { color: #7ed2e1; font-size: 9px; font-weight: 800; letter-spacing: .17em; text-transform: uppercase; }
+    .reflection-panel h3 { margin: 9px 0 7px; color: #f0fbff; font: 400 21px/1.2 Georgia, 'Times New Roman', serif; }
+    .reflection-prompt { margin: 0 0 13px; color: #a8c1cc; font-size: 12px; line-height: 1.65; text-align: start; }
+    .reflection-label { display: block; margin-bottom: 7px; color: #c1d8e0; font-size: 10px; font-weight: 700; }
+    .reflection-note {
+      display: block; width: 100%; min-height: 112px; resize: vertical;
+      padding: 12px 13px; color: #e2f0f4; border: 1px solid rgba(151, 215, 230, .20);
+      border-radius: 11px; outline: none; background: rgba(2, 19, 31, .34);
+      font: inherit; font-size: 14px; line-height: 1.65;
+    }
+    .reflection-note::placeholder { color: #7593a2; }
+    .reflection-note:focus { border-color: rgba(113, 208, 229, .62); box-shadow: 0 0 0 3px rgba(84, 177, 200, .10); }
+    .reflection-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-top: 9px; color: #7f9eac; font-size: 9px; line-height: 1.5; }
+    .reflection-save-status { color: #7fc9d8; }
+    :root[data-theme="light"] .dialog:not([data-level="2"]) .reflection-panel { background: linear-gradient(145deg, rgba(114, 185, 207, .12), rgba(236, 247, 251, .82)); border-color: rgba(67, 141, 167, .24); }
+    :root[data-theme="light"] .dialog:not([data-level="2"]) .reflection-panel h3 { color: #214b61; }
+    :root[data-theme="light"] .dialog:not([data-level="2"]) .reflection-prompt { color: #55798b; }
+    :root[data-theme="light"] .dialog:not([data-level="2"]) .reflection-label { color: #315d72; }
+    :root[data-theme="light"] .dialog:not([data-level="2"]) .reflection-note { color: #21485e; border-color: rgba(69,132,159,.25); background: rgba(255,255,255,.72); }
+    :root[data-theme="light"] .dialog:not([data-level="2"]) .reflection-note::placeholder { color: #7a98a7; }
+    :root[data-theme="light"] .dialog:not([data-level="2"]) .reflection-foot { color: #668798; }
+    .dialog-actions { margin-top: 12px; }
+
+    :root[data-theme="light"] .level-marker::before { background: linear-gradient(90deg, rgba(50,125,153,.08), rgba(50,125,153,.55)); }
+    :root[data-theme="light"] .level-marker.level-two::before { background: linear-gradient(90deg, rgba(39,132,161,.08), rgba(39,132,161,.60)); }
+    :root[data-theme="light"] .stage-frame.depth-awakening #iceBelow { filter: drop-shadow(0 0 18px rgba(46, 157, 188, .38)); }
+    :root[data-theme="light"] .reader-toolbar,
+    :root[data-theme="light"] .font-size-control { color: #648799; }
+    :root[data-theme="light"] .font-size-control output { color: #315f76; }
+    :root[data-theme="light"] .font-size-btn { color: #285a73; border-color: rgba(69,132,159,.24); background: rgba(255,255,255,.60); }
+    :root[data-theme="light"] .font-size-btn:hover { border-color: rgba(44,132,168,.48); background: rgba(255,255,255,.88); }
+    :root[data-theme="light"] .reader-progress { color: #648799; }
+    :root[data-theme="light"] .reader-progress-track { background: rgba(70,132,158,.16); }
+    :root[data-theme="light"] .reader-progress-track span { background: linear-gradient(90deg, #368eae, #79cddd); }
+    :root[data-theme="light"] .descent-overlay { color: #eafaff; background: radial-gradient(ellipse at 50% 57%, rgba(13, 91, 121, .65), rgba(5, 33, 52, .93) 72%); }
+
+    /* Tablets: a coluna do acervo continua presente até a área ficar estreita. */
+    @media (max-width: 1024px) {
+      :root { --sidebar: 252px; }
+      .main { padding-right: clamp(18px, 3vw, 30px); padding-left: clamp(18px, 3vw, 30px); }
+      .stage-frame { min-height: clamp(690px, calc(100svh - 100px), 790px); }
+      .iceberg-visual { height: clamp(390px, 45vw, 500px); }
+    }
+    @media (max-width: 760px) {
+      body.sidebar-open { overflow: hidden; overscroll-behavior: none; }
+      .app { display: block; }
+      .sidebar {
+        position: fixed; inset: 0 auto 0 0; width: min(86vw, 330px);
+        height: 100vh; height: 100dvh; max-height: 100dvh; min-height: 0;
+        padding: max(22px, env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom));
+        transform: translateX(-105%); transition: transform .27s ease;
+        box-shadow: 20px 0 60px rgba(0,0,0,.34);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .mobile-scrim { position: fixed; z-index: 15; inset: 0; display: block; background: rgba(0, 9, 15, .58); opacity: 0; visibility: hidden; transition: .25s ease; }
+      .mobile-scrim.open { opacity: 1; visibility: visible; }
+      .main { padding: max(15px, env(safe-area-inset-top)) 16px calc(25px + env(safe-area-inset-bottom)); }
+      .topbar { gap: 10px; }
+      .menu-btn { display: inline-flex; width: 42px; min-height: 42px; }
+      .subtle-btn { min-height: 42px; padding: 0 12px; font-size: 10px; }
+      .subtle-btn svg { width: 16px; height: 16px; }
+      .iceberg-section { margin-top: clamp(18px, 4vh, 30px); }
+      .stage-frame { min-height: clamp(640px, calc(100svh - 115px), 760px); padding: 25px 13px 18px; }
+      .scene-heading { padding: 0 4px; }
+      .eyebrow { gap: 7px; font-size: 8px; letter-spacing: .18em; }
+      .eyebrow::before, .eyebrow::after { width: 14px; }
+      .scene-heading h1 { margin: 13px auto 9px; font-size: clamp(30px, 7.7vw, 40px); }
+      .hero-description { max-width: 440px; font-size: 12px; line-height: 1.65; }
+      .iceberg-visual { height: clamp(335px, 96vw, 405px); margin-top: 2px; }
+      .stage-svg { width: 100%; height: 100%; }
+      .level-marker { min-width: 125px; min-height: 48px; gap: 7px; padding: 8px 10px; border-radius: 11px; }
+      .level-marker.level-one { top: 20%; left: 52%; }
+      .level-marker.level-two { top: 65%; left: 38%; }
+      .marker-icon { width: 25px; height: 25px; flex-basis: 25px; border-radius: 8px; }
+      .marker-copy strong { font-size: 8px; }
+      .marker-copy small { font-size: 8px; }
+      .water-caption { top: 39.5%; left: 0; font-size: 7px; }
+      .stage-footer { align-items: flex-start; flex-direction: column; gap: 12px; padding: 13px 2px 0; }
+      .legend { gap: 12px; font-size: 9px; }
+      .progress-wrap { align-self: flex-end; font-size: 9px; }
+      .progress-track { width: 90px; }
+      .below-note { max-width: 480px; margin-top: 13px; font-size: 10px; }
+      .dialog-backdrop { align-items: center; overflow-y: auto; padding: max(10px, env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom)); }
+      .dialog { width: 100%; max-height: calc(100dvh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); padding: 17px 17px calc(16px + env(safe-area-inset-bottom)); border-radius: 17px; }
+      .dialog h2 { margin-top: 6px; font-size: clamp(23px, 6vw, 27px); }
+      .dialog-rule { margin: 13px 0; }
+      .dialog-body { font-size: var(--reader-font-size, 17px); line-height: 1.85; }
+      .reader-toolbar { gap: 8px; margin-bottom: 6px; font-size: 9px; }
+      .reader-settings > summary { width: 34px; height: 34px; }
+      .font-size-control { gap: 6px; }
+      .font-size-btn { min-width: 34px; min-height: 34px; }
+      .reader-progress { margin-bottom: 10px; }
+      .reader-progress-track, .reader-progress-track span { min-height: 3px; }
+      .reflection-panel { margin-top: 2em; padding: 15px; border-radius: 13px; }
+      .reflection-panel h3 { font-size: 19px; }
+      .reflection-note { min-height: 104px; font-size: 14px; }
+      /* Mantém a justificação também em telas estreitas, com hifenização em pt-BR. */
+      .markdown-content p, .markdown-content li {
+        text-align: justify;
+        text-align-last: start;
+        text-justify: inter-word;
+        -webkit-hyphens: auto;
+        hyphens: auto;
+      }
+      .dialog-actions { padding-top: 10px; background: transparent; }
+      .action-btn { min-height: 44px; }
+      .close-btn { width: 40px; height: 40px; flex-basis: 40px; }
+      .toast { right: 14px; bottom: calc(14px + env(safe-area-inset-bottom)); }
+    }
+    @media (max-width: 430px) {
+      .main { padding-right: 12px; padding-left: 12px; }
+      .top-actions { gap: 7px; }
+      .subtle-btn { width: 42px; padding: 0; }
+      .subtle-btn span { display: none; }
+      .stage-frame { padding-right: 9px; padding-left: 9px; }
+      .scene-heading h1 { max-width: 340px; font-size: clamp(29px, 8.2vw, 35px); }
+      .hero-description { max-width: 330px; font-size: 11px; }
+      .iceberg-visual { height: clamp(320px, 98vw, 370px); }
+      .level-marker { min-width: 116px; padding: 7px 8px; }
+      .level-marker.level-one { left: 49%; }
+      .level-marker.level-two { left: 34%; }
+      .water-caption { display: none; }
+      .legend { gap: 10px; font-size: 8px; }
+      .progress-wrap { font-size: 8px; }
+      .progress-track { width: 76px; }
+    }
+    @media (max-width: 360px) {
+      .main { padding-right: 9px; padding-left: 9px; }
+      .scene-heading h1 { font-size: 28px; }
+      .iceberg-visual { height: 315px; }
+      .level-marker { min-width: 108px; gap: 6px; padding: 6px 7px; }
+      .marker-icon { width: 22px; height: 22px; flex-basis: 22px; }
+      .marker-copy strong, .marker-copy small { font-size: 7px; }
+    }
+    @media (max-height: 620px) and (orientation: landscape) {
+      .main { padding-top: 9px; }
+      .iceberg-section { margin-top: 10px; }
+      .stage-frame { min-height: 0; padding-top: 14px; }
+      .scene-heading h1 { margin: 8px auto 6px; font-size: clamp(25px, 3.5vw, 31px); }
+      .hero-description { max-width: 540px; font-size: 10px; }
+      .iceberg-visual { height: clamp(220px, 55vh, 320px); margin-top: 0; }
+      .stage-footer { flex-direction: row; align-items: center; }
+      .below-note { margin-top: 8px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .stage-frame[data-progress="surface"] .level-marker.level-two:not([aria-disabled="true"]) { animation: none !important; }
+    }
+
+
+    /* A segunda camada muda para uma atmosfera submersa, independente do tema geral. */
+    .dialog[data-level="2"] {
+      color: #c6dfe8;
+      border-color: rgba(95, 195, 218, .25);
+      background: radial-gradient(ellipse at 50% 0%, rgba(33, 112, 139, .38), transparent 54%), linear-gradient(150deg, #0d3044, #071d2d 78%);
+      box-shadow: 0 28px 110px rgba(0, 8, 16, .58);
+    }
+    .dialog[data-level="2"] .dialog-kicker { color: #83d9e9; }
+    .dialog[data-level="2"] h2 { color: #f0fbff; }
+    .dialog[data-level="2"] .dialog-rule { background: linear-gradient(90deg, rgba(91, 201, 224, .52), transparent); }
+    .dialog[data-level="2"] .dialog-body { color: #c3dce5; }
+    .dialog[data-level="2"] .markdown-content h1,
+    .dialog[data-level="2"] .markdown-content h2,
+    .dialog[data-level="2"] .markdown-content h3 { color: #effaff; }
+    .dialog[data-level="2"] .markdown-content strong { color: #effaff; }
+    .dialog[data-level="2"] .markdown-content em { color: #d4edf4; }
+    .dialog[data-level="2"] .markdown-content a { color: #8de0ef; }
+    .dialog[data-level="2"] .markdown-content blockquote { color: #d4e9ef; border-left-color: #66c8dd; }
+    .dialog[data-level="2"] .markdown-content hr { border-top-color: rgba(142, 205, 220, .20); }
+    .dialog[data-level="2"] .markdown-content code { color: #d7f4fa; background: rgba(105, 200, 220, .14); }
+    .dialog[data-level="2"] .reader-toolbar,
+    .dialog[data-level="2"] .font-size-control { color: #8eafbd; }
+    .dialog[data-level="2"] .font-size-control output { color: #c4e0e8; }
+    .dialog[data-level="2"] .font-size-btn { color: #d5edf3; border-color: rgba(142, 205, 220, .24); background: rgba(255, 255, 255, .055); }
+    .dialog[data-level="2"] .reader-progress { color: #85a9b8; }
+    .dialog[data-level="2"] .reader-progress-track { background: rgba(139, 195, 211, .16); }
+    .dialog[data-level="2"] .reader-progress-track span { background: linear-gradient(90deg, #3a9fba, #a0eaf3); }
+    .dialog[data-level="2"] .close-btn { color: #c5e2eb; border-color: rgba(151, 215, 230, .20); background: rgba(255,255,255,.06); }
+    .dialog[data-level="2"] .action-btn { color: #c7e0e8; border-color: rgba(151, 215, 230, .23); background: rgba(255,255,255,.055); }
+    .dialog[data-level="2"] .action-btn.primary { color: #082433; border-color: transparent; background: linear-gradient(110deg, #c8f3f8, #79d0e2); }
+    :root[data-theme="light"] .dialog[data-level="2"] {
+      color: #c6dfe8; border-color: rgba(95, 195, 218, .25);
+      background: radial-gradient(ellipse at 50% 0%, rgba(33, 112, 139, .38), transparent 54%), linear-gradient(150deg, #0d3044, #071d2d 78%);
+      box-shadow: 0 28px 110px rgba(0, 8, 16, .58);
+    }
+    :root[data-theme="light"] .dialog[data-level="2"] .dialog-kicker { color: #83d9e9; }
+    :root[data-theme="light"] .dialog[data-level="2"] h2,
+    :root[data-theme="light"] .dialog[data-level="2"] .markdown-content h1,
+    :root[data-theme="light"] .dialog[data-level="2"] .markdown-content h2,
+    :root[data-theme="light"] .dialog[data-level="2"] .markdown-content h3,
+    :root[data-theme="light"] .dialog[data-level="2"] .markdown-content strong { color: #effaff; }
+    :root[data-theme="light"] .dialog[data-level="2"] .dialog-body { color: #c3dce5; }
+    :root[data-theme="light"] .dialog[data-level="2"] .markdown-content em { color: #d4edf4; }
+    :root[data-theme="light"] .dialog[data-level="2"] .markdown-content a { color: #8de0ef; }
+    :root[data-theme="light"] .dialog[data-level="2"] .markdown-content blockquote { color: #d4e9ef; border-left-color: #66c8dd; }
+    :root[data-theme="light"] .dialog[data-level="2"] .font-size-btn { color: #d5edf3; border-color: rgba(142, 205, 220, .24); background: rgba(255,255,255,.055); }
+    :root[data-theme="light"] .dialog[data-level="2"] .close-btn { color: #c5e2eb; border-color: rgba(151, 215, 230, .20); background: rgba(255,255,255,.06); }
+    :root[data-theme="light"] .dialog[data-level="2"] .action-btn { color: #c7e0e8; border-color: rgba(151, 215, 230, .23); background: rgba(255,255,255,.055); }
+    :root[data-theme="light"] .dialog[data-level="2"] .action-btn.primary { color: #082433; border-color: transparent; background: linear-gradient(110deg, #c8f3f8, #79d0e2); }
+
+
+
+
+    .visually-hidden { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important; clip: rect(0, 0, 0, 0) !important; white-space: nowrap !important; border: 0 !important; }
+
+    /* Acessibilidade e conforto de leitura — v1.2. */
+    .skip-link {
+      position: fixed; z-index: 1000; top: 10px; left: 10px;
+      padding: 11px 15px; border-radius: 9px; color: #06202b;
+      background: #dffaff; font-size: 13px; font-weight: 800;
+      transform: translateY(-160%); transition: transform .15s ease;
+    }
+    .skip-link:focus { transform: translateY(0); }
+    :focus-visible { outline: 3px solid #f0c96e !important; outline-offset: 3px !important; }
+    .dialog:focus { outline: none; }
+    .reader-toolbar { position: relative; }
+    .reader-settings { position: relative; flex: 0 0 auto; min-width: 0; margin-left: auto; }
+    .reader-settings > summary {
+      display: grid; place-items: center; width: 35px; height: 35px;
+      border: 1px solid rgba(151,215,230,.22); border-radius: 10px;
+      color: #c7e0e8; background: rgba(255,255,255,.045); cursor: pointer;
+      list-style: none;
+    }
+    .reader-settings > summary svg { width: 17px; height: 17px; }
+    .reader-settings > summary::-webkit-details-marker { display: none; }
+    .reader-settings-panel {
+      position: absolute; z-index: 80; top: calc(100% + 8px); right: 0;
+      display: grid; width: min(330px, calc(100vw - 52px));
+      grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px 16px;
+      padding: 15px; border: 1px solid rgba(151,215,230,.20);
+      border-radius: 13px; background: rgba(2, 17, 28, .97);
+      box-shadow: 0 16px 42px rgba(0,0,0,.28); backdrop-filter: blur(14px);
+    }
+    .reader-font-setting {
+      grid-column: 1 / -1; display: flex; align-items: center;
+      justify-content: space-between; gap: 12px; padding-bottom: 11px;
+      border-bottom: 1px solid rgba(151,215,230,.16);
+    }
+    .reader-font-setting > span { color: #c7e0e8; font-size: 11px; font-weight: 700; }
+    .reader-font-setting .font-size-control { color: #c7e0e8; }
+    .reader-font-setting .font-size-control output { color: #e5f5fa; }
+    .reader-setting { display: grid; gap: 6px; min-width: 0; }
+    .reader-setting label { color: #c7e0e8; font-size: 11px; font-weight: 700; }
+    .reader-setting select {
+      width: 100%; min-height: 40px; padding: 7px 34px 7px 10px;
+      border: 1px solid rgba(151,215,230,.28); border-radius: 8px;
+      color: #edfaff; background: #123246; font: inherit; font-size: 12px;
+    }
+    .contrast-setting {
+      display: flex; align-items: center; gap: 10px; min-height: 42px;
+      color: #e5f4f8; cursor: pointer; font-size: 11px;
+    }
+    .contrast-setting input { width: 18px; height: 18px; flex: 0 0 auto; accent-color: #3197b4; }
+    .contrast-setting span { display: grid; gap: 3px; }
+    .contrast-setting strong { font-size: 11px; }
+    .contrast-setting small { color: #a9c4cf; font-size: 10px; line-height: 1.4; }
+    .reader-reset-btn {
+      justify-self: start; align-self: center; min-height: 38px; padding: 0 11px;
+      border: 1px solid rgba(151,215,230,.24); border-radius: 8px;
+      color: #c9e4ec; background: rgba(255,255,255,.05); cursor: pointer; font: inherit; font-size: 10px;
+    }
+    .reader-settings-hint { grid-column: 1 / -1; margin: -3px 0 0; color: #91adba; font-size: 10px; line-height: 1.45; }
+    .dialog-body { line-height: var(--reader-line-height, 1.9); }
+    .dialog-body[data-reader-font="serif"] .reading-article { font-family: Georgia, "Times New Roman", serif; }
+    .dialog-body[data-reader-font="sans"] .reading-article { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    .reader-progress[role="progressbar"] { position: relative; }
+    .reader-progress-track { min-height: 5px; }
+    .reader-progress-track span { min-height: 5px; }
+    :root[data-theme="light"] .reader-settings > summary,
+    :root[data-theme="light"] .reader-reset-btn {
+      color: #254e63; border-color: rgba(69,132,159,.30); background: rgba(255,255,255,.78);
+    }
+    :root[data-theme="light"] .reader-settings-panel {
+      border-color: rgba(69,132,159,.25); background: rgba(235,247,252,.99);
+      box-shadow: 0 16px 42px rgba(31,82,104,.20);
+    }
+    :root[data-theme="light"] .reader-font-setting { border-bottom-color: rgba(69,132,159,.18); }
+    :root[data-theme="light"] .reader-font-setting > span { color: #234b60; }
+    :root[data-theme="light"] .reader-setting label,
+    :root[data-theme="light"] .contrast-setting { color: #234b60; }
+    :root[data-theme="light"] .reader-setting select {
+      color: #173d52; border-color: rgba(69,132,159,.32); background: #fff;
+    }
+    :root[data-theme="light"] .contrast-setting small,
+    :root[data-theme="light"] .reader-settings-hint { color: #557789; }
+    :root[data-theme="light"] .reader-reset-btn:hover { background: #fff; }
+
+    /* Contraste reforçado atua no painel de leitura sem alterar a identidade do iceberg. */
+    :root[data-theme] .dialog[data-reader-contrast="high"] {
+      color: #fff; border: 2px solid #d9f8ff;
+      background: #020b12 !important; background-image: none !important;
+      box-shadow: 0 25px 100px rgba(0,0,0,.7);
+    }
+    :root[data-theme] .dialog[data-reader-contrast="high"] .dialog-kicker,
+    :root[data-theme] .dialog[data-reader-contrast="high"] .reading-estimate,
+    :root[data-theme] .dialog[data-reader-contrast="high"] .reader-toolbar,
+    :root[data-theme] .dialog[data-reader-contrast="high"] .reader-progress,
+    :root[data-theme] .dialog[data-reader-contrast="high"] .dialog-body { color: #fff; }
+    :root[data-theme] .dialog[data-reader-contrast="high"] .dialog h2,
+    :root[data-theme] .dialog[data-reader-contrast="high"] .markdown-content h1,
+    :root[data-theme] .dialog[data-reader-contrast="high"] .markdown-content h2,
+    :root[data-theme] .dialog[data-reader-contrast="high"] .markdown-content h3,
+    :root[data-theme] .dialog[data-reader-contrast="high"] .markdown-content strong,
+    :root[data-theme] .dialog[data-reader-contrast="high"] .markdown-content em { color: #fff; }
+    :root[data-theme] .dialog[data-reader-contrast="high"] .markdown-content a { color: #9df2ff; text-decoration: underline; text-decoration-thickness: 2px; }
+    :root[data-theme] .dialog[data-reader-contrast="high"] .markdown-content blockquote { color: #fff; border-left: 3px solid #fff; background: #102936; }
+    :root[data-theme] .dialog[data-reader-contrast="high"] .markdown-content hr { border-top: 1px solid #9dbbc6; }
+    :root[data-theme] .dialog[data-reader-contrast="high"] .reflection-panel { border: 1px solid #d9f8ff; background: #091e2a; }
+    :root[data-theme] .dialog[data-reader-contrast="high"] .reflection-panel h3,
+    :root[data-theme] .dialog[data-reader-contrast="high"] .reflection-prompt,
+    :root[data-theme] .dialog[data-reader-contrast="high"] .reflection-label,
+    :root[data-theme] .dialog[data-reader-contrast="high"] .reflection-foot,
+    :root[data-theme] .dialog[data-reader-contrast="high"] .reflection-save-status { color: #fff; }
+    :root[data-theme] .dialog[data-reader-contrast="high"] .reflection-note {
+      color: #fff; border: 2px solid #d9f8ff; background: #000; caret-color: #fff;
+    }
+    :root[data-theme] .dialog[data-reader-contrast="high"] .reflection-note::placeholder { color: #d0e1e7; }
+    :root[data-theme] .dialog[data-reader-contrast="high"] .reader-settings > summary,
+    :root[data-theme] .dialog[data-reader-contrast="high"] .reader-reset-btn,
+    :root[data-theme] .dialog[data-reader-contrast="high"] .font-size-btn,
+    :root[data-theme] .dialog[data-reader-contrast="high"] .close-btn,
+    :root[data-theme] .dialog[data-reader-contrast="high"] .action-btn {
+      color: #fff; border: 1px solid #d9f8ff; background: #102936;
+    }
+    :root[data-theme] .dialog[data-reader-contrast="high"] .reader-settings-panel { border: 1px solid #d9f8ff; background: #071923; }
+    :root[data-theme] .dialog[data-reader-contrast="high"] .reader-setting label,
+    :root[data-theme] .dialog[data-reader-contrast="high"] .contrast-setting,
+    :root[data-theme] .dialog[data-reader-contrast="high"] .reader-settings-hint,
+    :root[data-theme] .dialog[data-reader-contrast="high"] .contrast-setting small { color: #fff; }
+    :root[data-theme] .dialog[data-reader-contrast="high"] .reader-setting select { color: #fff; border: 1px solid #d9f8ff; background: #000; }
+    :root[data-theme] .dialog[data-reader-contrast="high"] .action-btn.primary { color: #00131c; border-color: #fff; background: #e5fbff; }
+    :root[data-theme] .dialog[data-reader-contrast="high"] .reader-progress-track { background: #48616b; }
+    :root[data-theme] .dialog[data-reader-contrast="high"] .reader-progress-track span { background: #fff; }
+
+    @media (max-width: 520px) {
+      .reader-settings-panel { grid-template-columns: minmax(0, 1fr); gap: 11px; }
+      .reader-reset-btn { width: 100%; justify-self: stretch; }
+      .reader-settings-hint { grid-column: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation: none !important;
+        transition-duration: .01ms !important;
+        transition-delay: 0ms !important;
+      }
+    }
+
+  
+    /* Perfil e autenticação Firebase — v1.3.0. */
+    .profile-btn { gap: 7px; }
+    .profile-btn #profileButtonLabel { display: inline-block; max-width: 112px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .profile-avatar { display: inline-grid; place-items: center; width: 20px; height: 20px; flex: 0 0 20px; overflow: hidden; border-radius: 50%; color: var(--ice); background: rgba(125, 190, 208, .12); }
+    .profile-avatar svg { width: 15px; height: 15px; }
+    .profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .account-dialog {
+      width: min(92vw, 430px); max-width: calc(100vw - 24px); max-height: min(90dvh, 760px);
+      margin: auto; padding: 25px; overflow-y: auto; color: var(--text);
+      border: 1px solid var(--line); border-radius: 22px;
+      background: linear-gradient(145deg, var(--panel-strong), var(--panel));
+      box-shadow: 0 28px 100px rgba(0, 8, 16, .48);
+    }
+    .account-dialog::backdrop { background: rgba(2, 12, 20, .70); backdrop-filter: blur(8px); }
+    .account-dialog[open] { animation: account-enter .18s ease-out; }
+    @keyframes account-enter { from { opacity: 0; transform: translateY(8px) scale(.985); } to { opacity: 1; transform: none; } }
+    .account-dialog-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 17px; }
+    .account-brand-mark { display: grid; place-items: center; width: 39px; height: 39px; border-radius: 13px; color: #06202b; background: linear-gradient(145deg, #e8fbff, #65cde0); }
+    .account-brand-mark svg { width: 23px; height: 23px; }
+    .account-close { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 50%; color: var(--muted); background: transparent; font-size: 23px; cursor: pointer; }
+    .account-kicker { color: var(--cyan); font-size: 9px; font-weight: 800; letter-spacing: .19em; }
+    .account-dialog h2 { margin: 7px 0 8px; color: var(--text); font: 400 29px/1.12 Georgia, 'Times New Roman', serif; }
+    .account-intro { margin: 0 0 20px; color: var(--muted); font-size: 12px; line-height: 1.7; }
+    .account-google-btn, .account-secondary-btn, .account-primary-btn, .account-continue-btn {
+      display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 44px;
+      padding: 10px 14px; border: 1px solid var(--line); border-radius: 11px; cursor: pointer;
+      font: inherit; font-size: 12px; font-weight: 750; transition: filter .16s ease, transform .16s ease;
+    }
+    .account-google-btn { color: #20384a; background: #fff; border-color: rgba(0,0,0,.08); }
+    .account-google-btn svg { width: 18px; height: 18px; flex: 0 0 auto; }
+    .account-secondary-btn { color: var(--text); background: rgba(145, 205, 222, .08); }
+    .account-primary-btn { color: #082433; border-color: transparent; background: linear-gradient(110deg, #c8f3f8, #79d0e2); }
+    .account-continue-btn { color: var(--muted); background: transparent; border-color: transparent; }
+    .account-google-btn:hover, .account-secondary-btn:hover, .account-primary-btn:hover, .account-continue-btn:hover { filter: brightness(1.06); transform: translateY(-1px); }
+    .account-divider { display: flex; align-items: center; gap: 12px; margin: 17px 0; color: var(--muted-2); font-size: 10px; }
+    .account-divider::before, .account-divider::after { content: ''; height: 1px; flex: 1; background: var(--line); }
+    .account-text-btn, .account-back-btn { display: block; width: 100%; margin-top: 13px; padding: 6px; border: 0; color: var(--cyan); background: transparent; font: inherit; font-size: 11px; font-weight: 700; text-align: center; cursor: pointer; }
+    .account-back-btn { color: var(--muted); font-weight: 600; }
+    .account-visitor-note { margin: 18px 0 7px; padding: 12px 13px; color: var(--muted); border: 1px solid var(--line); border-radius: 11px; background: rgba(130, 180, 198, .055); font-size: 10px; line-height: 1.65; }
+    .account-privacy-note { margin: 17px 0 0; color: var(--muted-2); font-size: 9px; line-height: 1.55; text-align: center; }
+    .account-email-form[hidden], #accountGuestView[hidden], #accountSignedInView[hidden], .account-field[hidden] { display: none !important; }
+    .account-field { display: block; margin: 12px 0; }
+    .account-field > span { display: block; margin-bottom: 6px; color: var(--muted); font-size: 10px; font-weight: 700; }
+    .account-field input { width: 100%; min-height: 43px; padding: 10px 12px; color: var(--text); border: 1px solid var(--line); border-radius: 10px; outline: none; background: rgba(120, 170, 190, .07); font: inherit; font-size: 12px; }
+    .account-field input:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(105, 210, 230, .12); }
+    .account-field input::placeholder { color: var(--muted-2); }
+    .account-feedback { margin: 14px 0 0; padding: 10px 12px; border-radius: 10px; color: var(--muted); background: rgba(105, 180, 200, .09); font-size: 11px; line-height: 1.55; }
+    .account-feedback.error { color: #ffd0c9; background: rgba(170, 65, 55, .18); }
+    .account-feedback.success { color: #baf0d8; background: rgba(48, 145, 104, .16); }
+    .account-user-card { display: flex; align-items: center; gap: 12px; margin: 18px 0 12px; padding: 13px; border: 1px solid var(--line); border-radius: 13px; background: rgba(130, 180, 198, .055); }
+    .account-user-avatar { display: grid; place-items: center; width: 48px; height: 48px; flex: 0 0 48px; overflow: hidden; border-radius: 50%; color: var(--ice-bright); background: rgba(108, 181, 201, .18); font-size: 16px; font-weight: 800; }
+    .account-user-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .account-user-details { display: grid; min-width: 0; gap: 3px; }
+    .account-user-details strong { overflow-wrap: anywhere; color: var(--text); font-size: 13px; }
+    .account-user-details span { overflow-wrap: anywhere; color: var(--muted); font-size: 10px; }
+    .account-user-details small { color: var(--muted-2); font-size: 9px; }
+    .account-forgot-btn { margin: 5px 0 0; }
+    .account-primary-btn:disabled, .account-google-btn:disabled, .account-secondary-btn:disabled { cursor: wait; opacity: .65; }
+    @media (max-width: 390px) {
+      .profile-btn { width: 36px; padding: 0; }
+      .subtle-btn .profile-avatar { display: inline-grid; }
+      .account-dialog { padding: 21px 18px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .account-dialog[open] { animation: none; } }
+
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#mainContent">Pular para o conteúdo principal</a>
+  <div class="app">
+    <aside class="sidebar" id="sidebar" aria-label="Biblioteca de histórias" tabindex="-1" inert>
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 2.5 14.2 8l5.3-2.2-2.2 5.3 5.5 2.2-5.5 2.2 2.2 5.3-5.3-2.2L12 23l-2.2-6.2-5.3 2.2 2.2-5.3L1.2 11.5l5.5-2.2-2.2-5.3L9.8 6.2 12 2.5Z" fill="currentColor" opacity=".9"/><path d="M12 7v10M7 12h10" stroke="#dffaff" stroke-width="1.3" stroke-linecap="round"/></svg>
+        </div>
+        <div><div class="brand-name">ENTRE CAMADAS</div><div class="brand-sub">biblioteca de histórias</div></div>
+      </div>
+      <div class="side-label">Biblioteca</div>
+      <nav class="story-list" id="storyList" aria-label="Histórias disponíveis">
+        <!-- Itens preenchidos pelo JavaScript -->
+      </nav>
+      <div class="side-bottom">
+        <div class="side-note">
+          <div class="side-note-kicker">Uma leitura em profundidade</div>
+          <p>Cada história tem duas camadas. Leia primeiro o que está à superfície; depois, desça além do que os olhos alcançam.</p>
+        </div>
+        <div class="side-foot">BIBLIOTECA DE HISTÓRIAS · VERSÃO 1.3.0</div>
+      </div>
+    </aside>
+    <div class="mobile-scrim" id="mobileScrim"></div>
+
+    <main class="main" id="mainContent" tabindex="-1">
+      <header class="topbar">
+        <button class="menu-btn" id="menuToggle" type="button" aria-label="Abrir biblioteca" aria-controls="sidebar" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <div class="top-actions">
+          <button class="subtle-btn theme-toggle" id="themeToggle" type="button" aria-label="Ativar tema escuro" aria-pressed="false" title="Ativar tema escuro">
+            <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.6 8.6 0 1 0 20.2 15.1Z"/></svg>
+            <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+            <span id="themeToggleLabel">Tema escuro</span>
+          </button>
+          <button class="subtle-btn profile-btn" id="profileButton" type="button" aria-label="Abrir perfil" title="Perfil">
+            <span class="profile-avatar" id="profileAvatar" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.3"/><path d="M5.2 20a6.8 6.8 0 0 1 13.6 0"/></svg>
+            </span>
+            <span id="profileButtonLabel">Perfil</span>
+          </button>
+          <button class="subtle-btn" id="aboutBtn" aria-label="Como funciona esta leitura?">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M9.7 9a2.4 2.4 0 1 1 4.1 1.7c-1.1 1-1.8 1.2-1.8 2.8M12 17h.01" stroke-linecap="round"/></svg>
+            <span>Como funciona</span>
+          </button>
+        </div>
+      </header>
+
+      <section class="iceberg-section" aria-label="Painel interativo da história e do iceberg">
+        <div class="stage-frame" id="stageFrame" data-scene="0">
+          <header class="scene-heading" aria-labelledby="storyHeading">
+            <div class="eyebrow">Uma história, duas profundezas</div>
+            <h1 id="storyHeading" aria-live="polite" aria-atomic="true">Entre o visível e o oculto.</h1>
+            <p class="hero-description" id="storyDescription">Cada história começa na superfície. Escolha uma no acervo e descubra o que se revela nas profundezas.</p>
+          </header>
+          <div class="iceberg-visual">
+          <svg class="stage-svg" id="icebergSvg" viewBox="0 0 900 575" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Ilustração de um iceberg: a parte acima da água representa a superfície; a parte submersa representa as profundezas.">
+            <defs>
+              <linearGradient id="topIce" x1="0" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".42" stop-color="#dff7fb"/><stop offset="1" stop-color="#8ec8d7"/></linearGradient>
+              <linearGradient id="topShadow" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8dbbc8"/><stop offset="1" stop-color="#d8f7fc"/></linearGradient>
+              <linearGradient id="deepIce" x1="0" y1="0" x2="1" y2=".85"><stop offset="0" stop-color="#164e69"/><stop offset=".4" stop-color="#247c98"/><stop offset=".72" stop-color="#0d3b57"/><stop offset="1" stop-color="#061f35"/></linearGradient>
+              <linearGradient id="deepLight" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dcfbff" stop-opacity=".88"/><stop offset=".38" stop-color="#6bc4d8" stop-opacity=".48"/><stop offset="1" stop-color="#3289a5" stop-opacity=".05"/></linearGradient>
+              <linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9e7f1" stop-opacity=".26"/><stop offset=".12" stop-color="#4ba8c0" stop-opacity=".12"/><stop offset="1" stop-color="#082b45" stop-opacity=".05"/></linearGradient>
+              <filter id="softGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="23"/></filter>
+              <clipPath id="underClip"><rect x="0" y="232" width="900" height="343"/></clipPath>
+            </defs>
+            <ellipse class="ambient-glow" cx="470" cy="250" rx="235" ry="205" fill="#8bd9e9" opacity=".12" filter="url(#softGlow)"/>
+            <g opacity=".22" fill="#d5f3f8"><circle cx="130" cy="91" r="1.4"/><circle cx="730" cy="83" r="1.2"/><circle cx="790" cy="170" r="1.7"/><circle cx="225" cy="177" r="1"/><circle cx="643" cy="50" r="1.2"/><circle cx="84" cy="220" r="1.1"/></g>
+            <g class="ice-float" id="icebergArt">
+              <path id="iceBelow" d="M286 232 C330 226 352 224 384 229 L431 239 L481 225 L537 231 L590 233 L652 226 L690 232 C662 287 655 329 632 373 C610 417 587 463 552 532 L511 562 L462 539 L423 552 L386 511 L356 453 L330 397 L302 322 Z" fill="url(#deepIce)" stroke="#79c7d8" stroke-opacity=".26" stroke-width="2"/>
+              <path id="iceBelowLight" d="M382 232 L443 242 L480 226 L521 236 L548 281 L530 350 L503 417 L471 482 L438 541 L408 506 L385 445 L367 370 L354 307 Z" fill="url(#deepLight)" opacity=".72"/>
+              <path id="iceAbove" d="M285 233 L309 204 L337 185 L358 147 L383 122 L408 80 L434 57 L457 84 L481 105 L500 140 L527 158 L553 190 L588 207 L612 233 Z" fill="url(#topIce)" stroke="#effdff" stroke-opacity=".8" stroke-width="2"/>
+              <path d="M285 233 L309 204 L337 185 L358 147 L383 122 L408 80 L434 57 L440 113 L421 151 L402 186 L380 218 L365 233 Z" fill="url(#topShadow)" opacity=".72"/>
+              <path d="M434 57 L457 84 L481 105 L500 140 L527 158 L553 190 L588 207 L612 233 L507 233 L479 198 L463 161 L447 121 Z" fill="#f3fdff" opacity=".44"/>
+              <path class="crack" d="M434 83 L424 119 L439 144 L426 177 M478 115 L466 144 L484 172 L470 205 M524 164 L512 188 L534 212"/>
+              <path class="crack" d="M350 172 L372 184 L365 207 M393 127 L407 149 L394 169" opacity=".65"/>
+              <g clip-path="url(#underClip)">
+                <path class="deep-crack" d="M390 246 L421 289 L403 344 L429 394 L411 460 L442 526 M474 246 L459 295 L485 345 L457 393 L475 447 L455 514 M539 243 L525 285 L549 337 L526 383 L546 432 L521 483"/>
+                <path class="deep-crack" d="M324 285 L355 322 L342 365 L373 408 L358 449 M598 266 L578 311 L593 358 L566 408" opacity=".55"/>
+              </g>
+            </g>
+            <rect x="0" y="226" width="900" height="18" fill="url(#water)"/>
+            <g class="wave-motion"><path class="wave" d="M-30 230 C30 222 80 238 140 230 S250 222 310 230 S420 238 480 230 S590 222 650 230 S760 238 820 230 S930 222 990 230"/></g>
+            <g class="wave-motion reverse"><path class="wave wave-two" d="M-20 239 C40 232 95 246 155 239 S270 232 330 239 S445 246 505 239 S620 232 680 239 S795 246 855 239 S970 232 1030 239"/></g>
+            <g opacity=".7"><path d="M0 245 Q150 252 300 245 T600 245 T900 245" fill="none" stroke="#4baac2" stroke-opacity=".16" stroke-width="2"/></g>
+            <circle class="bubble" cx="265" cy="460" r="3"/><circle class="bubble b2" cx="650" cy="495" r="2.4"/><circle class="bubble b3" cx="710" cy="365" r="1.8"/><circle class="bubble b2" cx="215" cy="360" r="1.5"/>
+            <path class="ice-top-hit" id="topHit" aria-hidden="true" d="M285 233 L309 204 L337 185 L358 147 L383 122 L408 80 L434 57 L457 84 L481 105 L500 140 L527 158 L553 190 L588 207 L612 233 Z" tabindex="-1"/>
+            <path class="ice-bottom-hit" id="bottomHit" aria-hidden="true" d="M286 232 C330 226 352 224 384 229 L431 239 L481 225 L537 231 L590 233 L652 226 L690 232 C662 287 655 329 632 373 C610 417 587 463 552 532 L511 562 L462 539 L423 552 L386 511 L356 453 L330 397 L302 322 Z" tabindex="-1"/>
+          </svg>
+          <span class="visually-hidden" id="levelTwoHelp">O nível 2 é liberado após a conclusão do nível 1.</span>
+          <div class="water-caption" aria-hidden="true">linha da superfície</div>
+          <button class="level-marker level-one" id="levelOneBtn" type="button" aria-label="Abrir nível 1, à superfície" hidden>
+            <span class="marker-icon" id="levelOneIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg></span>
+            <span class="marker-copy"><strong>NÍVEL 1</strong><small id="levelOneSub">À superfície</small></span>
+          </button>
+          <button class="level-marker level-two" id="levelTwoBtn" type="button" aria-label="Abrir nível 2, nas profundezas" aria-describedby="levelTwoHelp" aria-disabled="true" hidden>
+            <span class="marker-icon" id="levelTwoIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>
+            <span class="marker-copy"><strong>NÍVEL 2</strong><small id="levelTwoSub">Profundezas · bloqueado</small></span>
+          </button>
+          </div>
+          <div class="stage-footer">
+          <div class="legend"><span><i></i> O que está visível</span><span><i class="deep-dot"></i> O que está oculto</span></div>
+          <div class="progress-wrap" id="progressWrap" hidden><span id="progressLabel">0 de 2 níveis concluídos</span><div class="progress-track"><div class="progress-fill" id="progressFill"></div></div></div>
+          </div>
+          <p class="below-note" id="belowNote"><strong>Nem tudo está à superfície.</strong> Cada história é um convite para olhar além do que aparece primeiro.</p>
+          <div class="descent-overlay" id="descentOverlay" aria-hidden="true">
+            <span class="descent-kicker">ENTRE CAMADAS</span>
+            <strong>Descendo às profundezas</strong>
+            <small>A superfície ficou para trás.</small>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="dialog-backdrop" id="dialogBackdrop" role="presentation" aria-hidden="true" inert>
+    <section class="dialog" id="readingDialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle" tabindex="-1">
+      <div class="dialog-top">
+        <div><div class="dialog-kicker" id="dialogKicker">NÍVEL 1 · À SUPERFÍCIE</div><h2 id="dialogTitle">A primeira camada</h2></div>
+        <button class="close-btn" id="closeDialog" type="button" aria-label="Fechar janela"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div class="dialog-rule"></div>
+      <div class="reader-toolbar" id="readerToolbar">
+        <span class="reading-estimate" id="readingEstimate">Leitura · estimativa</span>
+        <details class="reader-settings" id="readerSettings">
+          <summary aria-label="Abrir configurações de leitura" title="Configurações de leitura">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1a1.7 1.7 0 0 1-2.4 2.4l-.1-.1a1.7 1.7 0 0 0-2.9 1.2v.2a1.7 1.7 0 0 1-3.4 0v-.2a1.7 1.7 0 0 0-2.9-1.2l-.1.1a1.7 1.7 0 1 1-2.4-2.4l.1-.1a1.7 1.7 0 0 0-1.2-2.9H4a1.7 1.7 0 0 1 0-3.4h.2a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a1.7 1.7 0 1 1 2.4-2.4l.1.1a1.7 1.7 0 0 0 2.9-1.2V2a1.7 1.7 0 0 1 3.4 0v.2a1.7 1.7 0 0 0 2.9 1.2l.1-.1a1.7 1.7 0 1 1 2.4 2.4l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.2a1.7 1.7 0 0 1 0 3.4h-.2a1.7 1.7 0 0 0-1.2 2.9Z"/></svg>
+          </summary>
+          <div class="reader-settings-panel">
+            <div class="reader-font-setting">
+              <span id="readerFontLabel">Tamanho do texto</span>
+              <div class="font-size-control" role="group" aria-labelledby="readerFontLabel">
+                <button class="font-size-btn" id="fontDown" type="button" aria-label="Diminuir tamanho do texto" title="Diminuir texto">A−</button>
+                <output id="fontSizeOutput" aria-live="polite" aria-atomic="true">100%</output>
+                <button class="font-size-btn" id="fontUp" type="button" aria-label="Aumentar tamanho do texto" title="Aumentar texto">A+</button>
+              </div>
+            </div>
+            <div class="reader-setting">
+              <label for="readerTypeface">Tipo de letra</label>
+              <select id="readerTypeface">
+                <option value="sans">Sem serifa</option>
+                <option value="serif">Serifada</option>
+              </select>
+            </div>
+            <div class="reader-setting">
+              <label for="readerLineHeight">Espaçamento entre linhas</label>
+              <select id="readerLineHeight">
+                <option value="1.7">Compacto</option>
+                <option value="1.9">Confortável</option>
+                <option value="2.1">Amplo</option>
+                <option value="2.3">Muito amplo</option>
+              </select>
+            </div>
+            <label class="contrast-setting" for="readerHighContrast">
+              <input type="checkbox" id="readerHighContrast">
+              <span><strong>Contraste reforçado</strong><small>Destaca o texto e as referências.</small></span>
+            </label>
+            <button class="reader-reset-btn" id="readerSettingsReset" type="button">Restaurar preferências</button>
+            <p class="reader-settings-hint" id="readerSettingsHint">Suas preferências ficam salvas neste navegador.</p>
+          </div>
+        </details>
+      </div>
+      <div class="reader-progress" id="readerProgressBar" role="progressbar" aria-label="Progresso da leitura" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0 por cento lido">
+        <span id="readingProgressLabel">0% lido</span>
+        <div class="reader-progress-track"><span id="readingProgressFill"></span></div>
+      </div>
+      <div class="selection-tools" id="selectionTools" role="toolbar" aria-label="Ações do trecho selecionado" hidden>
+        <button id="selectionActionBtn" type="button">Destacar trecho</button>
+        <button id="selectionShareBtn" type="button" aria-label="Criar cartão com o trecho selecionado">Criar cartão</button>
+      </div>
+      <div class="dialog-body" id="dialogBody">
+        Este espaço receberá o texto da história. Por enquanto, ele demonstra como será a experiência de leitura em cada camada.
+        <div class="placeholder-quote">“O que vemos é apenas o começo daquilo que precisa ser compreendido.”</div>
+        Ao concluir esta etapa, o segundo nível será liberado neste navegador.
+      </div>
+      <div class="dialog-actions" id="dialogActions">
+        <button class="action-btn" id="cancelDialog" type="button">Voltar ao iceberg</button>
+        <button class="action-btn primary" id="completeLevelBtn" type="button">Concluir nível 1</button>
+      </div>
+    </section>
+  </div>
+  <dialog class="share-card-dialog" id="shareCardDialog" aria-labelledby="shareCardTitle">
+    <div class="share-card-head">
+      <div>
+        <h3 id="shareCardTitle">Seu cartão está pronto</h3>
+        <p>Uma imagem com o trecho escolhido e a identidade do Entre Camadas.</p>
+      </div>
+      <button class="share-card-close" id="shareCardClose" type="button" aria-label="Fechar prévia do cartão">×</button>
+    </div>
+    <div class="share-card-preview">
+      <img id="shareCardImage" alt="Prévia do cartão com o trecho selecionado" />
+    </div>
+    <p class="share-card-hint" id="shareCardHint">Você pode baixar a imagem ou compartilhar diretamente quando o navegador oferecer essa opção.</p>
+    <div class="share-card-actions">
+      <button id="shareCardDownload" type="button">Baixar imagem</button>
+      <button class="primary" id="shareCardShare" type="button" disabled>Compartilhar</button>
+    </div>
+  </dialog>
+  <dialog class="account-dialog" id="accountDialog" aria-label="Perfil do Entre Camadas">
+    <div class="account-dialog-head">
+      <div class="account-brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 2.5 14.2 8l5.3-2.2-2.2 5.3 5.5 2.2-5.5 2.2 2.2 5.3-5.3-2.2L12 23l-2.2-6.2-5.3 2.2 2.2-5.3L1.2 11.5l5.5-2.2-2.2-5.3L9.8 6.2 12 2.5Z" fill="currentColor" opacity=".9"/><path d="M12 7v10M7 12h10" stroke="#dffaff" stroke-width="1.3" stroke-linecap="round"/></svg>
+      </div>
+      <button class="account-close" id="accountClose" type="button" aria-label="Fechar perfil">×</button>
+    </div>
+
+    <section id="accountGuestView">
+      <div class="account-kicker">ENTRE CAMADAS</div>
+      <h2 id="accountDialogTitle">Seu perfil</h2>
+      <p class="account-intro">Você está navegando como visitante. Se quiser, pode criar um perfil para identificar sua conta no Entre Camadas.</p>
+      <button class="account-google-btn" id="accountGoogleButton" type="button">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z" transform="translate(0 4)"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.93c-.58 2.96-2.25 5.47-4.73 7.16l7.64 5.93c4.46-4.12 7.14-10.2 7.14-17.56Z"/><path fill="#FBBC05" d="M10.54 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.75-4.59l-7.98-6.2A23.9 23.9 0 0 0 0 24c0 3.87.93 7.53 2.56 10.78l7.98-6.19Z" transform="translate(0 4)"/><path fill="#34A853" d="M24 48c6.48 0 11.94-2.13 15.92-5.81l-7.64-5.93c-2.12 1.42-4.83 2.27-8.28 2.27-6.26 0-11.57-4.22-13.46-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48Z" transform="translate(0 -4)"/></svg>
+        Continuar com Google
+      </button>
+      <div class="account-divider"><span>ou</span></div>
+      <button class="account-secondary-btn" id="accountCreateEmailButton" type="button">Criar conta com e-mail</button>
+      <button class="account-text-btn" id="accountLoginEmailButton" type="button">Já tenho uma conta · Entrar</button>
+      <div class="account-visitor-note">Você também pode continuar sem conta. Nesta etapa, não registramos seu histórico individual de leitura. O Caderno de bordo e as marcações continuam salvos apenas neste navegador.</div>
+      <button class="account-continue-btn" id="accountContinueButton" type="button">Continuar como visitante</button>
+    </section>
+
+    <form id="accountEmailForm" class="account-email-form" hidden novalidate>
+      <div class="account-kicker" id="accountFormKicker">PERFIL ENTRE CAMADAS</div>
+      <h2 id="accountFormTitle">Criar conta</h2>
+      <p class="account-intro" id="accountFormDescription">Preencha os dados para criar seu perfil.</p>
+      <label class="account-field" id="accountNameField">
+        <span>Nome de exibição</span>
+        <input id="accountNameInput" name="name" type="text" maxlength="80" autocomplete="name" placeholder="Como gostaria de ser chamado?" />
+      </label>
+      <label class="account-field">
+        <span>E-mail</span>
+        <input id="accountEmailInput" name="email" type="email" autocomplete="email" inputmode="email" required placeholder="voce@exemplo.com" />
+      </label>
+      <label class="account-field">
+        <span>Senha</span>
+        <input id="accountPasswordInput" name="password" type="password" autocomplete="current-password" minlength="6" required placeholder="Mínimo de 6 caracteres" />
+      </label>
+      <label class="account-field" id="accountConfirmField" hidden>
+        <span>Confirmar senha</span>
+        <input id="accountConfirmInput" name="confirmPassword" type="password" autocomplete="new-password" minlength="6" placeholder="Digite a senha novamente" />
+      </label>
+      <button class="account-primary-btn" id="accountSubmitButton" type="submit">Criar conta</button>
+      <button class="account-text-btn account-forgot-btn" id="accountForgotButton" type="button" hidden>Esqueci minha senha</button>
+      <button class="account-back-btn" id="accountBackButton" type="button">Voltar às opções de perfil</button>
+    </form>
+
+    <section id="accountSignedInView" hidden>
+      <div class="account-kicker">PERFIL ENTRE CAMADAS</div>
+      <h2 id="accountSignedTitle">Você está conectado</h2>
+      <div class="account-user-card">
+        <div class="account-user-avatar" id="accountUserAvatar" aria-hidden="true"></div>
+        <div class="account-user-details">
+          <strong id="accountUserName">Membro</strong>
+          <span id="accountUserEmail"></span>
+          <small id="accountUserStatus"></small>
+        </div>
+      </div>
+      <p class="account-visitor-note">Sua conta identifica seu perfil. Nesta etapa, o histórico de leitura não é associado ao seu nome nem sincronizado. Caderno de bordo, marcações e preferências continuam neste navegador.</p>
+      <button class="account-secondary-btn" id="accountResendVerificationButton" type="button" hidden>Reenviar verificação de e-mail</button>
+      <button class="account-continue-btn" id="accountSignOutButton" type="button">Sair da conta</button>
+    </section>
+
+    <p class="account-feedback" id="accountFeedback" role="status" aria-live="polite" hidden></p>
+    <p class="account-privacy-note">Ao criar um perfil, seu nome de exibição, e-mail e identificador de conta são processados pelo Firebase. Nesta versão, leituras, marcações e reflexões não são associadas ao perfil. Antes de abrir o cadastro ao público, o Entre Camadas deverá apresentar um aviso de privacidade.</p>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // Tema: claro por padrão; escolha salva localmente neste navegador.
+    const themeToggle = document.getElementById('themeToggle');
+    const themeToggleLabel = document.getElementById('themeToggleLabel');
+    const themeColorMeta = document.getElementById('themeColorMeta');
+
+    function applyTheme(theme, save = true) {
+      const normalizedTheme = theme === 'dark' ? 'dark' : 'light';
+      document.documentElement.dataset.theme = normalizedTheme;
+      const isDark = normalizedTheme === 'dark';
+      themeToggle.setAttribute('aria-pressed', String(isDark));
+      themeToggle.setAttribute('aria-label', isDark ? 'Ativar tema claro' : 'Ativar tema escuro');
+      themeToggle.title = isDark ? 'Ativar tema claro' : 'Ativar tema escuro';
+      themeToggleLabel.textContent = isDark ? 'Tema claro' : 'Tema escuro';
+      themeColorMeta.setAttribute('content', isDark ? '#071a29' : '#eaf4f9');
+      if (save) {
+        try { localStorage.setItem('entre-camadas-theme', normalizedTheme); } catch (_) { /* preferência permanece nesta sessão */ }
+      }
+    }
+
+    applyTheme(document.documentElement.dataset.theme || 'light', false);
+    themeToggle.addEventListener('click', () => {
+      const currentTheme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+      applyTheme(currentTheme === 'light' ? 'dark' : 'light');
+    });
+
+    // O acervo é carregado de catalogo.json. Cada nível é buscado apenas quando o leitor o abre.
+    // Em sites de projeto do GitHub Pages, o site fica em /NOME-DO-REPOSITORIO/.
+    // Esta base evita que o navegador procure catalogo.json na raiz do domínio
+    // quando a URL é aberta sem a barra final.
+    function detectProjectBaseURL() {
+      const current = new URL(window.location.href);
+      if (current.protocol === 'file:' || current.protocol === 'content:') return new URL('.', current);
+
+      if (current.hostname.toLowerCase().endsWith('.github.io')) {
+        const firstSegment = current.pathname.split('/').filter(Boolean)[0];
+        return new URL(firstSegment ? `/${firstSegment}/` : '/', current.origin);
+      }
+
+      let pathname = current.pathname;
+      if (!pathname.endsWith('/')) {
+        pathname = pathname.endsWith('.html')
+          ? pathname.slice(0, pathname.lastIndexOf('/') + 1)
+          : `${pathname}/`;
+      }
+      return new URL(pathname || '/', current.origin);
+    }
+
+    const PROJECT_BASE_URL = detectProjectBaseURL();
+    const projectFileURL = path => new URL(String(path).replace(/^\/+/, ''), PROJECT_BASE_URL).href;
+    const CATALOG_PATH = 'catalogo.json';
+    let stories = [];
+
+    const storyList = document.getElementById('storyList');
+    const heading = document.getElementById('storyHeading');
+    const description = document.getElementById('storyDescription');
+    const stageFrame = document.getElementById('stageFrame');
+    const appShell = document.querySelector('.app');
+    const mainContent = document.getElementById('mainContent');
+    const icebergSvg = document.getElementById('icebergSvg');
+    const levelOneBtn = document.getElementById('levelOneBtn');
+    const levelTwoBtn = document.getElementById('levelTwoBtn');
+    const progressWrap = document.getElementById('progressWrap');
+    const belowNote = document.getElementById('belowNote');
+    const levelOneSub = document.getElementById('levelOneSub');
+    const levelTwoSub = document.getElementById('levelTwoSub');
+    const levelOneIcon = document.getElementById('levelOneIcon');
+    const levelTwoIcon = document.getElementById('levelTwoIcon');
+    const progressLabel = document.getElementById('progressLabel');
+    const progressFill = document.getElementById('progressFill');
+    const dialogBackdrop = document.getElementById('dialogBackdrop');
+    const dialogKicker = document.getElementById('dialogKicker');
+    const dialogTitle = document.getElementById('dialogTitle');
+    const dialogBody = document.getElementById('dialogBody');
+    const completeLevelBtn = document.getElementById('completeLevelBtn');
+    const cancelDialog = document.getElementById('cancelDialog');
+    const toast = document.getElementById('toast');
+    const readingDialog = document.getElementById('readingDialog');
+    const readingEstimate = document.getElementById('readingEstimate');
+    const readerToolbar = document.getElementById('readerToolbar');
+    const readerProgress = document.querySelector('.reader-progress');
+    const readingProgressLabel = document.getElementById('readingProgressLabel');
+    const readingProgressFill = document.getElementById('readingProgressFill');
+    const fontDown = document.getElementById('fontDown');
+    const fontUp = document.getElementById('fontUp');
+    const fontSizeOutput = document.getElementById('fontSizeOutput');
+    const readerTypeface = document.getElementById('readerTypeface');
+    const readerLineHeight = document.getElementById('readerLineHeight');
+    const readerHighContrast = document.getElementById('readerHighContrast');
+    const readerSettingsReset = document.getElementById('readerSettingsReset');
+    const readerSettings = document.getElementById('readerSettings');
+    const readerProgressBar = document.getElementById('readerProgressBar');
+    const selectionTools = document.getElementById('selectionTools');
+    const selectionActionBtn = document.getElementById('selectionActionBtn');
+    const selectionShareBtn = document.getElementById('selectionShareBtn');
+    const shareCardDialog = document.getElementById('shareCardDialog');
+    const shareCardImage = document.getElementById('shareCardImage');
+    const shareCardHint = document.getElementById('shareCardHint');
+    const shareCardClose = document.getElementById('shareCardClose');
+    const shareCardDownload = document.getElementById('shareCardDownload');
+    const shareCardShare = document.getElementById('shareCardShare');
+    const closeDialogButton = document.getElementById('closeDialog');
+    const iceAbove = document.getElementById('iceAbove');
+    const iceBelow = document.getElementById('iceBelow');
+    const topHit = document.getElementById('topHit');
+    const bottomHit = document.getElementById('bottomHit');
+    let currentStory = null;
+    let openLevel = 1;
+    let dialogIsAbout = false;
+    let canCompleteCurrentLevel = false;
+    let dialogRequestToken = 0;
+    let toastTimer;
+    let depthTransitionActive = false;
+    let dialogOpener = null;
+    const READER_FONT_KEY = 'entre-camadas-reader-font-size';
+    const READER_FONT_MIN = 15;
+    const READER_FONT_MAX = 24;
+    let readerFontSize = 17;
+    try {
+      const savedFontSize = Number(localStorage.getItem(READER_FONT_KEY));
+      if (Number.isFinite(savedFontSize) && savedFontSize >= READER_FONT_MIN && savedFontSize <= READER_FONT_MAX) readerFontSize = savedFontSize;
+    } catch (_) { /* preferência permanece nesta sessão */ }
+
+    const READER_SETTINGS_KEY = 'entre-camadas-reader-settings';
+    const DEFAULT_READER_SETTINGS = { fontFamily: 'sans', lineHeight: '1.9', highContrast: false };
+    let readerSettingsState = { ...DEFAULT_READER_SETTINGS };
+    try {
+      const savedSettings = JSON.parse(localStorage.getItem(READER_SETTINGS_KEY) || 'null');
+      if (savedSettings && typeof savedSettings === 'object') {
+        if (['sans', 'serif'].includes(savedSettings.fontFamily)) readerSettingsState.fontFamily = savedSettings.fontFamily;
+        if (['1.7', '1.9', '2.1', '2.3'].includes(String(savedSettings.lineHeight))) readerSettingsState.lineHeight = String(savedSettings.lineHeight);
+        readerSettingsState.highContrast = savedSettings.highContrast === true;
+      }
+    } catch (_) { /* usa os padrões quando o armazenamento não estiver disponível */ }
+
+    const DEFAULT_ABOVE = 'M 285 233 L 309 204 L 337 185 L 358 147 L 383 122 L 408 80 L 434 57 L 457 84 L 481 105 L 500 140 L 527 158 L 553 190 L 588 207 L 612 233 Z';
+    const DEFAULT_BELOW = 'M286 232 C330 226 352 224 384 229 L431 239 L481 225 L537 231 L590 233 L652 226 L690 232 C662 287 655 329 632 373 C610 417 587 463 552 532 L511 562 L462 539 L423 552 L386 511 L356 453 L330 397 L302 322 Z';
+
+    // Mantém o progresso local por identificador da história.
+    const progressKey = (id, level) => `entre-camadas:${id}:nivel-${level}-concluido`;
+    const reflectionKey = (id, level) => `entre-camadas:${id}:nivel-${level}-reflexao`;
+    const highlightsKey = (id, level) => `entre-camadas:${id}:nivel-${level}-marcacoes`;
+    const sessionProgress = new Map();
+    function storageGet(key) {
+      try { return localStorage.getItem(key) ?? sessionProgress.get(key) ?? null; }
+      catch { return sessionProgress.get(key) ?? null; }
+    }
+    function storageSet(key, value) {
+      try { localStorage.setItem(key, value); sessionProgress.delete(key); return true; }
+      catch { sessionProgress.set(key, value); return false; }
+    }
+
+    // Marcações privadas: guardadas localmente e separadas por história e camada.
+    function getSavedHighlights(storyId, level) {
+      try {
+        const parsed = JSON.parse(storageGet(highlightsKey(storyId, level)) || '[]');
+        if (!Array.isArray(parsed)) return [];
+        return parsed.filter(item => item && typeof item.id === 'string' && Number.isInteger(item.start) && Number.isInteger(item.end) && item.start >= 0 && item.end > item.start && typeof item.text === 'string' && item.text.length > 0).slice(0, 250);
+      } catch { return []; }
+    }
+
+    function saveHighlights(storyId, level, items) {
+      return storageSet(highlightsKey(storyId, level), JSON.stringify(items.slice(0, 250)));
+    }
+
+    function createHighlightId() {
+      if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID();
+      return `hl-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+    }
+
+    function textOffsetAtPoint(root, container, offset) {
+      const range = document.createRange();
+      range.selectNodeContents(root);
+      range.setEnd(container, offset);
+      return range.toString().length;
+    }
+
+    function commonSuffixLength(a, b) {
+      let n = 0;
+      while (n < a.length && n < b.length && a[a.length - 1 - n] === b[b.length - 1 - n]) n++;
+      return n;
+    }
+
+    function commonPrefixLength(a, b) {
+      let n = 0;
+      while (n < a.length && n < b.length && a[n] === b[n]) n++;
+      return n;
+    }
+
+    function locateStoredHighlight(contentText, item) {
+      if (contentText.slice(item.start, item.end) === item.text) return { start: item.start, end: item.end };
+      const candidates = [];
+      let from = 0;
+      while (from < contentText.length) {
+        const position = contentText.indexOf(item.text, from);
+        if (position < 0) break;
+        const before = contentText.slice(Math.max(0, position - (item.prefix || '').length), position);
+        const after = contentText.slice(position + item.text.length, position + item.text.length + (item.suffix || '').length);
+        const score = commonSuffixLength(before, item.prefix || '') + commonPrefixLength(after, item.suffix || '');
+        candidates.push({ start: position, end: position + item.text.length, score });
+        from = position + 1;
+      }
+      if (candidates.length === 1) return candidates[0];
+      if (!candidates.length) return null;
+      candidates.sort((a, b) => b.score - a.score);
+      return candidates[0].score > candidates[1].score ? candidates[0] : null;
+    }
+
+    function wrapTextRange(root, start, end, highlightId) {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      const segments = [];
+      let total = 0;
+      let node;
+      while ((node = walker.nextNode())) {
+        const nodeStart = total;
+        const nodeEnd = nodeStart + node.nodeValue.length;
+        if (end > nodeStart && start < nodeEnd) {
+          segments.push({ node, localStart: Math.max(0, start - nodeStart), localEnd: Math.min(node.nodeValue.length, end - nodeStart) });
+        }
+        total = nodeEnd;
+        if (total >= end) break;
+      }
+      if (!segments.length) return false;
+      for (let i = segments.length - 1; i >= 0; i--) {
+        const segment = segments[i];
+        if (!segment.node.parentNode || segment.localEnd <= segment.localStart) continue;
+        let selectedNode = segment.node;
+        if (segment.localStart > 0) selectedNode = selectedNode.splitText(segment.localStart);
+        const selectedLength = segment.localEnd - segment.localStart;
+        if (selectedLength < selectedNode.nodeValue.length) selectedNode.splitText(selectedLength);
+        const mark = document.createElement('mark');
+        mark.className = 'reader-highlight';
+        mark.dataset.highlightId = highlightId;
+        mark.setAttribute('title', 'Trecho marcado');
+        selectedNode.parentNode.insertBefore(mark, selectedNode);
+        mark.appendChild(selectedNode);
+      }
+      return true;
+    }
+
+    function applySavedHighlights(article, storyId, level) {
+      if (!article) return;
+      const contentText = article.textContent;
+      const items = getSavedHighlights(storyId, level);
+      const located = [];
+      for (const item of items) {
+        const position = locateStoredHighlight(contentText, item);
+        if (position) located.push({ ...item, start: position.start, end: position.end });
+      }
+      located.sort((a, b) => a.start - b.start);
+      const nonOverlapping = [];
+      for (const item of located) {
+        const previous = nonOverlapping[nonOverlapping.length - 1];
+        if (!previous || item.start >= previous.end) nonOverlapping.push(item);
+      }
+      for (let i = nonOverlapping.length - 1; i >= 0; i--) {
+        const item = nonOverlapping[i];
+        wrapTextRange(article, item.start, item.end, item.id);
+      }
+      if (nonOverlapping.length !== items.length || nonOverlapping.some((item, index) => item.start !== items[index]?.start || item.end !== items[index]?.end)) {
+        saveHighlights(storyId, level, nonOverlapping);
+      }
+    }
+
+    function hideSelectionTools() {
+      selectionTools.hidden = true;
+      pendingHighlightAction = null;
+      selectionActionBtn.disabled = false;
+      selectionActionBtn.removeAttribute('title');
+    }
+
+    let pendingHighlightAction = null;
+    let selectionToolsTimer = null;
+
+    function updateSelectionTools() {
+      if (!dialogBackdrop.classList.contains('open') || dialogIsAbout || shareCardDialog.open) { hideSelectionTools(); return; }
+      if (selectionTools.contains(document.activeElement) && pendingHighlightAction) return;
+      const selection = window.getSelection();
+      const article = dialogBody.querySelector('.reading-article');
+      if (!selection || selection.isCollapsed || selection.rangeCount === 0 || !article) { hideSelectionTools(); return; }
+      const range = selection.getRangeAt(0);
+      if (!article.contains(range.startContainer) || !article.contains(range.endContainer)) { hideSelectionTools(); return; }
+      const rawText = range.toString();
+      const leading = (rawText.match(/^\s*/) || [''])[0].length;
+      const trailing = (rawText.match(/\s*$/) || [''])[0].length;
+      const text = rawText.trim();
+      if (!text) { hideSelectionTools(); return; }
+      const start = textOffsetAtPoint(article, range.startContainer, range.startOffset) + leading;
+      const end = textOffsetAtPoint(article, range.endContainer, range.endOffset) - trailing;
+      if (end <= start || article.textContent.slice(start, end) !== text) { hideSelectionTools(); return; }
+
+      const startElement = range.startContainer.nodeType === Node.ELEMENT_NODE ? range.startContainer : range.startContainer.parentElement;
+      const endElement = range.endContainer.nodeType === Node.ELEMENT_NODE ? range.endContainer : range.endContainer.parentElement;
+      const startMark = startElement?.closest('mark.reader-highlight');
+      const endMark = endElement?.closest('mark.reader-highlight');
+      const intersectingMarks = Array.from(article.querySelectorAll('mark.reader-highlight')).filter(mark => {
+        try { return range.intersectsNode(mark); } catch { return false; }
+      });
+      let action = 'add';
+      let highlightId = null;
+      let highlightBlocked = false;
+      const intersectingIds = [...new Set(intersectingMarks.map(mark => mark.dataset.highlightId).filter(Boolean))];
+      if (startMark && endMark && startMark.dataset.highlightId && startMark.dataset.highlightId === endMark.dataset.highlightId && intersectingIds.length === 1 && intersectingIds[0] === startMark.dataset.highlightId) {
+        action = 'remove';
+        highlightId = startMark.dataset.highlightId;
+      } else if (intersectingMarks.length) {
+        // A seleção ainda pode virar cartão, mas não pode criar uma marcação sobreposta.
+        highlightBlocked = true;
+        action = 'blocked';
+      }
+      const rect = range.getBoundingClientRect();
+      if (!rect || (!rect.width && !rect.height)) { hideSelectionTools(); return; }
+      pendingHighlightAction = {
+        action, highlightId, highlightBlocked, start, end, text,
+        prefix: article.textContent.slice(Math.max(0, start - 48), start),
+        suffix: article.textContent.slice(end, end + 48),
+        storyId: currentStory.id,
+        storyTitle: currentStory.title,
+        presentation: currentStory.short,
+        level: openLevel
+      };
+      selectionActionBtn.textContent = highlightBlocked ? 'Trecho já marcado' : (action === 'remove' ? 'Remover marcação' : 'Destacar trecho');
+      selectionActionBtn.disabled = highlightBlocked;
+      if (highlightBlocked) selectionActionBtn.title = 'Para alterar essa marcação, selecione somente o trecho destacado.';
+      else selectionActionBtn.removeAttribute('title');
+      selectionShareBtn.disabled = false;
+      selectionTools.hidden = false;
+      const dialogRect = readingDialog.getBoundingClientRect();
+      const bodyRect = dialogBody.getBoundingClientRect();
+      const toolsRect = selectionTools.getBoundingClientRect();
+      const margin = 12;
+      const left = Math.max(margin, Math.min(dialogRect.width - toolsRect.width - margin, rect.left - dialogRect.left + rect.width / 2 - toolsRect.width / 2));
+      const bodyTop = bodyRect.top - dialogRect.top + 4;
+      const bodyBottom = bodyRect.bottom - dialogRect.top - toolsRect.height - 6;
+      const below = rect.bottom - dialogRect.top + 8;
+      const above = rect.top - dialogRect.top - toolsRect.height - 8;
+      let top = below <= bodyBottom ? below : above >= bodyTop ? above : Math.max(bodyTop, Math.min(bodyBottom, below));
+      top = Math.max(bodyTop, Math.min(bodyBottom, top));
+      selectionTools.style.left = `${left}px`;
+      selectionTools.style.top = `${top}px`;
+    }
+
+    function performHighlightAction() {
+      const action = pendingHighlightAction;
+      if (!action || action.action === 'blocked' || !currentStory || action.storyId !== currentStory.id || action.level !== openLevel) return;
+      const items = getSavedHighlights(action.storyId, action.level);
+      if (action.action === 'remove') {
+        const remaining = items.filter(item => item.id !== action.highlightId);
+        saveHighlights(action.storyId, action.level, remaining);
+        dialogBody.querySelectorAll('mark.reader-highlight').forEach(mark => {
+          if (mark.dataset.highlightId !== action.highlightId) return;
+          const parent = mark.parentNode;
+          while (mark.firstChild) parent.insertBefore(mark.firstChild, mark);
+          mark.remove();
+          parent.normalize();
+        });
+        showToast('Marcação removida.');
+      } else {
+        const overlaps = items.some(item => action.start < item.end && action.end > item.start);
+        if (overlaps) { hideSelectionTools(); return; }
+        if (items.length >= 250) { hideSelectionTools(); showToast('Você atingiu o limite de 250 marcações nesta camada.'); return; }
+        items.push({ id: createHighlightId(), start: action.start, end: action.end, text: action.text, prefix: action.prefix, suffix: action.suffix, createdAt: Date.now() });
+        const persisted = saveHighlights(action.storyId, action.level, items);
+        const article = dialogBody.querySelector('.reading-article');
+        if (article) applySavedHighlights(article, action.storyId, action.level);
+        showToast(persisted ? 'Trecho marcado. A marcação ficará salva nesta história e camada.' : 'Trecho marcado nesta sessão. O navegador não permitiu salvar a marcação permanentemente.');
+      }
+      hideSelectionTools();
+      const selection = window.getSelection();
+      if (selection) selection.removeAllRanges();
+    }
+
+    let shareCardBlob = null;
+    let shareCardDataUrl = '';
+    let shareCardFilename = 'entre-camadas-cartao.png';
+    let shareCardDetails = null;
+
+    function wrapCanvasText(context, text, maxWidth) {
+      const words = String(text).replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
+      const lines = [];
+      let line = '';
+      words.forEach(word => {
+        const candidate = line ? `${line} ${word}` : word;
+        if (line && context.measureText(candidate).width > maxWidth) {
+          lines.push(line);
+          line = word;
+        } else line = candidate;
+      });
+      if (line) lines.push(line);
+      return lines;
+    }
+
+    function drawShareCard(quote, storyTitle, presentation, level) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1080;
+      canvas.height = 1350;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('Não foi possível preparar a imagem neste navegador.');
+      const deep = Number(level) === 2;
+      const bg = ctx.createLinearGradient(0, 0, 1080, 1350);
+      if (deep) {
+        bg.addColorStop(0, '#0b2b40');
+        bg.addColorStop(.55, '#0b4054');
+        bg.addColorStop(1, '#061b2b');
+      } else {
+        bg.addColorStop(0, '#f2fbff');
+        bg.addColorStop(.58, '#d9eff5');
+        bg.addColorStop(1, '#b9e0e9');
+      }
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Textura discreta e moldura inspiradas na identidade do projeto.
+      ctx.save();
+      ctx.globalAlpha = deep ? .11 : .16;
+      ctx.fillStyle = deep ? '#a8e6f0' : '#438ca0';
+      for (let y = 70; y < 1320; y += 38) {
+        for (let x = 66; x < 1020; x += 38) ctx.fillRect(x, y, 2, 2);
+      }
+      ctx.restore();
+      ctx.strokeStyle = deep ? 'rgba(181,232,242,.30)' : 'rgba(41,113,135,.28)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(38, 38, 1004, 1274);
+
+      const ink = deep ? '#e8f8fb' : '#123d50';
+      const muted = deep ? '#9dc6d2' : '#5b7f8e';
+      const accent = deep ? '#7ed7e7' : '#347f96';
+
+      // Pequeno símbolo geométrico da marca.
+      ctx.save();
+      ctx.translate(103, 112);
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 5;
+      ctx.lineCap = 'round';
+      for (let i = 0; i < 8; i++) {
+        ctx.save(); ctx.rotate((Math.PI * 2 * i) / 8);
+        ctx.beginPath(); ctx.moveTo(0, -8); ctx.lineTo(0, -28); ctx.stroke();
+        ctx.restore();
+      }
+      ctx.fillStyle = accent; ctx.beginPath(); ctx.arc(0, 0, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = ink;
+      ctx.font = '800 25px Arial, sans-serif';
+      ctx.fillText('ENTRE CAMADAS', 148, 108);
+      ctx.fillStyle = muted;
+      ctx.font = '500 16px Arial, sans-serif';
+      ctx.fillText('BIBLIOTECA DE HISTÓRIAS', 149, 137);
+
+      ctx.strokeStyle = deep ? 'rgba(172,224,236,.28)' : 'rgba(45,119,141,.25)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(82, 188); ctx.lineTo(998, 188); ctx.stroke();
+
+      const levelLabel = deep ? 'NÍVEL 2  ·  AS PROFUNDEZAS' : 'NÍVEL 1  ·  A SUPERFÍCIE';
+      ctx.font = '800 17px Arial, sans-serif';
+      const pillWidth = Math.min(470, ctx.measureText(levelLabel).width + 52);
+      ctx.fillStyle = deep ? 'rgba(126,215,231,.13)' : 'rgba(52,127,150,.10)';
+      ctx.strokeStyle = deep ? 'rgba(126,215,231,.32)' : 'rgba(52,127,150,.25)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.roundRect(82, 235, pillWidth, 48, 24); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = accent;
+      ctx.fillText(levelLabel, 106, 266);
+
+      const normalizedQuote = String(quote).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/\s+/g, ' ').trim();
+      let fontSize = 54;
+      let lines = [];
+      let lineHeight = 0;
+      for (; fontSize >= 34; fontSize -= 2) {
+        ctx.font = `400 ${fontSize}px Georgia, 'Times New Roman', serif`;
+        lines = wrapCanvasText(ctx, normalizedQuote, 850);
+        lineHeight = Math.round(fontSize * 1.38);
+        if (lines.length * lineHeight <= 585) break;
+      }
+      if (lines.length * lineHeight > 585) throw new Error('Esse trecho ficou longo demais para um cartão. Selecione uma passagem um pouco menor.');
+
+      ctx.fillStyle = deep ? 'rgba(126,215,231,.16)' : 'rgba(52,127,150,.15)';
+      ctx.font = '130px Georgia, Times New Roman, serif';
+      const quoteBlockHeight = lines.length * lineHeight;
+      const quoteTop = 410 + Math.max(0, (600 - quoteBlockHeight) / 2);
+      ctx.fillText('“', 78, quoteTop - 24);
+
+      ctx.fillStyle = ink;
+      ctx.font = `400 ${fontSize}px Georgia, 'Times New Roman', serif`;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      lines.forEach((line, index) => ctx.fillText(line, 92, quoteTop + index * lineHeight));
+
+      const dividerY = 1110;
+      ctx.strokeStyle = deep ? 'rgba(172,224,236,.28)' : 'rgba(45,119,141,.25)';
+      ctx.beginPath(); ctx.moveTo(82, dividerY); ctx.lineTo(998, dividerY); ctx.stroke();
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = muted;
+      ctx.font = '800 15px Arial, sans-serif';
+      ctx.fillText('HISTÓRIA', 84, 1155);
+      ctx.fillStyle = ink;
+      let titleSize = 34;
+      ctx.font = `400 ${titleSize}px Georgia, 'Times New Roman', serif`;
+      while (ctx.measureText(storyTitle).width > 900 && titleSize > 23) {
+        titleSize -= 1;
+        ctx.font = `400 ${titleSize}px Georgia, 'Times New Roman', serif`;
+      }
+      ctx.fillText(storyTitle, 84, 1200);
+      // A apresentação vem do mesmo campo do catálogo exibido na biblioteca.
+      // Mantém uma alternativa institucional apenas quando a história não possui apresentação.
+      const storyPresentation = String(presentation || 'Uma história, duas profundezas')
+        .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '')
+        .replace(/\s+/g, ' ').trim();
+      ctx.fillStyle = muted;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      let presentationFont = 19;
+      let presentationLines = [];
+      for (; presentationFont >= 14; presentationFont--) {
+        ctx.font = `500 ${presentationFont}px Arial, sans-serif`;
+        presentationLines = wrapCanvasText(ctx, storyPresentation, 910);
+        if (presentationLines.length <= 3) break;
+      }
+      if (presentationLines.length > 3) {
+        presentationLines = presentationLines.slice(0, 3);
+        let last = presentationLines[2].replace(/[.,;:!?…-]+$/, '');
+        ctx.font = `500 ${presentationFont}px Arial, sans-serif`;
+        while (last && ctx.measureText(`${last}…`).width > 910) last = last.slice(0, -1).trimEnd();
+        presentationLines[2] = last ? `${last}…` : '…';
+      }
+      ctx.font = `500 ${presentationFont}px Arial, sans-serif`;
+      const presentationLineHeight = Math.round(presentationFont * 1.35);
+      presentationLines.forEach((line, index) => {
+        ctx.fillText(line, 84, 1230 + index * presentationLineHeight);
+      });
+      return canvas;
+    }
+
+    function openShareCardPreview() {
+      const action = pendingHighlightAction;
+      if (!action || !currentStory || action.storyId !== currentStory.id || action.level !== openLevel) return;
+      let canvas;
+      try {
+        canvas = drawShareCard(action.text, action.storyTitle, action.presentation, action.level);
+      } catch (error) {
+        showToast(error.message || 'Não foi possível criar o cartão.');
+        return;
+      }
+      shareCardDetails = { storyTitle: action.storyTitle, level: action.level };
+      shareCardFilename = `entre-camadas-${slugify(action.storyTitle)}-nivel-${action.level}.png`;
+      shareCardDataUrl = canvas.toDataURL('image/png');
+      shareCardBlob = null;
+      shareCardImage.src = shareCardDataUrl;
+      shareCardImage.alt = `Cartão compartilhável de ${action.storyTitle}, nível ${action.level}, com o trecho selecionado.`;
+      shareCardHint.textContent = 'Confira a prévia. Você pode salvar a imagem ou compartilhá-la pelo menu do seu dispositivo.';
+      shareCardShare.disabled = true;
+      shareCardShare.textContent = 'Preparando…';
+      hideSelectionTools();
+      const selection = window.getSelection();
+      if (selection) selection.removeAllRanges();
+      if (typeof shareCardDialog.showModal === 'function') shareCardDialog.showModal();
+      else shareCardDialog.setAttribute('open', '');
+      shareCardClose.focus();
+      canvas.toBlob(blob => {
+        shareCardBlob = blob;
+        shareCardShare.disabled = !blob;
+        shareCardShare.textContent = 'Compartilhar';
+        if (!blob) shareCardHint.textContent = 'O navegador não conseguiu preparar o arquivo. Você ainda pode tentar baixar a prévia.';
+      }, 'image/png');
+    }
+
+    function closeShareCardPreview() {
+      if (shareCardDialog.open && typeof shareCardDialog.close === 'function') shareCardDialog.close();
+      else shareCardDialog.removeAttribute('open');
+    }
+
+    async function shareGeneratedCard() {
+      if (!shareCardBlob || !shareCardDetails) return;
+      const file = new File([shareCardBlob], shareCardFilename, { type: 'image/png' });
+      if (typeof navigator.share !== 'function' || typeof navigator.canShare !== 'function' || !navigator.canShare({ files: [file] })) {
+        showToast('Este navegador não compartilha imagens diretamente. Use “Baixar imagem” e compartilhe pela galeria.');
+        return;
+      }
+      try {
+        await navigator.share({
+          files: [file],
+          title: `${shareCardDetails.storyTitle} — Entre Camadas`,
+          text: `Trecho de ${shareCardDetails.storyTitle}, ${shareCardDetails.level === 1 ? 'à superfície' : 'nas profundezas'}.`
+        });
+        showToast('Cartão compartilhado.');
+      } catch (error) {
+        if (error && error.name !== 'AbortError') showToast('Não foi possível abrir o compartilhamento neste momento.');
+      }
+    }
+
+    function downloadGeneratedCard() {
+      if (!shareCardDataUrl) return;
+      const link = document.createElement('a');
+      link.href = shareCardDataUrl;
+      link.download = shareCardFilename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      showToast('Cartão salvo como imagem PNG.');
+    }
+
+    const hasCompleted = (id, level) => storageGet(progressKey(id, level)) === 'true';
+    const hasCompletedOne = id => hasCompleted(id, 1);
+    const hasCompletedTwo = id => hasCompleted(id, 2);
+    const completedCount = id => Number(hasCompletedOne(id)) + Number(hasCompletedTwo(id));
+
+    function slugify(value) {
+      return String(value).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'historia';
+    }
+
+    function normalizeStory(entry, index, usedIds) {
+      if (!entry || typeof entry !== 'object' || Array.isArray(entry)) throw new Error(`O item ${index + 1} do catálogo não é um objeto válido.`);
+      const title = String(entry.titulo || entry.title || '').trim();
+      if (!title) throw new Error(`A história ${index + 1} não tem título. O título é o único metadado obrigatório.`);
+      let id = String(entry.id || slugify(title)).trim();
+      if (!/^[a-zA-Z0-9_-]+$/.test(id)) throw new Error(`O identificador de “${title}” deve conter apenas letras, números, hífens ou sublinhados.`);
+      if (usedIds.has(id)) throw new Error(`O identificador “${id}” está duplicado no catálogo. Cada história precisa de um identificador próprio.`);
+      usedIds.add(id);
+      return {
+        id,
+        title,
+        short: String(entry.apresentacao || entry.apresentação || entry.short || '').trim(),
+        description: String(entry.descricao || entry.descrição || entry.description || '').trim(),
+        nivel1: String(entry.nivel1 || entry.nivel_1 || entry.level1 || `livros/${id}/nivel-1.md`).trim(),
+        nivel2: String(entry.nivel2 || entry.nivel_2 || entry.level2 || `livros/${id}/nivel-2.md`).trim(),
+        above: typeof entry.iceberg?.acima === 'string' ? entry.iceberg.acima : DEFAULT_ABOVE,
+        below: typeof entry.iceberg?.abaixo === 'string' ? entry.iceberg.abaixo : DEFAULT_BELOW,
+        accent: typeof entry.iceberg?.cor === 'string' ? entry.iceberg.cor : '#8bd9e9',
+        _content: {}
+      };
+    }
+
+    async function loadCatalog() {
+      const catalogURL = projectFileURL(CATALOG_PATH);
+      const response = await fetch(catalogURL, { cache: 'no-cache' });
+      if (!response.ok) throw new Error(`Não foi possível abrir ${CATALOG_PATH} (HTTP ${response.status}). Endereço consultado: ${catalogURL}`);
+      const data = await response.json();
+      const entries = Array.isArray(data) ? data : (data && (data.historias || data.stories));
+      if (!Array.isArray(entries)) throw new Error('O catálogo precisa ser uma lista JSON de histórias.');
+      const usedIds = new Set();
+      stories = entries.map((entry, index) => normalizeStory(entry, index, usedIds));
+      renderStoryList();
+      updateProgress();
+      if (!stories.length) showCatalogMessage('Nenhuma história disponível no momento.');
+    }
+
+    function showCatalogMessage(message, isError = false) {
+      storyList.innerHTML = '';
+      const note = document.createElement('div');
+      note.className = `catalog-empty${isError ? ' catalog-error' : ''}`;
+      note.setAttribute('role', isError ? 'alert' : 'status');
+      note.textContent = message;
+      storyList.appendChild(note);
+    }
+
+    function syncIcebergAspect() {
+      icebergSvg.setAttribute('preserveAspectRatio', window.matchMedia('(max-width: 760px)').matches ? 'xMidYMid slice' : 'xMidYMid meet');
+    }
+    window.addEventListener('resize', () => {
+      syncIcebergAspect();
+      if (!currentStory) updateProgress();
+    });
+    syncIcebergAspect();
+
+    function renderStoryList() {
+      storyList.innerHTML = '';
+      if (!stories.length) {
+        showCatalogMessage('Nenhuma história disponível no momento.');
+        return;
+      }
+      stories.forEach(story => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.dataset.storyId = story.id;
+        button.className = 'story-item' + (currentStory && story.id === currentStory.id ? ' active' : '') + (completedCount(story.id) > 0 ? ' has-progress' : '');
+        if (currentStory && story.id === currentStory.id) button.setAttribute('aria-current', 'page');
+        button.innerHTML = `
+          <span class="story-dot" aria-hidden="true"></span>
+          <span class="story-copy"><span class="story-title"></span><span class="story-meta"></span></span>
+          <svg class="story-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-label="Leitura iniciada"><path d="m5 12 4 4L19 6"/></svg>`;
+        button.querySelector('.story-title').textContent = story.title;
+        const meta = button.querySelector('.story-meta');
+        if (story.short) meta.textContent = story.short;
+        else meta.hidden = true;
+        button.addEventListener('click', () => selectStory(story.id));
+        storyList.appendChild(button);
+      });
+    }
+
+    function selectStory(id) {
+      const next = stories.find(story => story.id === id);
+      if (!next) return;
+      currentStory = next;
+      heading.textContent = next.title;
+      description.textContent = next.description;
+      description.hidden = !next.description;
+      belowNote.innerHTML = '<strong>Nem toda história termina onde a água começa.</strong> Escolha uma das camadas do iceberg para explorar a narrativa.';
+      iceAbove.setAttribute('d', next.above);
+      iceBelow.setAttribute('d', next.below);
+      topHit.setAttribute('d', next.above);
+      bottomHit.setAttribute('d', next.below);
+      stageFrame.style.setProperty('--scene-accent', next.accent);
+      renderStoryList();
+      updateProgress();
+      closeSidebar();
+      requestAnimationFrame(() => {
+        // Não roubar o foco se o leitor já tiver aberto uma janela modal
+        // antes de este callback de seleção ser executado.
+        if (dialogBackdrop.classList.contains('open')) return;
+        if (window.matchMedia('(max-width: 760px)').matches) levelOneBtn.focus();
+        else storyList.querySelector(`[data-story-id="${CSS.escape(next.id)}"]`)?.focus();
+      });
+    }
+
+    function updateProgress() {
+      if (!currentStory) {
+        stageFrame.dataset.progress = 'empty';
+        levelOneBtn.hidden = true;
+        levelTwoBtn.hidden = true;
+        progressWrap.hidden = true;
+        progressFill.style.width = '0%';
+        progressLabel.textContent = 'Escolha uma história';
+        belowNote.innerHTML = window.matchMedia('(max-width: 760px)').matches
+          ? '<strong>Comece pelo acervo.</strong> Abra o menu no canto superior esquerdo e escolha uma história.'
+          : '<strong>Comece pelo acervo.</strong> Escolha uma história na biblioteca ao lado para revelar suas duas camadas.';
+        topHit.style.pointerEvents = 'none';
+        bottomHit.style.pointerEvents = 'none';
+        return;
+      }
+
+      levelOneBtn.hidden = false;
+      levelTwoBtn.hidden = false;
+      progressWrap.hidden = false;
+      topHit.style.pointerEvents = 'all';
+      bottomHit.style.pointerEvents = 'all';
+
+      const one = hasCompletedOne(currentStory.id);
+      const two = hasCompletedTwo(currentStory.id);
+      const count = Number(one) + Number(two);
+      stageFrame.dataset.progress = two ? 'complete' : one ? 'surface' : 'start';
+      if (two) {
+        belowNote.innerHTML = '<strong>Você explorou as duas camadas.</strong> A superfície revelou a história; as profundezas trouxeram uma nova maneira de compreendê-la.';
+      } else if (one) {
+        belowNote.innerHTML = '<strong>Antes de descer, faça uma pausa.</strong> O que você acredita estar escondido por trás desta história? A próxima camada apresenta uma interpretação possível.';
+      } else {
+        belowNote.innerHTML = '<strong>Comece pela superfície.</strong> Leia a história com atenção. Depois, a parte submersa do iceberg estará à sua espera.';
+      }
+      levelOneSub.textContent = one ? 'À superfície · concluído' : 'À superfície';
+      levelOneIcon.innerHTML = one
+        ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>'
+        : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg>';
+      levelTwoBtn.disabled = false;
+      levelTwoBtn.setAttribute('aria-disabled', String(!one));
+      const levelTwoHelp = document.getElementById('levelTwoHelp');
+      if (levelTwoHelp) levelTwoHelp.textContent = one
+        ? 'O nível 2 está disponível. Pressione Enter ou Espaço para abrir.'
+        : 'Conclua o nível 1 para liberar o nível 2.';
+      levelTwoSub.textContent = two ? 'Profundezas · concluído' : one ? 'Profundezas · disponível' : 'Profundezas · bloqueado';
+      levelTwoIcon.innerHTML = two
+        ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>'
+        : one
+          ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>'
+          : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>';
+      progressLabel.textContent = `${count} de 2 níveis concluídos`;
+      progressFill.style.width = `${count * 50}%`;
+    }
+
+    function safeContentURL(raw, sourcePath, allowMail = false) {
+      try {
+        const base = new URL(sourcePath, PROJECT_BASE_URL);
+        const resolved = new URL(raw, base);
+        const allowed = allowMail ? ['http:', 'https:', 'mailto:'] : ['http:', 'https:'];
+        return allowed.includes(resolved.protocol) ? resolved.href : null;
+      } catch { return null; }
+    }
+
+    function inlineMarkdown(text, sourcePath) {
+      const codeParts = [];
+      let value = String(text).replace(/`([^`]+)`/g, (_, code) => {
+        const token = `\u0000CODE${codeParts.length}\u0000`;
+        codeParts.push(`<code>${escapeHTML(code)}</code>`);
+        return token;
+      });
+
+      // Permite somente quebras de linha explícitas (<br>, <br/> ou <br />).
+      // Todo o restante do HTML continua escapado para manter o conteúdo seguro.
+      const breakParts = [];
+      const preserveBreak = () => {
+        const token = `\u0000BR${breakParts.length}\u0000`;
+        breakParts.push('<br>');
+        return token;
+      };
+      value = value.replace(/\u0000HARD_BREAK\u0000/g, preserveBreak);
+      value = value.replace(/<br\s*\/?>/gi, preserveBreak);
+
+      // Preserva somente pares <u>...</u> explícitos, sem liberar HTML arbitrário.
+      // O conteúdo interno continua passando pela formatação Markdown e pela escapagem.
+      const underlineParts = [];
+      value = value.replace(/<u>([\s\S]*?)<\/u>/gi, (_, content) => {
+        const token = underlineParts.length;
+        underlineParts.push({ open: `\u0000UOPEN${token}\u0000`, close: `\u0000UCLOSE${token}\u0000` });
+        return `${underlineParts[token].open}${content}${underlineParts[token].close}`;
+      });
+
+      value = escapeHTML(value);
+      value = value.replace(/!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)/g, (match, alt, rawUrl, title) => {
+        const url = safeContentURL(rawUrl, sourcePath, false);
+        return url ? `<img src="${escapeHTML(url)}" alt="${alt}"${title ? ` title="${escapeHTML(title)}"` : ''} loading="lazy">` : escapeHTML(alt);
+      });
+      value = value.replace(/\[([^\]]+)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)/g, (match, label, rawUrl, title) => {
+        const url = safeContentURL(rawUrl, sourcePath, true);
+        return url ? `<a href="${escapeHTML(url)}"${url.startsWith('http') ? ' target="_blank" rel="noopener noreferrer"' : ''}${title ? ` title="${escapeHTML(title)}"` : ''}>${label}</a>` : label;
+      });
+      value = value.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/__(.+?)__/g, '<strong>$1</strong>');
+      value = value.replace(/\*(.+?)\*/g, '<em>$1</em>').replace(/_(.+?)_/g, '<em>$1</em>');
+      value = value.replace(/~~(.+?)~~/g, '<del>$1</del>');
+      value = value.replace(/\u0000CODE(\d+)\u0000/g, (_, index) => codeParts[Number(index)] || '');
+      value = value.replace(/\u0000BR(\d+)\u0000/g, (_, index) => breakParts[Number(index)] || '');
+      value = value.replace(/\u0000UOPEN(\d+)\u0000/g, (_, index) => underlineParts[Number(index)]?.open.replace(/\u0000UOPEN\d+\u0000/, '<u>') || '');
+      value = value.replace(/\u0000UCLOSE(\d+)\u0000/g, (_, index) => underlineParts[Number(index)]?.close.replace(/\u0000UCLOSE\d+\u0000/, '</u>') || '');
+      return value;
+    }
+
+    // Retira os marcadores de quebra sem descartar os espaços finais antes de renderizar.
+    function markMarkdownHardBreak(rawLine) {
+      let value = rawLine;
+      const endsWithTwoSpaces = / {2,}$/.test(value);
+      const endsWithBackslash = /(^|[^\\])\\$/.test(value);
+      if (endsWithTwoSpaces) {
+        value = value.replace(/ {2,}$/, '');
+        return `${value}\u0000HARD_BREAK\u0000`;
+      }
+      if (endsWithBackslash) {
+        value = value.slice(0, -1);
+        return `${value}\u0000HARD_BREAK\u0000`;
+      }
+      return value;
+    }
+
+    // Renderizador Markdown leve, sem bibliotecas externas e sem permitir HTML arbitrário no texto.
+    function renderMarkdown(markdown, sourcePath) {
+      const lines = String(markdown).replace(/\r\n?/g, '\n').split('\n');
+      const output = [];
+      let paragraph = [];
+      let listType = null;
+      let codeLines = null;
+      let quoteLines = [];
+      const flushParagraph = () => { if (paragraph.length) { output.push(`<p>${inlineMarkdown(paragraph.join(' '), sourcePath)}</p>`); paragraph = []; } };
+      const closeList = () => { if (listType) { output.push(`</${listType}>`); listType = null; } };
+      const flushQuote = () => { if (quoteLines.length) { output.push(`<blockquote><p>${inlineMarkdown(quoteLines.join(' '), sourcePath)}</p></blockquote>`); quoteLines = []; } };
+
+      for (const rawLine of lines) {
+        const line = rawLine.trim();
+        const sourceLine = rawLine.replace(/^\s+/, '');
+        if (codeLines) {
+          if (/^```/.test(line)) { output.push(`<pre><code>${escapeHTML(codeLines.join('\n'))}</code></pre>`); codeLines = null; }
+          else codeLines.push(rawLine);
+          continue;
+        }
+        if (/^```/.test(line)) { flushParagraph(); closeList(); flushQuote(); codeLines = []; continue; }
+        const headingMatch = line.match(/^(#{1,6})\s+(.+)$/);
+        if (headingMatch) {
+          flushParagraph(); closeList(); flushQuote();
+          const level = Math.min(headingMatch[1].length + 1, 6);
+          output.push(`<h${level}>${inlineMarkdown(headingMatch[2], sourcePath)}</h${level}>`);
+          continue;
+        }
+        if (/^(---+|___+|\*\*\*+)$/.test(line)) { flushParagraph(); closeList(); flushQuote(); output.push('<hr>'); continue; }
+        if (/^>\s?/.test(line)) {
+          flushParagraph(); closeList();
+          quoteLines.push(markMarkdownHardBreak(sourceLine.replace(/^>\s?/, '')));
+          continue;
+        }
+        if (quoteLines.length) flushQuote();
+        const unordered = line.match(/^\s*[-*+]\s+(.+)$/);
+        const ordered = line.match(/^\s*\d+[.)]\s+(.+)$/);
+        if (unordered || ordered) {
+          flushParagraph(); flushQuote();
+          const wanted = unordered ? 'ul' : 'ol';
+          if (listType !== wanted) { closeList(); output.push(`<${wanted}>`); listType = wanted; }
+          output.push(`<li>${inlineMarkdown((unordered || ordered)[1], sourcePath)}</li>`);
+          continue;
+        }
+        if (!line) { flushParagraph(); closeList(); flushQuote(); continue; }
+        closeList();
+        paragraph.push(markMarkdownHardBreak(sourceLine));
+      }
+      flushParagraph(); closeList(); flushQuote();
+      if (codeLines) output.push(`<pre><code>${escapeHTML(codeLines.join('\n'))}</code></pre>`);
+      return output.join('\n');
+    }
+
+    async function fetchMarkdown(story, level) {
+      const cacheKey = `nivel${level}`;
+      if (story._content[cacheKey]) return story._content[cacheKey];
+      const path = level === 1 ? story.nivel1 : story.nivel2;
+      if (!path || path.split('/').includes('..') || path.startsWith('/') || /^https?:\/\//i.test(path)) {
+        throw new Error(`O caminho do arquivo do nível ${level} é inválido. Use um caminho relativo dentro do projeto.`);
+      }
+      const fileURL = projectFileURL(path);
+      const response = await fetch(fileURL, { cache: 'no-cache' });
+      if (!response.ok) throw new Error(`Não foi possível carregar “${path}” (HTTP ${response.status}). Endereço consultado: ${fileURL}`);
+      const text = await response.text();
+      if (!text.trim()) throw new Error(`O arquivo do nível ${level} está vazio: ${path}`);
+      story._content[cacheKey] = text;
+      return text;
+    }
+
+    function applyReaderFontSize(save = true) {
+      readerFontSize = Math.min(READER_FONT_MAX, Math.max(READER_FONT_MIN, readerFontSize));
+      dialogBody.style.setProperty('--reader-font-size', `${readerFontSize}px`);
+      fontSizeOutput.textContent = `${Math.round((readerFontSize / 17) * 100)}%`;
+      fontDown.disabled = readerFontSize <= READER_FONT_MIN;
+      fontUp.disabled = readerFontSize >= READER_FONT_MAX;
+      if (save) {
+        try { localStorage.setItem(READER_FONT_KEY, String(readerFontSize)); } catch (_) { /* preferência permanece nesta sessão */ }
+      }
+    }
+
+    function applyReaderPreferences(save = true) {
+      dialogBody.dataset.readerFont = readerSettingsState.fontFamily;
+      dialogBody.style.setProperty('--reader-line-height', readerSettingsState.lineHeight);
+      readingDialog.dataset.readerContrast = readerSettingsState.highContrast ? 'high' : 'normal';
+      readerTypeface.value = readerSettingsState.fontFamily;
+      readerLineHeight.value = readerSettingsState.lineHeight;
+      readerHighContrast.checked = readerSettingsState.highContrast;
+      readerHighContrast.setAttribute('aria-label', readerSettingsState.highContrast ? 'Desativar contraste reforçado' : 'Ativar contraste reforçado');
+      if (save) {
+        try { localStorage.setItem(READER_SETTINGS_KEY, JSON.stringify(readerSettingsState)); } catch (_) { /* preferência permanece nesta sessão */ }
+      }
+    }
+
+    function resetReaderPreferences() {
+      readerFontSize = 17;
+      readerSettingsState = { ...DEFAULT_READER_SETTINGS };
+      applyReaderFontSize();
+      applyReaderPreferences();
+      readerSettings.open = false;
+      showToast('Preferências de leitura restauradas.');
+    }
+
+    function updateReadingProgress() {
+      const article = dialogBody.querySelector('.reading-article');
+      let maxScroll;
+      if (article) {
+        const bodyRect = dialogBody.getBoundingClientRect();
+        const articleRect = article.getBoundingClientRect();
+        const articleBottom = dialogBody.scrollTop + (articleRect.bottom - bodyRect.top);
+        maxScroll = Math.max(0, articleBottom - dialogBody.clientHeight);
+      } else {
+        maxScroll = dialogBody.scrollHeight - dialogBody.clientHeight;
+      }
+      const percent = maxScroll <= 1 ? 100 : Math.min(100, Math.max(0, Math.round((dialogBody.scrollTop / maxScroll) * 100)));
+      readingProgressFill.style.width = `${percent}%`;
+      readingProgressLabel.textContent = maxScroll <= 1 ? 'Texto completo visível' : percent === 100 ? 'Leitura concluída' : `${percent}% lido`;
+      readerProgressBar.setAttribute('aria-valuenow', String(percent));
+      readerProgressBar.setAttribute('aria-valuetext', maxScroll <= 1 ? 'Texto completo visível' : `${percent} por cento lido`);
+    }
+
+    function setReadingEstimate(markdown) {
+      const words = String(markdown).replace(/[#>*_`~|()[\]{}]/g, ' ').trim().split(/\s+/).filter(Boolean).length;
+      const minutes = Math.max(1, Math.ceil(words / 200));
+      readingEstimate.textContent = `Aproximadamente ${minutes} min de leitura`;
+    }
+
+    function renderReflectionPanel(story, level) {
+      const savedNote = storageGet(reflectionKey(story.id, level)) || '';
+      const prompt = level === 1
+        ? 'O que mais chamou sua atenção na narrativa? Há algum detalhe que parece esconder algo além do que foi apresentado?'
+        : 'Que relações você percebe entre a história, a interpretação e as referências apresentadas nesta camada?';
+      return `
+        <section class="reflection-panel" aria-labelledby="reflectionTitle">
+          <div class="reflection-kicker">Caderno de bordo · nível ${level}</div>
+          <h3 id="reflectionTitle">O que ficou desta leitura?</h3>
+          <p class="reflection-prompt" id="reflectionPrompt">${prompt}</p>
+          <label class="reflection-label" for="reflectionNote">Suas anotações</label>
+          <textarea class="reflection-note" id="reflectionNote" maxlength="5000" rows="4" aria-describedby="reflectionPrompt reflectionSaveStatus" placeholder="Registre uma pergunta, percepção ou conexão que surgiu durante a leitura.">${escapeHTML(savedNote)}</textarea>
+          <div class="reflection-foot">
+            <span class="reflection-save-status" id="reflectionSaveStatus" aria-live="polite">${savedNote ? 'Anotação recuperada neste navegador.' : 'Suas anotações ficam salvas neste navegador.'}</span>
+            <span>Não é enviada nem compartilhada.</span>
+          </div>
+        </section>`;
+    }
+
+    let reflectionSaveTimer = null;
+
+    function saveReflectionNow() {
+      const field = document.getElementById('reflectionNote');
+      if (!field || !currentStory || dialogIsAbout) return;
+      if (reflectionSaveTimer) {
+        clearTimeout(reflectionSaveTimer);
+        reflectionSaveTimer = null;
+      }
+      const persisted = storageSet(reflectionKey(currentStory.id, openLevel), field.value);
+      const status = document.getElementById('reflectionSaveStatus');
+      if (status) {
+        status.textContent = persisted
+          ? 'Salvo neste navegador.'
+          : 'Salvo apenas durante esta sessão; o armazenamento local está indisponível.';
+      }
+    }
+
+    function scheduleReflectionSave() {
+      const status = document.getElementById('reflectionSaveStatus');
+      if (status) status.textContent = 'Salvando…';
+      if (reflectionSaveTimer) clearTimeout(reflectionSaveTimer);
+      reflectionSaveTimer = window.setTimeout(saveReflectionNow, 500);
+    }
+
+    function animateDepthAwakening() {
+      stageFrame.classList.remove('depth-awakening');
+      void stageFrame.offsetWidth;
+      stageFrame.classList.add('depth-awakening');
+      window.setTimeout(() => stageFrame.classList.remove('depth-awakening'), 1450);
+    }
+
+    async function runDescentTransition() {
+      if (depthTransitionActive) return false;
+      depthTransitionActive = true;
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      stageFrame.classList.add('is-descending');
+      if (!reducedMotion) await new Promise(resolve => window.setTimeout(resolve, 720));
+      stageFrame.classList.remove('is-descending');
+      depthTransitionActive = false;
+      return true;
+    }
+
+    async function openDialog(level, opener = document.activeElement) {
+      toast.classList.remove('show');
+      dialogOpener = opener && typeof opener.focus === 'function' ? opener : null;
+      if (!currentStory) { showToast('Escolha uma história no acervo para começar.'); return; }
+      if (depthTransitionActive) return;
+      openLevel = level;
+      dialogIsAbout = false;
+      canCompleteCurrentLevel = false;
+      if (level === 2 && !hasCompletedOne(currentStory.id)) { showToast('Conclua o nível 1 para liberar esta camada.'); return; }
+
+      const story = currentStory;
+      if (level === 2) {
+        const transitioned = await runDescentTransition();
+        if (!transitioned || !currentStory || currentStory.id !== story.id) return;
+      }
+      const requestToken = ++dialogRequestToken;
+      const done = hasCompleted(story.id, level);
+      appShell.inert = true;
+      dialogBackdrop.inert = false;
+      dialogBackdrop.removeAttribute('aria-hidden');
+      dialogBackdrop.classList.add('open');
+      document.body.style.overflow = 'hidden';
+      completeLevelBtn.hidden = true;
+      completeLevelBtn.disabled = true;
+      completeLevelBtn.textContent = `Concluir nível ${level}`;
+      cancelDialog.textContent = 'Voltar ao iceberg';
+      readerToolbar.hidden = false;
+      readerProgress.hidden = false;
+      dialogKicker.textContent = level === 1 ? 'NÍVEL 1 · À SUPERFÍCIE' : 'NÍVEL 2 · ABAIXO DA SUPERFÍCIE';
+      dialogTitle.textContent = level === 1 ? story.title : `As profundezas de ${story.title}`;
+      readingDialog.dataset.level = String(level);
+      dialogBody.scrollTop = 0;
+      readingProgressFill.style.width = '0%';
+      readingProgressLabel.textContent = '0% lido';
+      readerProgressBar.setAttribute('aria-valuenow', '0');
+      readerProgressBar.setAttribute('aria-valuetext', '0 por cento lido');
+      dialogBody.classList.remove('markdown-content');
+      dialogBody.innerHTML = '<div class="reader-loading" role="status" aria-live="polite">Preparando sua leitura…</div>';
+      applyReaderFontSize(false);
+      applyReaderPreferences(false);
+      readerSettings.open = false;
+
+      try {
+        const markdown = await fetchMarkdown(story, level);
+        if (requestToken !== dialogRequestToken || !dialogBackdrop.classList.contains('open')) return;
+        dialogBody.classList.add('markdown-content');
+        dialogBody.innerHTML = `<article class="reading-article">${renderMarkdown(markdown, level === 1 ? story.nivel1 : story.nivel2)}</article>${renderReflectionPanel(story, level)}`;
+        applySavedHighlights(dialogBody.querySelector('.reading-article'), story.id, level);
+        hideSelectionTools();
+        setReadingEstimate(markdown);
+        canCompleteCurrentLevel = true;
+        requestAnimationFrame(() => requestAnimationFrame(updateReadingProgress));
+        completeLevelBtn.disabled = false;
+        completeLevelBtn.hidden = done;
+        if (done) {
+          cancelDialog.textContent = 'Fechar leitura';
+          completeLevelBtn.hidden = true;
+        }
+      } catch (error) {
+        if (requestToken !== dialogRequestToken) return;
+        dialogBody.innerHTML = `<div class="reader-error" role="alert">${escapeHTML(error.message)}<p>Verifique se o arquivo Markdown existe no caminho indicado pelo catálogo e se o site está sendo aberto por um servidor web (por exemplo, GitHub Pages).</p></div>`;
+        completeLevelBtn.hidden = true;
+        console.error(error);
+      }
+      closeDialogButton.focus();
+    }
+
+    function closeDialog() {
+      if (shareCardDialog.open) closeShareCardPreview();
+      if (!dialogIsAbout) saveReflectionNow();
+      dialogRequestToken++;
+      dialogBackdrop.classList.remove('open');
+      dialogBackdrop.setAttribute('aria-hidden', 'true');
+      dialogBackdrop.inert = true;
+      appShell.inert = false;
+      document.body.style.overflow = '';
+      dialogIsAbout = false;
+      canCompleteCurrentLevel = false;
+      hideSelectionTools();
+      cancelDialog.textContent = 'Voltar ao iceberg';
+      const target = dialogOpener && dialogOpener.isConnected && !dialogOpener.hidden ? dialogOpener : (currentStory ? levelOneBtn : menuToggle);
+      dialogOpener = null;
+      if (target && typeof target.focus === 'function') requestAnimationFrame(() => target.focus());
+    }
+
+    function completeOpenLevel() {
+      if (!currentStory || !canCompleteCurrentLevel || dialogIsAbout) return;
+      saveReflectionNow();
+      storageSet(progressKey(currentStory.id, openLevel), 'true');
+      updateProgress();
+      renderStoryList();
+      closeDialog();
+      if (openLevel === 1) {
+        animateDepthAwakening();
+        showToast('Nível 1 concluído. As profundezas foram reveladas.');
+      } else showToast('Nível 2 concluído. Você terminou esta história!');
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 3500);
+    }
+
+    // Se o SDK remoto do Firebase não carregar, informa o visitante em vez de deixar o botão sem resposta.
+    document.getElementById('profileButton')?.addEventListener('click', () => {
+      if (!window.entreCamadasAuthReady) {
+        showToast('O perfil ainda está carregando. Verifique sua conexão e tente novamente.');
+      }
+    });
+
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+    }
+
+    levelOneBtn.addEventListener('click', event => openDialog(1, event.currentTarget));
+    levelTwoBtn.addEventListener('click', event => openDialog(2, event.currentTarget));
+    topHit.addEventListener('click', () => openDialog(1, levelOneBtn));
+    bottomHit.addEventListener('click', () => openDialog(2, levelTwoBtn));
+    // Os botões HTML sobre o iceberg são os controles acessíveis por teclado; as áreas SVG ficam ocultas da árvore de acessibilidade.
+    document.getElementById('closeDialog').addEventListener('click', closeDialog);
+    cancelDialog.addEventListener('click', closeDialog);
+    completeLevelBtn.addEventListener('click', completeOpenLevel);
+    fontDown.addEventListener('click', () => { readerFontSize -= 1; applyReaderFontSize(); });
+    fontUp.addEventListener('click', () => { readerFontSize += 1; applyReaderFontSize(); });
+    readerTypeface.addEventListener('change', () => { readerSettingsState.fontFamily = readerTypeface.value === 'serif' ? 'serif' : 'sans'; applyReaderPreferences(); });
+    readerLineHeight.addEventListener('change', () => {
+      const value = String(readerLineHeight.value);
+      readerSettingsState.lineHeight = ['1.7', '1.9', '2.1', '2.3'].includes(value) ? value : '1.9';
+      applyReaderPreferences();
+    });
+    readerHighContrast.addEventListener('change', () => { readerSettingsState.highContrast = readerHighContrast.checked; applyReaderPreferences(); });
+    readerSettingsReset.addEventListener('click', resetReaderPreferences);
+    selectionActionBtn.addEventListener('click', performHighlightAction);
+    selectionShareBtn.addEventListener('click', openShareCardPreview);
+    shareCardClose.addEventListener('click', closeShareCardPreview);
+    shareCardDownload.addEventListener('click', downloadGeneratedCard);
+    shareCardShare.addEventListener('click', shareGeneratedCard);
+    shareCardDialog.addEventListener('click', event => {
+      if (event.target === shareCardDialog) closeShareCardPreview();
+    });
+    shareCardDialog.addEventListener('close', () => {
+      shareCardBlob = null;
+      shareCardDataUrl = '';
+      shareCardDetails = null;
+      shareCardImage.removeAttribute('src');
+      if (dialogBackdrop.classList.contains('open')) requestAnimationFrame(() => readingDialog.focus());
+    });
+    document.addEventListener('selectionchange', () => {
+      if (selectionToolsTimer) clearTimeout(selectionToolsTimer);
+      selectionToolsTimer = window.setTimeout(updateSelectionTools, 140);
+    });
+    dialogBody.addEventListener('scroll', () => { updateReadingProgress(); hideSelectionTools(); }, { passive: true });
+    dialogBody.addEventListener('input', event => {
+      if (event.target && event.target.id === 'reflectionNote') scheduleReflectionSave();
+    });
+    dialogBody.addEventListener('change', event => {
+      if (event.target && event.target.id === 'reflectionNote') saveReflectionNow();
+    });
+    window.addEventListener('pagehide', saveReflectionNow);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') saveReflectionNow();
+    });
+    dialogBackdrop.addEventListener('click', event => { if (event.target === dialogBackdrop) closeDialog(); });
+    document.addEventListener('keydown', event => {
+      if (shareCardDialog.open) return; // O diálogo nativo do cartão administra foco e Escape.
+      if (!dialogBackdrop.classList.contains('open')) return;
+      if (event.key === 'Escape') { event.preventDefault(); closeDialog(); return; }
+      if (event.key !== 'Tab') return;
+      const focusable = Array.from(readingDialog.querySelectorAll(
+        'button:not([disabled]), a[href], select:not([disabled]), textarea:not([disabled]), input:not([disabled]), summary, [tabindex]:not([tabindex="-1"])'
+      )).filter(element => !element.hidden && element.getAttribute('aria-hidden') !== 'true' && element.getClientRects().length > 0);
+      if (!focusable.length) { event.preventDefault(); readingDialog.focus(); return; }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && (document.activeElement === first || !readingDialog.contains(document.activeElement))) {
+        event.preventDefault(); last.focus();
+      } else if (!event.shiftKey && (document.activeElement === last || !readingDialog.contains(document.activeElement))) {
+        event.preventDefault(); first.focus();
+      }
+    });
+
+    document.getElementById('aboutBtn').addEventListener('click', (event) => {
+      dialogOpener = event.currentTarget;
+      dialogRequestToken++;
+      dialogIsAbout = true;
+      canCompleteCurrentLevel = false;
+      hideSelectionTools();
+      readerToolbar.hidden = true;
+      readerProgress.hidden = true;
+      readingDialog.dataset.level = 'about';
+      dialogKicker.textContent = 'COMO FUNCIONA';
+      dialogTitle.textContent = 'Uma leitura em duas camadas';
+      dialogBody.classList.remove('markdown-content');
+      dialogBody.innerHTML = `
+        <p>A proposta é organizar cada história como um iceberg. A parte acima da água representa o <strong>nível 1</strong>, que contém a obra literária. A parte submersa representa o <strong>nível 2</strong>, que contém a explicação da obra.</p>
+        <blockquote>Primeiro, leia a história. Depois, descubra o que está abaixo dela.</blockquote>
+        <p>O nível 2 só é liberado depois da conclusão do nível 1. A conclusão das camadas continua salva localmente neste navegador. Você pode utilizar o Entre Camadas como visitante ou criar um perfil opcional pelo botão de perfil, usando Google ou e-mail. Nesta versão, a conta ainda não sincroniza o progresso, o Caderno de bordo nem as marcações entre dispositivos.</p>
+        <p>Ao final de cada camada, o <strong>Caderno de bordo</strong> permite guardar suas próprias reflexões. As anotações ficam salvas neste navegador, separadas por história e por camada, e não são enviadas ao site.</p>
+        <p>Durante a leitura, selecione um trecho para destacá-lo ou criar um cartão compartilhável. As marcações ficam salvas neste navegador e são independentes para cada história e camada. Para remover uma marcação, selecione o trecho destacado e escolha <strong>Remover marcação</strong>. Os cartões são gerados no próprio navegador e podem ser baixados ou compartilhados.</p>
+        <p>As histórias são carregadas do arquivo <code>catalogo.json</code>, e cada nível é publicado em seu próprio arquivo Markdown.</p>`;
+      completeLevelBtn.hidden = true;
+      cancelDialog.textContent = 'Entendi';
+      appShell.inert = true;
+      dialogBackdrop.inert = false;
+      dialogBackdrop.removeAttribute('aria-hidden');
+      dialogBackdrop.classList.add('open');
+      document.body.style.overflow = 'hidden';
+      closeDialogButton.focus();
+    });
+
+    const sidebar = document.getElementById('sidebar');
+    const scrim = document.getElementById('mobileScrim');
+    const menuToggle = document.getElementById('menuToggle');
+    function syncSidebarAccessibility() {
+      const mobile = window.matchMedia('(max-width: 760px)').matches;
+      sidebar.inert = mobile && !sidebar.classList.contains('open');
+      mainContent.inert = mobile && sidebar.classList.contains('open');
+      scrim.setAttribute('aria-hidden', String(!mobile || !sidebar.classList.contains('open')));
+    }
+    function openSidebar() {
+      sidebar.inert = false;
+      sidebar.classList.add('open');
+      scrim.classList.add('open');
+      document.body.classList.add('sidebar-open');
+      menuToggle.setAttribute('aria-expanded', 'true');
+      menuToggle.setAttribute('aria-label', 'Fechar biblioteca');
+      if (window.matchMedia('(max-width: 760px)').matches) {
+        const firstStory = storyList.querySelector('button.story-item');
+        if (firstStory) requestAnimationFrame(() => firstStory.focus());
+      }
+      syncSidebarAccessibility();
+    }
+    function closeSidebar() {
+      sidebar.classList.remove('open');
+      scrim.classList.remove('open');
+      document.body.classList.remove('sidebar-open');
+      menuToggle.setAttribute('aria-expanded', 'false');
+      menuToggle.setAttribute('aria-label', 'Abrir biblioteca');
+      syncSidebarAccessibility();
+      if (window.matchMedia('(max-width: 760px)').matches && sidebar.contains(document.activeElement)) requestAnimationFrame(() => menuToggle.focus());
+    }
+    syncSidebarAccessibility();
+    window.addEventListener('resize', syncSidebarAccessibility);
+    menuToggle.addEventListener('click', () => sidebar.classList.contains('open') ? closeSidebar() : openSidebar());
+    scrim.addEventListener('click', closeSidebar);
+    document.addEventListener('keydown', event => {
+      if (!sidebar.classList.contains('open') || !window.matchMedia('(max-width: 760px)').matches || dialogBackdrop.classList.contains('open')) return;
+      if (event.key === 'Escape') { event.preventDefault(); closeSidebar(); return; }
+      if (event.key !== 'Tab') return;
+      const focusable = Array.from(sidebar.querySelectorAll('button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'))
+        .filter(element => !element.hidden && element.getClientRects().length > 0);
+      if (!focusable.length) { event.preventDefault(); sidebar.focus(); return; }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && (document.activeElement === first || !sidebar.contains(document.activeElement))) {
+        event.preventDefault(); last.focus();
+      } else if (!event.shiftKey && (document.activeElement === last || !sidebar.contains(document.activeElement))) {
+        event.preventDefault(); first.focus();
+      }
+    });
+    // Gestos touch para abrir/fechar a sidebar no celular.
+    // Abrir: iniciar perto da borda direita e arrastar para a esquerda.
+    // Fechar: iniciar dentro da sidebar e arrastar para a direita.
+    // Movimentos predominantemente verticais continuam sob controle do navegador.
+    (() => {
+      const MOBILE_QUERY = '(max-width: 760px)';
+      const OPEN_EDGE_INSET = 38;   // área interna à borda direita (evita a zona do gesto Voltar do Android)
+      const SYSTEM_EDGE_GUARD = 9;
+      const OPEN_DISTANCE = 62;
+      const CLOSE_DISTANCE = 68;
+      const AXIS_SLOPE = 1.25;
+      let gesture = null;
+      let suppressClickUntil = 0;
+
+      function isMobile() {
+        return window.matchMedia(MOBILE_QUERY).matches;
+      }
+
+      function isExcludedTarget(target) {
+        return !!(target && target.closest && target.closest(
+          'input, textarea, select, [contenteditable="true"], [data-no-swipe]'
+        ));
+      }
+
+      document.addEventListener('pointerdown', (event) => {
+        if (!isMobile() || event.pointerType !== 'touch' || event.isPrimary === false) return;
+        if (isExcludedTarget(event.target)) return;
+
+        const sidebarIsOpen = sidebar.classList.contains('open');
+        const x = event.clientX;
+        const y = event.clientY;
+        const viewportWidth = document.documentElement.clientWidth;
+        const sidebarRight = sidebar.getBoundingClientRect().right;
+
+        let mode = null;
+        if (!sidebarIsOpen) {
+          // Não usamos os primeiros pixels da borda: o Android pode reservá-los para Voltar.
+          const inRightEdgeZone = x >= viewportWidth - OPEN_EDGE_INSET && x <= viewportWidth - SYSTEM_EDGE_GUARD;
+          if (inRightEdgeZone) mode = 'open';
+        } else if (x <= sidebarRight + 4) {
+          mode = 'close';
+        }
+
+        if (!mode) return;
+        gesture = {
+          mode,
+          startX: x,
+          startY: y,
+          axis: null,
+          triggered: false,
+          pointerId: event.pointerId
+        };
+      }, { passive: true, capture: true });
+
+      document.addEventListener('pointermove', (event) => {
+        if (!gesture || event.pointerId !== gesture.pointerId || gesture.triggered) return;
+
+        const dx = event.clientX - gesture.startX;
+        const dy = event.clientY - gesture.startY;
+        const absX = Math.abs(dx);
+        const absY = Math.abs(dy);
+
+        if (!gesture.axis) {
+          if (absX < 9 && absY < 9) return;
+          if (absY > absX * AXIS_SLOPE) {
+            gesture.axis = 'vertical';
+            return;
+          }
+          if (absX > absY * AXIS_SLOPE) {
+            gesture.axis = 'horizontal';
+          } else {
+            return;
+          }
+        }
+
+        if (gesture.axis !== 'horizontal') return;
+
+        if (gesture.mode === 'open' && dx <= -OPEN_DISTANCE) {
+          gesture.triggered = true;
+          suppressClickUntil = Date.now() + 500;
+          openSidebar();
+        } else if (gesture.mode === 'close' && dx >= CLOSE_DISTANCE) {
+          gesture.triggered = true;
+          suppressClickUntil = Date.now() + 500;
+          closeSidebar();
+        }
+      }, { passive: true, capture: true });
+
+      const finishGesture = (event) => {
+        if (gesture && event.pointerId === gesture.pointerId) gesture = null;
+      };
+      document.addEventListener('pointerup', finishGesture, { passive: true, capture: true });
+      document.addEventListener('pointercancel', finishGesture, { passive: true, capture: true });
+
+      // Evita que o toque que concluiu um swipe também ative um botão por engano.
+      document.addEventListener('click', (event) => {
+        if (Date.now() < suppressClickUntil) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          suppressClickUntil = 0;
+        }
+      }, true);
+
+      window.addEventListener('blur', () => { gesture = null; });
+      window.addEventListener('resize', () => { if (!isMobile()) gesture = null; });
+    })();
+
+    // A entrada começa sempre no iceberg padrão, sem selecionar uma história.
+    applyReaderFontSize(false);
+    applyReaderPreferences(false);
+    renderStoryList();
+    updateProgress();
+    loadCatalog().catch(error => {
+      console.error(error);
+      const openedAsFile = ['file:', 'content:'].includes(window.location.protocol);
+      const message = openedAsFile
+        ? 'O catálogo não pode ser carregado quando o HTML é aberto diretamente como arquivo. Inicie um servidor local e acesse o endereço http:// do projeto.'
+        : `Não foi possível carregar o catálogo. Confira se catalogo.json está na mesma pasta do index.html e se os arquivos do acervo foram publicados. Detalhe: ${error.message}`;
+      showCatalogMessage(message, true);
+    });
+  </script>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
+    import {
+      getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged,
+      createUserWithEmailAndPassword, signInWithEmailAndPassword,
+      updateProfile, sendEmailVerification, sendPasswordResetEmail, signOut
+    } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCqm1OmTzZ6T1euaU-Dw_OC1xFN1SXExPs",
+      authDomain: "entre-camadas.firebaseapp.com",
+      projectId: "entre-camadas",
+      storageBucket: "entre-camadas.firebasestorage.app",
+      messagingSenderId: "512041371627",
+      appId: "1:512041371627:web:2629f7e6b1de7c66323bae"
+    };
+
+    const firebaseApp = initializeApp(firebaseConfig);
+    const auth = getAuth(firebaseApp);
+    const googleProvider = new GoogleAuthProvider();
+    googleProvider.setCustomParameters({ prompt: 'select_account' });
+
+    const accountDialog = document.getElementById('accountDialog');
+    const profileButton = document.getElementById('profileButton');
+    const profileAvatar = document.getElementById('profileAvatar');
+    const profileButtonLabel = document.getElementById('profileButtonLabel');
+    const accountClose = document.getElementById('accountClose');
+    const guestView = document.getElementById('accountGuestView');
+    const emailForm = document.getElementById('accountEmailForm');
+    const signedInView = document.getElementById('accountSignedInView');
+    const feedback = document.getElementById('accountFeedback');
+    const googleButton = document.getElementById('accountGoogleButton');
+    const createEmailButton = document.getElementById('accountCreateEmailButton');
+    const loginEmailButton = document.getElementById('accountLoginEmailButton');
+    const continueButton = document.getElementById('accountContinueButton');
+    const backButton = document.getElementById('accountBackButton');
+    const submitButton = document.getElementById('accountSubmitButton');
+    const forgotButton = document.getElementById('accountForgotButton');
+    const signOutButton = document.getElementById('accountSignOutButton');
+    const resendVerificationButton = document.getElementById('accountResendVerificationButton');
+    const nameField = document.getElementById('accountNameField');
+    const confirmField = document.getElementById('accountConfirmField');
+    const nameInput = document.getElementById('accountNameInput');
+    const emailInput = document.getElementById('accountEmailInput');
+    const passwordInput = document.getElementById('accountPasswordInput');
+    const confirmInput = document.getElementById('accountConfirmInput');
+    const formTitle = document.getElementById('accountFormTitle');
+    const formDescription = document.getElementById('accountFormDescription');
+    const formKicker = document.getElementById('accountFormKicker');
+    const userAvatar = document.getElementById('accountUserAvatar');
+    const userName = document.getElementById('accountUserName');
+    const userEmail = document.getElementById('accountUserEmail');
+    const userStatus = document.getElementById('accountUserStatus');
+
+    let emailMode = 'signup';
+    let activeUser = null;
+    let previousFocus = null;
+
+    function showFeedback(message = '', type = '') {
+      feedback.textContent = message;
+      feedback.className = 'account-feedback' + (type ? ' ' + type : '');
+      feedback.hidden = !message;
+    }
+
+    function setBusy(isBusy, label = '') {
+      [googleButton, createEmailButton, loginEmailButton, submitButton, forgotButton, signOutButton, resendVerificationButton].forEach(button => {
+        if (button) button.disabled = isBusy;
+      });
+      if (label && submitButton) submitButton.textContent = label;
+    }
+
+    function showGuestView() {
+      guestView.hidden = false;
+      emailForm.hidden = true;
+      signedInView.hidden = true;
+      showFeedback('');
+      setBusy(false, emailMode === 'signup' ? 'Criar conta' : 'Entrar');
+    }
+
+    function showEmailForm(mode) {
+      emailMode = mode;
+      guestView.hidden = true;
+      emailForm.hidden = false;
+      signedInView.hidden = true;
+      nameField.hidden = mode !== 'signup';
+      confirmField.hidden = mode !== 'signup';
+      nameInput.required = mode === 'signup';
+      confirmInput.required = mode === 'signup';
+      passwordInput.autocomplete = mode === 'signup' ? 'new-password' : 'current-password';
+      formKicker.textContent = mode === 'signup' ? 'NOVO PERFIL' : 'BEM-VINDO DE VOLTA';
+      formTitle.textContent = mode === 'signup' ? 'Criar conta' : 'Entrar com e-mail';
+      formDescription.textContent = mode === 'signup'
+        ? 'Informe seu nome, e-mail e uma senha para criar seu perfil.'
+        : 'Informe o e-mail e a senha cadastrados.';
+      submitButton.textContent = mode === 'signup' ? 'Criar conta' : 'Entrar';
+      forgotButton.hidden = mode !== 'login';
+      passwordInput.value = '';
+      confirmInput.value = '';
+      showFeedback('');
+      window.setTimeout(() => (mode === 'signup' ? nameInput : emailInput).focus(), 40);
+    }
+
+    function initialsFor(name, email) {
+      const source = (name || email || 'EC').trim();
+      const parts = source.split(/[\s._-]+/).filter(Boolean);
+      return (parts.length > 1 ? parts[0][0] + parts[1][0] : source.slice(0, 2)).toUpperCase();
+    }
+
+    function renderUserAvatar(target, user) {
+      target.replaceChildren();
+      if (user && user.photoURL) {
+        const image = document.createElement('img');
+        image.src = user.photoURL;
+        image.alt = '';
+        image.referrerPolicy = 'no-referrer';
+        target.append(image);
+      } else {
+        target.textContent = initialsFor(user?.displayName, user?.email);
+      }
+    }
+
+    function updateProfileButton(user) {
+      profileAvatar.replaceChildren();
+      if (user && user.photoURL) {
+        const image = document.createElement('img');
+        image.src = user.photoURL;
+        image.alt = '';
+        image.referrerPolicy = 'no-referrer';
+        profileAvatar.append(image);
+      } else if (user) {
+        profileAvatar.textContent = initialsFor(user.displayName, user.email);
+      } else {
+        profileAvatar.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.3"/><path d="M5.2 20a6.8 6.8 0 0 1 13.6 0"/></svg>';
+      }
+      const label = user ? (user.displayName || user.email || 'Meu perfil') : 'Perfil';
+      profileButtonLabel.textContent = label;
+      profileButton.title = user ? 'Perfil de ' + label : 'Abrir perfil';
+      profileButton.setAttribute('aria-label', user ? 'Abrir perfil de ' + label : 'Abrir perfil');
+    }
+
+    function renderSignedInView(user) {
+      guestView.hidden = true;
+      emailForm.hidden = true;
+      signedInView.hidden = false;
+      document.getElementById('accountSignedTitle').textContent = user.displayName ? `Olá, ${user.displayName.split(' ')[0]}!` : 'Você está conectado';
+      userName.textContent = user.displayName || 'Membro do Entre Camadas';
+      userEmail.textContent = user.email || '';
+      userStatus.textContent = user.emailVerified || user.providerData.some(item => item.providerId === 'google.com')
+        ? 'Conta verificada'
+        : 'E-mail ainda não verificado';
+      renderUserAvatar(userAvatar, user);
+      resendVerificationButton.hidden = user.emailVerified || user.providerData.some(item => item.providerId === 'google.com');
+      showFeedback('Sua conta identifica seu perfil. O histórico individual de leitura ainda não está ativo.', 'success');
+    }
+
+    function errorMessage(error) {
+      const code = error?.code || '';
+      const messages = {
+        'auth/email-already-in-use': 'Este e-mail já possui uma conta. Tente entrar ou utilize o Google, caso tenha criado o perfil por esse método.',
+        'auth/invalid-email': 'O endereço de e-mail parece inválido. Confira e tente novamente.',
+        'auth/weak-password': 'Escolha uma senha mais forte, com pelo menos 6 caracteres.',
+        'auth/invalid-credential': 'E-mail ou senha não conferem. Confira os dados ou redefina sua senha.',
+        'auth/user-not-found': 'Não encontramos uma conta com esse e-mail.',
+        'auth/wrong-password': 'A senha informada não confere.',
+        'auth/popup-closed-by-user': 'A janela do Google foi fechada antes da conclusão do login.',
+        'auth/popup-blocked': 'O navegador bloqueou a janela do Google. Permita pop-ups para este site ou tente novamente.',
+        'auth/unauthorized-domain': 'Este domínio ainda não está autorizado no Firebase Authentication. Confira os domínios autorizados.',
+        'auth/network-request-failed': 'Não foi possível conectar ao Firebase. Verifique sua conexão e tente novamente.',
+        'auth/too-many-requests': 'Houve muitas tentativas. Aguarde um pouco antes de tentar novamente.',
+        'auth/operation-not-allowed': 'Este método de entrada ainda não está habilitado no Firebase Authentication.',
+        'auth/account-exists-with-different-credential': 'Este e-mail já está associado a outro método de entrada. Experimente o método utilizado quando criou a conta.',
+        'auth/invalid-api-key': 'A configuração do Firebase parece inválida. Confira o firebaseConfig.'
+      };
+      return messages[code] || 'Não foi possível concluir a operação. Tente novamente. (' + (code || 'erro desconhecido') + ')';
+    }
+
+    function openAccountDialog() {
+      previousFocus = document.activeElement;
+      if (!accountDialog.open) accountDialog.showModal();
+      if (activeUser) renderSignedInView(activeUser);
+      else showGuestView();
+      accountClose.focus();
+    }
+
+    profileButton.addEventListener('click', openAccountDialog);
+    accountClose.addEventListener('click', () => accountDialog.close());
+    continueButton.addEventListener('click', () => accountDialog.close());
+    accountDialog.addEventListener('click', event => {
+      if (event.target === accountDialog) accountDialog.close();
+    });
+    accountDialog.addEventListener('close', () => {
+      showFeedback('');
+      if (previousFocus?.isConnected) previousFocus.focus();
+    });
+    createEmailButton.addEventListener('click', () => showEmailForm('signup'));
+    loginEmailButton.addEventListener('click', () => showEmailForm('login'));
+    backButton.addEventListener('click', showGuestView);
+
+    googleButton.addEventListener('click', async () => {
+      showFeedback('Conectando ao Google…');
+      setBusy(true);
+      try {
+        const prefersRedirect = window.matchMedia('(pointer: coarse)').matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+        if (prefersRedirect) {
+          // Em dispositivos móveis, o redirecionamento tende a ser mais confiável que uma janela popup.
+          await signInWithRedirect(auth, googleProvider);
+          return;
+        }
+        await signInWithPopup(auth, googleProvider);
+        showFeedback('Perfil conectado com sucesso.', 'success');
+      } catch (error) {
+        console.error('Firebase Google sign-in:', error);
+        showFeedback(errorMessage(error), 'error');
+      } finally {
+        setBusy(false);
+      }
+    });
+
+    emailForm.addEventListener('submit', async event => {
+      event.preventDefault();
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+      if (!email || !password) { showFeedback('Informe seu e-mail e sua senha.', 'error'); return; }
+      if (emailMode === 'signup') {
+        const name = nameInput.value.trim();
+        if (name.length < 2) { showFeedback('Informe um nome com pelo menos 2 caracteres.', 'error'); nameInput.focus(); return; }
+        if (password.length < 6) { showFeedback('A senha precisa ter pelo menos 6 caracteres.', 'error'); passwordInput.focus(); return; }
+        if (password !== confirmInput.value) { showFeedback('As senhas não coincidem.', 'error'); confirmInput.focus(); return; }
+      }
+      showFeedback(emailMode === 'signup' ? 'Criando seu perfil…' : 'Verificando seus dados…');
+      setBusy(true, emailMode === 'signup' ? 'Criando…' : 'Entrando…');
+      try {
+        if (emailMode === 'signup') {
+          const credential = await createUserWithEmailAndPassword(auth, email, password);
+          await updateProfile(credential.user, { displayName: nameInput.value.trim() });
+          try {
+            await sendEmailVerification(credential.user);
+            showFeedback('Perfil criado! Enviamos um link de verificação para seu e-mail. Você já pode continuar utilizando o site.', 'success');
+          } catch (verificationError) {
+            console.warn('Não foi possível enviar o e-mail de verificação:', verificationError);
+            showFeedback('Perfil criado, mas não foi possível enviar o e-mail de verificação agora. Você poderá solicitar outro pelo seu perfil.', 'success');
+          }
+        } else {
+          await signInWithEmailAndPassword(auth, email, password);
+          showFeedback('Bem-vindo de volta!', 'success');
+        }
+      } catch (error) {
+        console.error('Firebase email authentication:', error);
+        showFeedback(errorMessage(error), 'error');
+      } finally {
+        setBusy(false, emailMode === 'signup' ? 'Criar conta' : 'Entrar');
+      }
+    });
+
+    forgotButton.addEventListener('click', async () => {
+      const email = emailInput.value.trim();
+      if (!email) { showFeedback('Informe seu e-mail para receber o link de redefinição.', 'error'); emailInput.focus(); return; }
+      setBusy(true);
+      showFeedback('Enviando instruções…');
+      try {
+        await sendPasswordResetEmail(auth, email);
+        showFeedback('Se houver uma conta associada a esse endereço, você receberá um e-mail com as instruções para redefinir a senha.', 'success');
+      } catch (error) {
+        console.error('Firebase password reset:', error);
+        showFeedback(errorMessage(error), 'error');
+      } finally { setBusy(false); }
+    });
+
+    resendVerificationButton.addEventListener('click', async () => {
+      if (!auth.currentUser) return;
+      setBusy(true);
+      try {
+        await sendEmailVerification(auth.currentUser);
+        showFeedback('Enviamos um novo link de verificação para seu e-mail.', 'success');
+      } catch (error) {
+        showFeedback(errorMessage(error), 'error');
+      } finally { setBusy(false); }
+    });
+
+    signOutButton.addEventListener('click', async () => {
+      setBusy(true);
+      try {
+        await signOut(auth);
+        showGuestView();
+        showFeedback('Você saiu da sua conta. Pode continuar como visitante.', 'success');
+      } catch (error) {
+        showFeedback(errorMessage(error), 'error');
+      } finally { setBusy(false); }
+    });
+
+    onAuthStateChanged(auth, user => {
+      activeUser = user;
+      updateProfileButton(user);
+      if (accountDialog.open) {
+        if (user) renderSignedInView(user);
+        else showGuestView();
+      }
+    });
+
+    // Recupera o resultado do login redirecionado em dispositivos móveis.
+    getRedirectResult(auth).then(result => {
+      if (result?.user && accountDialog.open) renderSignedInView(result.user);
+    }).catch(error => {
+      console.error('Firebase Google redirect:', error);
+      if (accountDialog.open) showFeedback(errorMessage(error), 'error');
+      else showToast(errorMessage(error));
+    });
+
+    // Expõe somente a prontidão do módulo; nenhuma credencial é disponibilizada globalmente.
+    window.entreCamadasAuthReady = true;
+  </script>
+</body>
+</html>
