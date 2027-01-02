@@ -2742,7 +2742,7 @@
   <script type="module">
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
     import {
-      getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged,
+      getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged,
       createUserWithEmailAndPassword, signInWithEmailAndPassword,
       updateProfile, sendEmailVerification, sendPasswordResetEmail, signOut
     } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
@@ -2903,9 +2903,12 @@
         'auth/invalid-credential': 'E-mail ou senha não conferem. Confira os dados ou redefina sua senha.',
         'auth/user-not-found': 'Não encontramos uma conta com esse e-mail.',
         'auth/wrong-password': 'A senha informada não confere.',
-        'auth/popup-closed-by-user': 'A janela do Google foi fechada antes da conclusão do login.',
-        'auth/popup-blocked': 'O navegador bloqueou a janela do Google. Permita pop-ups para este site ou tente novamente.',
-        'auth/unauthorized-domain': 'Este domínio ainda não está autorizado no Firebase Authentication. Confira os domínios autorizados.',
+        'auth/popup-closed-by-user': 'A janela do Google foi fechada antes da conclusão do login. Toque novamente em “Continuar com Google” e conclua a escolha da conta.',
+        'auth/popup-blocked': 'O navegador bloqueou a janela do Google. Permita pop-ups para pyrataria.github.io e tente novamente.',
+        'auth/cancelled-popup-request': 'Uma solicitação de login já está em andamento. Aguarde alguns segundos e tente novamente.',
+        'auth/operation-not-supported-in-this-environment': 'Este navegador não permite abrir a autenticação do Google nesta janela. Tente no Chrome atualizado ou em outro navegador.',
+        'auth/web-storage-unsupported': 'O navegador bloqueou o armazenamento necessário para autenticar. Habilite os dados do site e tente novamente.',
+        'auth/unauthorized-domain': 'Este domínio ainda não está autorizado no Firebase Authentication. Confira se pyrataria.github.io está em Domínios autorizados.',
         'auth/network-request-failed': 'Não foi possível conectar ao Firebase. Verifique sua conexão e tente novamente.',
         'auth/too-many-requests': 'Houve muitas tentativas. Aguarde um pouco antes de tentar novamente.',
         'auth/operation-not-allowed': 'Este método de entrada ainda não está habilitado no Firebase Authentication.',
@@ -2938,17 +2941,20 @@
     backButton.addEventListener('click', showGuestView);
 
     googleButton.addEventListener('click', async () => {
-      showFeedback('Conectando ao Google…');
+      // O GitHub Pages está em um domínio diferente do authDomain do Firebase.
+      // Em navegadores que bloqueiam armazenamento de terceiros, o fluxo por
+      // redirecionamento pode não concluir. Por isso, usamos popup em todos os
+      // dispositivos, conforme a alternativa oficial do Firebase para esse cenário.
+      showFeedback('Abrindo a autenticação do Google…');
       setBusy(true);
       try {
-        const prefersRedirect = window.matchMedia('(pointer: coarse)').matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-        if (prefersRedirect) {
-          // Em dispositivos móveis, o redirecionamento tende a ser mais confiável que uma janela popup.
-          await signInWithRedirect(auth, googleProvider);
-          return;
+        const result = await signInWithPopup(auth, googleProvider);
+        if (result?.user) {
+          activeUser = result.user;
+          renderSignedInView(result.user);
+          updateProfileButton(result.user);
+          showFeedback('Perfil conectado com sucesso.', 'success');
         }
-        await signInWithPopup(auth, googleProvider);
-        showFeedback('Perfil conectado com sucesso.', 'success');
       } catch (error) {
         console.error('Firebase Google sign-in:', error);
         showFeedback(errorMessage(error), 'error');
@@ -3036,15 +3042,6 @@
         if (user) renderSignedInView(user);
         else showGuestView();
       }
-    });
-
-    // Recupera o resultado do login redirecionado em dispositivos móveis.
-    getRedirectResult(auth).then(result => {
-      if (result?.user && accountDialog.open) renderSignedInView(result.user);
-    }).catch(error => {
-      console.error('Firebase Google redirect:', error);
-      if (accountDialog.open) showFeedback(errorMessage(error), 'error');
-      else showToast(errorMessage(error));
     });
 
     // Expõe somente a prontidão do módulo; nenhuma credencial é disponibilizada globalmente.
