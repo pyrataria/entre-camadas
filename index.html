@@ -1078,6 +1078,16 @@
     .account-feedback { margin: 14px 0 0; padding: 10px 12px; border-radius: 10px; color: var(--muted); background: rgba(105, 180, 200, .09); font-size: 11px; line-height: 1.55; }
     .account-feedback.error { color: #ffd0c9; background: rgba(170, 65, 55, .18); }
     .account-feedback.success { color: #baf0d8; background: rgba(48, 145, 104, .16); }
+    /* No tema claro, os tons pastel do tema escuro perdiam contraste nas mensagens de retorno. */
+    :root[data-theme="light"] .account-feedback {
+      color: #31596b; background: #e8f2f6; border: 1px solid rgba(57, 117, 143, .20);
+    }
+    :root[data-theme="light"] .account-feedback.error {
+      color: #8b3029; background: #fae9e6; border-color: rgba(157, 61, 52, .22);
+    }
+    :root[data-theme="light"] .account-feedback.success {
+      color: #185b42; background: #e5f3eb; border-color: rgba(37, 120, 82, .22);
+    }
     .account-user-card { display: flex; align-items: center; gap: 12px; margin: 18px 0 12px; padding: 13px; border: 1px solid var(--line); border-radius: 13px; background: rgba(130, 180, 198, .055); }
     .account-user-avatar { display: grid; place-items: center; width: 48px; height: 48px; flex: 0 0 48px; overflow: hidden; border-radius: 50%; color: var(--ice-bright); background: rgba(108, 181, 201, .18); font-size: 16px; font-weight: 800; }
     .account-user-avatar img { width: 100%; height: 100%; object-fit: cover; }
@@ -1124,7 +1134,7 @@
           <div class="side-note-kicker">Uma leitura em profundidade</div>
           <p>Cada história tem duas camadas. Leia primeiro o que está à superfície; depois, desça além do que os olhos alcançam.</p>
         </div>
-        <div class="side-foot">BIBLIOTECA DE HISTÓRIAS · VERSÃO 1.3.5</div>
+        <div class="side-foot">BIBLIOTECA DE HISTÓRIAS · VERSÃO 1.3.6</div>
       </div>
     </aside>
     <div class="mobile-scrim" id="mobileScrim"></div>
