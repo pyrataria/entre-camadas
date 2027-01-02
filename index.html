@@ -1086,6 +1086,17 @@
     .account-user-details span { overflow-wrap: anywhere; color: var(--muted); font-size: 10px; }
     .account-user-details small { color: var(--muted-2); font-size: 9px; }
     .account-forgot-btn { margin: 5px 0 0; }
+    .account-profile-section { margin: 14px 0 4px; padding: 13px; border: 1px solid var(--line); border-radius: 13px; background: rgba(130, 180, 198, .045); }
+    .account-profile-section .account-field { margin: 0 0 10px; }
+    .account-verification-actions { display: grid; gap: 8px; margin-top: 10px; }
+    .account-verification-actions button[hidden] { display: none !important; }
+    .account-danger-zone { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 12px; }
+    .account-danger-zone > summary { color: #b85f55; cursor: pointer; font-size: 11px; font-weight: 750; list-style-position: inside; }
+    .account-danger-content { margin-top: 10px; padding: 12px; border: 1px solid rgba(190, 88, 78, .28); border-radius: 12px; background: rgba(180, 70, 60, .055); }
+    .account-danger-content p { margin: 0 0 9px; color: var(--muted); font-size: 10px; line-height: 1.6; }
+    .account-danger-btn { width: 100%; min-height: 43px; padding: 10px 12px; border: 1px solid rgba(190, 88, 78, .5); border-radius: 10px; color: #fff; background: #a9443b; font: inherit; font-size: 11px; font-weight: 750; cursor: pointer; }
+    .account-danger-btn:hover { background: #92372f; }
+    .account-danger-btn:disabled { opacity: .6; cursor: wait; }
     .account-primary-btn:disabled, .account-google-btn:disabled, .account-secondary-btn:disabled { cursor: wait; opacity: .65; }
     @media (max-width: 390px) {
       .account-dialog { padding: 21px 18px; }
@@ -1113,7 +1124,7 @@
           <div class="side-note-kicker">Uma leitura em profundidade</div>
           <p>Cada história tem duas camadas. Leia primeiro o que está à superfície; depois, desça além do que os olhos alcançam.</p>
         </div>
-        <div class="side-foot">BIBLIOTECA DE HISTÓRIAS · VERSÃO 1.3.4</div>
+        <div class="side-foot">BIBLIOTECA DE HISTÓRIAS · VERSÃO 1.3.5</div>
       </div>
     </aside>
     <div class="mobile-scrim" id="mobileScrim"></div>
@@ -1349,11 +1360,41 @@
           <strong id="accountUserName">Membro</strong>
           <span id="accountUserEmail"></span>
           <small id="accountUserStatus"></small>
+          <small id="accountUserProvider"></small>
         </div>
       </div>
-      <p class="account-visitor-note">Sua conta identifica seu perfil. Nesta etapa, o histórico de leitura não é associado ao seu nome nem sincronizado. Caderno de bordo, marcações e preferências continuam neste navegador.</p>
-      <button class="account-secondary-btn" id="accountResendVerificationButton" type="button" hidden>Reenviar verificação de e-mail</button>
+
+      <div class="account-profile-section">
+        <label class="account-field" for="accountDisplayNameInput">
+          <span>Nome de exibição</span>
+          <input id="accountDisplayNameInput" type="text" maxlength="80" autocomplete="nickname" placeholder="Como gostaria de ser chamado?" />
+        </label>
+        <button class="account-secondary-btn" id="accountSaveDisplayNameButton" type="button">Salvar nome</button>
+      </div>
+
+      <div class="account-visitor-note">Sua conta identifica seu perfil. Nesta etapa, o histórico de leitura não é associado ao seu nome nem sincronizado. Caderno de bordo, marcações e preferências continuam neste navegador.</div>
+      <div class="account-verification-actions">
+        <button class="account-secondary-btn" id="accountRefreshStatusButton" type="button" hidden>Atualizar status do e-mail</button>
+        <button class="account-secondary-btn" id="accountResendVerificationButton" type="button" hidden>Reenviar verificação de e-mail</button>
+      </div>
       <button class="account-continue-btn" id="accountSignOutButton" type="button">Sair da conta</button>
+
+      <details class="account-danger-zone">
+        <summary>Excluir minha conta</summary>
+        <div class="account-danger-content">
+          <p>Essa ação exclui permanentemente seu perfil de autenticação do Entre Camadas. Você não poderá entrar novamente com essa conta.</p>
+          <p>Seu Caderno de bordo, marcações e preferências locais não serão apagados automaticamente, pois continuam armazenados neste navegador.</p>
+          <label class="account-field" id="accountDeletePasswordField" hidden>
+            <span>Confirme sua senha atual</span>
+            <input id="accountDeletePasswordInput" type="password" autocomplete="current-password" placeholder="Senha da conta" />
+          </label>
+          <label class="account-field">
+            <span>Para confirmar, digite EXCLUIR</span>
+            <input id="accountDeleteConfirmInput" type="text" autocomplete="off" spellcheck="false" placeholder="EXCLUIR" />
+          </label>
+          <button class="account-danger-btn" id="accountDeleteButton" type="button">Excluir conta permanentemente</button>
+        </div>
+      </details>
     </section>
 
     <p class="account-feedback" id="accountFeedback" role="status" aria-live="polite" hidden></p>
@@ -2778,7 +2819,9 @@
     import {
       getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged,
       createUserWithEmailAndPassword, signInWithEmailAndPassword,
-      updateProfile, sendEmailVerification, sendPasswordResetEmail, signOut
+      updateProfile, sendEmailVerification, sendPasswordResetEmail, signOut,
+      reload, deleteUser, reauthenticateWithPopup, reauthenticateWithCredential,
+      EmailAuthProvider
     } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
 
     const firebaseConfig = {
@@ -2826,6 +2869,14 @@
     const userName = document.getElementById('accountUserName');
     const userEmail = document.getElementById('accountUserEmail');
     const userStatus = document.getElementById('accountUserStatus');
+    const userProvider = document.getElementById('accountUserProvider');
+    const displayNameInput = document.getElementById('accountDisplayNameInput');
+    const saveDisplayNameButton = document.getElementById('accountSaveDisplayNameButton');
+    const refreshStatusButton = document.getElementById('accountRefreshStatusButton');
+    const deletePasswordField = document.getElementById('accountDeletePasswordField');
+    const deletePasswordInput = document.getElementById('accountDeletePasswordInput');
+    const deleteConfirmInput = document.getElementById('accountDeleteConfirmInput');
+    const deleteAccountButton = document.getElementById('accountDeleteButton');
 
     let emailMode = 'signup';
     let activeUser = null;
@@ -2838,7 +2889,7 @@
     }
 
     function setBusy(isBusy, label = '') {
-      [googleButton, createEmailButton, loginEmailButton, submitButton, forgotButton, signOutButton, resendVerificationButton].forEach(button => {
+      [googleButton, createEmailButton, loginEmailButton, submitButton, forgotButton, signOutButton, resendVerificationButton, saveDisplayNameButton, refreshStatusButton, deleteAccountButton].forEach(button => {
         if (button) button.disabled = isBusy;
       });
       if (label && submitButton) submitButton.textContent = label;
@@ -2912,18 +2963,33 @@
       profileButton.setAttribute('aria-label', user ? 'Abrir perfil de ' + label : 'Abrir perfil');
     }
 
+    function providerLabel(user) {
+      const providerIds = [...new Set((user.providerData || []).map(item => item.providerId))];
+      const labels = [];
+      if (providerIds.includes('google.com')) labels.push('Google');
+      if (providerIds.includes('password')) labels.push('E-mail e senha');
+      if (providerIds.includes('phone')) labels.push('Telefone');
+      if (!labels.length) labels.push('Provedor de autenticação');
+      return 'Entrada: ' + labels.join(' e ');
+    }
+
     function renderSignedInView(user) {
       guestView.hidden = true;
       emailForm.hidden = true;
       signedInView.hidden = false;
       document.getElementById('accountSignedTitle').textContent = user.displayName ? `Olá, ${user.displayName.split(' ')[0]}!` : 'Você está conectado';
       userName.textContent = user.displayName || 'Membro do Entre Camadas';
-      userEmail.textContent = user.email || '';
-      userStatus.textContent = user.emailVerified || user.providerData.some(item => item.providerId === 'google.com')
-        ? 'Conta verificada'
-        : 'E-mail ainda não verificado';
+      userEmail.textContent = user.email || 'E-mail não disponível';
+      const isGoogleAccount = (user.providerData || []).some(item => item.providerId === 'google.com');
+      userStatus.textContent = user.emailVerified ? 'E-mail verificado' : 'E-mail ainda não verificado';
+      userProvider.textContent = providerLabel(user);
+      displayNameInput.value = user.displayName || '';
       renderUserAvatar(userAvatar, user);
-      resendVerificationButton.hidden = user.emailVerified || user.providerData.some(item => item.providerId === 'google.com');
+      resendVerificationButton.hidden = user.emailVerified || isGoogleAccount;
+      refreshStatusButton.hidden = user.emailVerified || isGoogleAccount;
+      deletePasswordField.hidden = isGoogleAccount;
+      deletePasswordInput.value = '';
+      deleteConfirmInput.value = '';
       showFeedback('Sua conta identifica seu perfil. O histórico individual de leitura ainda não está ativo.', 'success');
     }
 
@@ -2946,7 +3012,11 @@
         'auth/too-many-requests': 'Houve muitas tentativas. Aguarde um pouco antes de tentar novamente.',
         'auth/operation-not-allowed': 'Este método de entrada ainda não está habilitado no Firebase Authentication.',
         'auth/account-exists-with-different-credential': 'Este e-mail já está associado a outro método de entrada. Experimente o método utilizado quando criou a conta.',
-        'auth/invalid-api-key': 'A configuração do Firebase parece inválida. Confira o firebaseConfig.'
+        'auth/invalid-api-key': 'A configuração do Firebase parece inválida. Confira o firebaseConfig.',
+        'auth/requires-recent-login': 'Por segurança, esta ação exige uma confirmação recente da sua identidade. Entre novamente na conta e tente excluir o perfil.',
+        'auth/user-token-expired': 'Sua sessão expirou. Entre novamente para continuar.',
+        'auth/credential-already-in-use': 'Esta credencial já está associada a outra conta.',
+        'auth/invalid-user-token': 'Sua sessão não é mais válida. Entre novamente.'
       };
       return messages[code] || 'Não foi possível concluir a operação. Tente novamente. (' + (code || 'erro desconhecido') + ')';
     }
@@ -3020,6 +3090,11 @@
             console.warn('Não foi possível enviar o e-mail de verificação:', verificationError);
             showFeedback('Perfil criado, mas não foi possível enviar o e-mail de verificação agora. Você poderá solicitar outro pelo seu perfil.', 'success');
           }
+          // Atualiza imediatamente o painel com o nome recém-definido no cadastro.
+          activeUser = auth.currentUser;
+          renderSignedInView(activeUser);
+          updateProfileButton(activeUser);
+          showFeedback('Perfil criado! Você já pode personalizar seu nome e consultar o status do e-mail.', 'success');
         } else {
           await signInWithEmailAndPassword(auth, email, password);
           showFeedback('Bem-vindo de volta!', 'success');
@@ -3055,6 +3130,98 @@
       } catch (error) {
         showFeedback(errorMessage(error), 'error');
       } finally { setBusy(false); }
+    });
+
+    saveDisplayNameButton.addEventListener('click', async () => {
+      const user = auth.currentUser;
+      const newName = displayNameInput.value.trim();
+      if (!user) return;
+      if (newName.length < 2) {
+        showFeedback('Informe um nome com pelo menos 2 caracteres.', 'error');
+        displayNameInput.focus();
+        return;
+      }
+      if (newName.length > 80) {
+        showFeedback('O nome deve ter no máximo 80 caracteres.', 'error');
+        displayNameInput.focus();
+        return;
+      }
+      setBusy(true);
+      showFeedback('Atualizando seu nome…');
+      try {
+        await updateProfile(user, { displayName: newName });
+        await reload(user);
+        activeUser = auth.currentUser;
+        renderSignedInView(activeUser);
+        updateProfileButton(activeUser);
+        showFeedback('Nome de exibição atualizado.', 'success');
+      } catch (error) {
+        console.error('Firebase update display name:', error);
+        showFeedback(errorMessage(error), 'error');
+      } finally {
+        setBusy(false);
+      }
+    });
+
+    refreshStatusButton.addEventListener('click', async () => {
+      const user = auth.currentUser;
+      if (!user) return;
+      setBusy(true);
+      showFeedback('Verificando o status do e-mail…');
+      try {
+        await reload(user);
+        activeUser = auth.currentUser;
+        renderSignedInView(activeUser);
+        showFeedback(activeUser.emailVerified ? 'Seu e-mail está verificado.' : 'O e-mail ainda não aparece como verificado. Abra o link enviado e tente novamente.', activeUser.emailVerified ? 'success' : '');
+      } catch (error) {
+        showFeedback(errorMessage(error), 'error');
+      } finally {
+        setBusy(false);
+      }
+    });
+
+    deleteAccountButton.addEventListener('click', async () => {
+      const user = auth.currentUser;
+      if (!user) return;
+      if (deleteConfirmInput.value.trim() !== 'EXCLUIR') {
+        showFeedback('Para confirmar, digite exatamente EXCLUIR.', 'error');
+        deleteConfirmInput.focus();
+        return;
+      }
+      const providers = (user.providerData || []).map(item => item.providerId);
+      const hasGoogle = providers.includes('google.com');
+      const hasPassword = providers.includes('password');
+      if (!hasGoogle && hasPassword && !deletePasswordInput.value) {
+        showFeedback('Informe sua senha atual para confirmar a exclusão.', 'error');
+        deletePasswordInput.focus();
+        return;
+      }
+      const confirmed = window.confirm('Excluir permanentemente seu perfil do Entre Camadas? Esta ação não pode ser desfeita.');
+      if (!confirmed) return;
+
+      setBusy(true);
+      showFeedback('Confirmando sua identidade e excluindo o perfil…');
+      try {
+        // O Firebase exige autenticação recente para excluir uma conta.
+        if (hasGoogle) {
+          await reauthenticateWithPopup(user, googleProvider);
+        } else if (hasPassword && user.email) {
+          const credential = EmailAuthProvider.credential(user.email, deletePasswordInput.value);
+          await reauthenticateWithCredential(user, credential);
+        } else {
+          throw new Error('Este método de autenticação ainda não possui um fluxo de confirmação de identidade para exclusão. Entre novamente e tente mais tarde.');
+        }
+        await deleteUser(user);
+        activeUser = null;
+        updateProfileButton(null);
+        showGuestView();
+        showFeedback('Seu perfil foi excluído. Você pode continuar utilizando o site como visitante.', 'success');
+      } catch (error) {
+        console.error('Firebase account deletion:', error);
+        showFeedback(errorMessage(error), 'error');
+      } finally {
+        setBusy(false);
+      }
     });
 
     signOutButton.addEventListener('click', async () => {
