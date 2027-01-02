@@ -993,12 +993,48 @@
     }
 
   
-    /* Perfil e autenticação Firebase — v1.3.0. */
-    .profile-btn { gap: 7px; }
-    .profile-btn #profileButtonLabel { display: inline-block; max-width: 112px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .profile-avatar { display: inline-grid; place-items: center; width: 20px; height: 20px; flex: 0 0 20px; overflow: hidden; border-radius: 50%; color: var(--ice); background: rgba(125, 190, 208, .12); }
-    .profile-avatar svg { width: 15px; height: 15px; }
-    .profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    /* Perfil e autenticação Firebase — v1.3.4.
+       Desktop: avatar + rótulo; smartphone: avatar em círculo.
+       Todos os controles do cabeçalho compartilham a mesma altura e,
+       no modo compacto, as mesmas dimensões externas. */
+    .profile-btn {
+      box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center;
+      width: auto; height: auto; min-height: 37px; flex: 0 0 auto;
+      padding: 0 13px; gap: 8px; border-radius: 999px; overflow: visible;
+    }
+    .profile-btn #profileButtonLabel {
+      display: inline !important; position: static !important; width: auto !important;
+      height: auto !important; padding: 0 !important; margin: 0 !important;
+      overflow: visible !important; clip: auto !important; white-space: nowrap !important;
+      border: 0 !important;
+    }
+    .profile-btn .profile-avatar {
+      box-sizing: border-box; display: inline-grid; place-items: center;
+      width: 23px; height: 23px; min-width: 23px; min-height: 23px; flex: 0 0 23px;
+      overflow: hidden; border: 0; outline: 0; box-shadow: none;
+      border-radius: 50%; color: var(--ice); background: transparent;
+      line-height: 1;
+    }
+    .profile-avatar svg { display: block; width: 19px; height: 19px; }
+    .profile-avatar img { display: block; width: 100%; height: 100%; object-fit: cover; border: 0; border-radius: 50%; }
+    .profile-btn:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+
+    /* Em tablets, todos os botões do grupo ficam com a mesma altura. */
+    @media (max-width: 760px) {
+      .top-actions > .subtle-btn { box-sizing: border-box; height: 42px; min-height: 42px; }
+    }
+    /* Em smartphones, os três controles viram círculos de dimensões idênticas. */
+    @media (max-width: 430px) {
+      .top-actions > .subtle-btn {
+        box-sizing: border-box; width: 42px; height: 42px; min-height: 42px;
+        flex: 0 0 42px; padding: 0; border-radius: 50%;
+      }
+      .profile-btn #profileButtonLabel { display: none !important; }
+      .profile-btn .profile-avatar {
+        display: inline-grid; width: 24px; height: 24px;
+        min-width: 24px; min-height: 24px; flex: 0 0 24px;
+      }
+    }
     .account-dialog {
       width: min(92vw, 430px); max-width: calc(100vw - 24px); max-height: min(90dvh, 760px);
       margin: auto; padding: 25px; overflow-y: auto; color: var(--text);
@@ -1052,8 +1088,6 @@
     .account-forgot-btn { margin: 5px 0 0; }
     .account-primary-btn:disabled, .account-google-btn:disabled, .account-secondary-btn:disabled { cursor: wait; opacity: .65; }
     @media (max-width: 390px) {
-      .profile-btn { width: 36px; padding: 0; }
-      .subtle-btn .profile-avatar { display: inline-grid; }
       .account-dialog { padding: 21px 18px; }
     }
     @media (prefers-reduced-motion: reduce) { .account-dialog[open] { animation: none; } }
@@ -1079,7 +1113,7 @@
           <div class="side-note-kicker">Uma leitura em profundidade</div>
           <p>Cada história tem duas camadas. Leia primeiro o que está à superfície; depois, desça além do que os olhos alcançam.</p>
         </div>
-        <div class="side-foot">BIBLIOTECA DE HISTÓRIAS · VERSÃO 1.3.0</div>
+        <div class="side-foot">BIBLIOTECA DE HISTÓRIAS · VERSÃO 1.3.4</div>
       </div>
     </aside>
     <div class="mobile-scrim" id="mobileScrim"></div>
@@ -1095,15 +1129,15 @@
             <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
             <span id="themeToggleLabel">Tema escuro</span>
           </button>
+          <button class="subtle-btn" id="aboutBtn" aria-label="Como funciona esta leitura?">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M9.7 9a2.4 2.4 0 1 1 4.1 1.7c-1.1 1-1.8 1.2-1.8 2.8M12 17h.01" stroke-linecap="round"/></svg>
+            <span>Como funciona</span>
+          </button>
           <button class="subtle-btn profile-btn" id="profileButton" type="button" aria-label="Abrir perfil" title="Perfil">
             <span class="profile-avatar" id="profileAvatar" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.3"/><path d="M5.2 20a6.8 6.8 0 0 1 13.6 0"/></svg>
             </span>
             <span id="profileButtonLabel">Perfil</span>
-          </button>
-          <button class="subtle-btn" id="aboutBtn" aria-label="Como funciona esta leitura?">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M9.7 9a2.4 2.4 0 1 1 4.1 1.7c-1.1 1-1.8 1.2-1.8 2.8M12 17h.01" stroke-linecap="round"/></svg>
-            <span>Como funciona</span>
           </button>
         </div>
       </header>
@@ -2868,13 +2902,12 @@
         image.alt = '';
         image.referrerPolicy = 'no-referrer';
         profileAvatar.append(image);
-      } else if (user) {
-        profileAvatar.textContent = initialsFor(user.displayName, user.email);
       } else {
         profileAvatar.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.3"/><path d="M5.2 20a6.8 6.8 0 0 1 13.6 0"/></svg>';
       }
       const label = user ? (user.displayName || user.email || 'Meu perfil') : 'Perfil';
-      profileButtonLabel.textContent = label;
+      // O texto visível permanece padronizado; o nome completo é mantido no rótulo acessível.
+      profileButtonLabel.textContent = 'Perfil';
       profileButton.title = user ? 'Perfil de ' + label : 'Abrir perfil';
       profileButton.setAttribute('aria-label', user ? 'Abrir perfil de ' + label : 'Abrir perfil');
     }
